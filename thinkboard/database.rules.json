@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": "$room.matches(/^[0-9]{4}$/)",
+        ".write": "$room.matches(/^[0-9]{4}$/)",
+        "boards": { "$g": { "cells": { "$c": { "$e": {
+          ".validate": "newData.child('t').isString() && newData.child('t').val().length <= 200"
+        } } } } },
+        "writing": { "$g": { "$n": { "text": {
+          ".validate": "newData.isString() && newData.val().length <= 3000"
+        } } } }
+      }
+    }
+  }
+}
