@@ -1,0 +1,33 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>도디쌤의 사고뭉치 · 서버 연결 안내</title>
+<style>body{margin:0;background:#eaf4ff;color:#1f2f57;font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.7}.w{max-width:760px;margin:0 auto;padding:18px}
+h1{font-size:1.5rem;margin:8px 0}.card{background:#fff;border-radius:22px;padding:18px 20px;margin:14px 0;box-shadow:0 6px 0 #d3e1f5}.n{display:inline-block;background:#4a7bd8;color:#fff;border-radius:50%;width:30px;height:30px;text-align:center;line-height:30px;font-weight:700;margin-right:8px}
+h2{font-size:1.15rem;margin:0 0 8px}code,pre{background:#f2f7ff;border-radius:10px;padding:2px 6px}pre{padding:12px;overflow:auto;white-space:pre-wrap;font-size:.82rem}.tip{background:#fff6d6;border-radius:12px;padding:8px 12px;margin-top:8px;font-size:.92rem}
+button{background:#4a7bd8;color:#fff;border:0;border-radius:12px;padding:8px 14px;font-size:.95rem;cursor:pointer}img{width:70px;float:right}</style></head><body><div class="w">
+<img src="kkumsong.png" alt=""><h1>도디쌤의 사고뭉치<br>내 서버 연결하기 (처음 한 번만, 약 10분)</h1>
+<p>학생 여러 명이 각자 기기로 함께 쓰려면 <b>선생님 본인의 무료 파이어베이스</b>가 필요해요. 구글 계정만 있으면 돼요. 학생 이름은 저장하지 않고 모둠·번호만 써요.</p>
+<div class="card"><h2><span class="n">1</span>프로젝트 만들기</h2><p><b>console.firebase.google.com</b> 접속 → <b>새 Firebase 프로젝트 만들기</b> → 이름 입력(예: <code>my-sagomungchi</code>) → 계속<br>Gemini 사용 설정·구글 애널리틱스는 <b>끄고</b> 계속 → <b>프로젝트 만들기</b></p></div>
+<div class="card"><h2><span class="n">2</span>실시간 데이터베이스 만들기</h2><p>왼쪽 메뉴 <b>빌드 → Realtime Database → 데이터베이스 만들기</b><br>위치는 <b>싱가포르(asia-southeast1)</b> → 다음 → <b>잠금 모드</b> → 사용 설정</p>
+<div class="tip">처음에 「오류가 발생했습니다」가 뜨면 10초쯤 기다렸다가 다시 눌러 보세요. 보통 두 번째에 돼요.</div></div>
+<div class="card"><h2><span class="n">3</span>보안 규칙 붙여넣기</h2><p>Realtime Database 화면 위쪽 <b>규칙</b> 탭 → 안에 있는 글자를 <b>전부 지우고</b> 아래 내용을 붙여넣기 → <b>게시</b></p>
+<pre id="r">{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": "$room.matches(/^[0-9]{4}$/)",
+        ".write": "$room.matches(/^[0-9]{4}$/)",
+        "boards": { "$g": { "cells": { "$c": { "$e": {
+          ".validate": "newData.child('t').isString() &amp;&amp; newData.child('t').val().length &lt;= 200"
+        } } } } },
+        "writing": { "$g": { "$n": { "text": {
+          ".validate": "newData.isString() &amp;&amp; newData.val().length &lt;= 3000"
+        } } } }
+      }
+    }
+  }
+}
+</pre><button onclick="navigator.clipboard.writeText(document.getElementById('r').innerText);this.textContent='복사했어요!'">📋 규칙 복사</button></div>
+<div class="card"><h2><span class="n">4</span>웹 앱 등록하고 설정값 복사</h2><p>왼쪽 위 톱니(⚙) → <b>프로젝트 설정</b> → 아래 <b>내 앱</b>에서 웹 아이콘 <code>&lt;/&gt;</code> → 앱 닉네임 아무거나 → <b>앱 등록</b><br>화면에 나오는 코드 중 <code>const firebaseConfig = { ... };</code> 부분을 복사하세요. (apiKey, databaseURL 등이 들어 있는 부분)</p></div>
+<div class="card"><h2><span class="n">5</span>사고뭉치에 붙여넣기</h2><p>사고뭉치 열기 → 선생님 확인(비밀번호 <code>0624</code>) → <b>⚙️ 서버 연결 설정</b> → 복사한 내용 붙여넣기 → <b>저장하고 다시 열기</b><br>위쪽 표시가 <b>「🟢 실시간 서버판」</b>(체험판 아님)으로 바뀌면 성공이에요!</p>
+<div class="tip">방을 만들고 <b>📲 방 코드 · QR</b>을 눌러 학생에게 보여 주면, 서버 설정이 링크에 자동으로 들어가서 학생은 아무 설정 없이 들어와요.</div></div>
+<div class="card"><h2>알아 두세요</h2><p>· 무료 한도(Spark)로 한 반 수업은 충분해요.<br>· 학기가 끝나면 CSV·PDF로 저장한 뒤 방을 삭제하세요.<br>· 서버 없이 한 기기에서만 써 보는 <b>체험판</b>도 바로 쓸 수 있어요.</p></div>
+<p style="text-align:center;color:#6b7aa0;font-size:.85rem">© 도디쌤 김정환 · M.A.D.T (Moral And Digital Teacher)</p></div></body></html>

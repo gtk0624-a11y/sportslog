@@ -3556,7 +3556,7 @@ document.addEventListener('click', async ev => {
   else if (a === 'lobby') { closeRoom(); stopAuto(); ST.view = 'tLobby'; render(); }
   else if (a === 'conn') { ST.view = 'tConn'; render(); }
   else if (a === 'fbsave') {
-    try { const raw = $('#in-fb').value.trim(); let cfg; try { cfg = JSON.parse(raw); } catch (e) { cfg = (new Function('return (' + raw.replace(/^[^{]*=\s*/, '').replace(/;\s*$/, '') + ')'))(); } if (!cfg || !cfg.databaseURL) throw 0; lset('sb_fbcfg', cfg); location.href = location.pathname + '?t=1'; } catch (e) { toast('설정 형식을 확인해 주세요 (databaseURL이 꼭 있어야 해요)'); }
+    try { let raw = $('#in-fb').value.trim(); const a0 = raw.indexOf('{'), a1 = raw.lastIndexOf('}'); if (a0 >= 0 && a1 > a0) raw = raw.slice(a0, a1 + 1); let cfg; try { cfg = JSON.parse(raw); } catch (e) { cfg = (new Function('return (' + raw.replace(/^[^{]*=\s*/, '').replace(/;\s*$/, '') + ')'))(); } if (!cfg || !cfg.databaseURL) throw 0; lset('sb_fbcfg', cfg); location.href = location.pathname + '?t=1'; } catch (e) { toast('설정 형식을 확인해 주세요 (databaseURL이 꼭 있어야 해요)'); }
   }
   else if (a === 'fbclear') { localStorage.removeItem('sb_fbcfg'); location.href = location.pathname + '?t=1'; }
   else if (a === 'pickTool') { ST.newTool = v; render(); }
