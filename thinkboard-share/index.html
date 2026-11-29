@@ -2598,6 +2598,24 @@ const TOOLS = {
   }
 };
 const PETIT_CATS = '도덕 가치,덕목,감정,인물,실천 행동,사회 문제';
+const VALUE_TOOLS = ['pyramid','signal','dilemma','perspective'];
+const SUBJECTS = {
+  '도덕':{title:'예: 1학년 3반 도덕 · 도덕이 필요한 이유', unit:'예: Ⅱ. 도덕적 삶 · 도덕이 필요한 이유', topic:'예: 도덕', cats:'도덕 가치,덕목,감정,인물,실천 행동,사회 문제', R:'도덕 공부를 안내하는 선배', A:'도덕 시간이 낯선 후배', value:1},
+  '사회·역사':{title:'예: 2학년 1반 사회 · 민주주의와 시민', unit:'예: Ⅲ. 민주주의와 시민 참여', topic:'예: 민주주의', cats:'인물,사건,제도,장소,용어,원인', R:'역사 해설가', A:'이 시대가 낯선 후배', value:1},
+  '국어':{title:'예: 1학년 2반 국어 · 인물의 갈등 파악하기', unit:'예: 2. 인물과 갈등', topic:'예: 인물의 갈등', cats:'인물,배경,사건,갈등,주제,표현', R:'독서 동아리 선배', A:'이 작품을 처음 읽는 후배', value:0},
+  '영어':{title:'예: 1학년 4반 영어 · My Dream Job', unit:'예: Lesson 3. My Dream Job', topic:'예: Dream Job', cats:'Noun,Verb,Adjective,Place,Feeling,Phrase', R:'영어 학습 멘토', A:'영어가 낯선 친구', value:0},
+  '과학':{title:'예: 2학년 3반 과학 · 물질의 상태 변화', unit:'예: Ⅱ. 물질의 상태 변화', topic:'예: 상태 변화', cats:'물질,현상,원인,실험,도구,생활 속 예', R:'과학 탐구 선배', A:'과학이 어려운 후배', value:0},
+  '수학':{title:'예: 1학년 1반 수학 · 일차방정식', unit:'예: Ⅲ. 일차방정식', topic:'예: 방정식', cats:'용어,기호,공식,예시,풀이 단계,오개념', R:'수학 튜터', A:'수학이 어려운 친구', value:0},
+  '기타(전 교과)':{title:'예: 3학년 2반 · 수업 이름', unit:'예: 단원명을 입력하세요', topic:'예: 중심 주제', cats:'아이디어,핵심 낱말,사례,질문,느낌', R:'이 주제를 잘 아는 선배', A:'이 주제가 낯선 후배', value:0}
+};
+const subjOf = k => SUBJECTS[k] || SUBJECTS['도덕'];
+const toolTile = (k, pick) => `<${pick?'button':'div'} class="tile ${pick && ST.newTool === k ? 'on' : ''}" ${pick?`data-act="pickTool" data-v="${k}"`:''} style="--tc:${TOOL_UI[k].col}"><div class="ic">${TOOL_UI[k].ico}</div><b>${esc(TOOLS[k].name)}</b><span>${esc(TOOLS[k].desc)}</span></${pick?'button':'div'}>`;
+const toolGroups = pick => {
+  const ks = Object.keys(TOOLS), com = ks.filter(k => !VALUE_TOOLS.includes(k)), val = ks.filter(k => VALUE_TOOLS.includes(k));
+  const openVal = pick ? ((subjOf(ST.newSubj).value) || VALUE_TOOLS.includes(ST.newTool)) : true;
+  return `<div class="muted" style="margin:6px 0 4px"><b>🧰 공통 사고도구</b> · 모든 교과에서 쓸 수 있어요</div><div class="tiles">${com.map(k => toolTile(k, pick)).join('')}</div>
+  <details ${openVal ? 'open' : ''} style="margin-top:12px"><summary class="muted" style="cursor:pointer"><b>⚖️ 가치 판단 도구</b> · 도덕·사회·윤리 수업에 잘 맞아요</summary><div class="tiles" style="margin-top:6px">${val.map(k => toolTile(k, pick)).join('')}</div></details>`;
+};
 const TOOL_UI = {circle:{ico:'🫧',col:'#cfe6ff'}, hexa:{ico:'🔷',col:'#d3e5fb'}, gem:{ico:'💎',col:'#e3d8fb'}, mandala:{ico:'🌸',col:'#ffd6e3'}, pyramid:{ico:'🔺',col:'#ffe3c7'}, why5:{ico:'❓',col:'#c9f0dd'}, sticky:{ico:'📝',col:'#fff0b3'}, petit:{ico:'🔤',col:'#d9f2c4'}, pmi:{ico:'🔍',col:'#d9f2c4'}, kwl:{ico:'📖',col:'#cfe6ff'}, proscons:{ico:'⚖️',col:'#ffe3c7'}, venn:{ico:'⭕',col:'#e3d8fb'}, signal:{ico:'🚦',col:'#ffd6e3'}, wh6:{ico:'🧭',col:'#fff0b3'}, hats:{ico:'🎩',col:'#c5eaea'}, cause:{ico:'🌊',col:'#bfe3f7'}, dilemma:{ico:'🧩',col:'#fad0b5'}, perspective:{ico:'🔄',col:'#f6c9e6'}, compare:{ico:'📊',col:'#ddccf5'}};
 const mascot = (px = 48, cls = '') => MASCOT_SRC ? `<img class="mas ${cls}" src="${esc(MASCOT_SRC)}" width="${px}" height="${Math.round(px * 1.304)}" alt="" onerror="this.style.display='none'">` : '';
 const toolOf = meta => TOOLS[meta && meta.tool] || TOOLS.circle;
@@ -2666,7 +2684,7 @@ const ST = {
   tab: null, lastPhase: null,
   tTab: 'status', gSel: null, tgSel: null, auto: null,
   modal: null,       // {g, cell, mode:'edit'|'view'}
-  joinG: null, joinN: null, galSel: null, newTool: 'circle'
+  joinG: null, joinN: null, galSel: null, newTool: 'circle', newSubj: '도덕'
 };
 let unsubRoom = null;
 let fbSource = 'none'; // none | const | stored | url
@@ -2732,7 +2750,7 @@ function render() {
 function shell(inner) {
   const online = Store.mode === 'firebase';
   return `<div class="top">
-    <div class="logo" data-act="home">${mascot(38)}<div class="nm"><span style="display:flex;align-items:center">${dodi(30)}${esc(APP_NAME)}</span><small>도덕 사고도구 보드 · 서논술형 · 평가</small></div></div>
+    <div class="logo" data-act="home">${mascot(38)}<div class="nm"><span style="display:flex;align-items:center">${dodi(30)}${esc(APP_NAME)}</span><small>전 교과 모둠수업 · 사고도구 · 학습지 · 평가</small></div></div>
     <div class="sp"></div>
     <span class="mode ${online ? 'on' : 'off'}">${online ? '🟢 실시간 서버판' : '🔴 서버 연결 안 됨 (이 기기에만 저장)'}</span>
   </div>${Store.note ? `<div class="banner">${esc(Store.note)}</div>` : ''}${inner}
@@ -2742,7 +2760,7 @@ function shell(inner) {
 /* ---------- 홈 ---------- */
 function vHome() {
   return `<div class="hero">${mascot(150, 'float')}<div class="tx"><div class="bubble">오늘은 어떤 생각을 펼쳐 볼까요? ✨</div>
-      <h1>${dodi(46)}${esc(APP_NAME)}</h1><p>생각을 눈에 보이게 펼치고, 친구와 나누고, 글로 마무리해요.<br>사고도구 → 갤러리워크 → 서논술형 글쓰기 → 평가까지 한 번에!</p></div></div>
+      <h1>${dodi(46)}${esc(APP_NAME)}</h1><p>국어·영어·사회·과학·수학·도덕… 어떤 교과든, 모둠 활동을 태블릿으로!<br>내 학습지 파일을 올리면 태블릿 학습지로 바뀌고, 사고도구 → 갤러리워크 → 글쓰기 → 평가까지 한 번에!</p></div></div>
   <div class="two">
     <div class="card big a"><div class="em">🎒</div><h2>학생</h2><p class="muted">선생님이 알려준 방 코드 4자리를 입력하세요.</p>
       <input type="text" id="in-code" inputmode="numeric" maxlength="4" placeholder="방 코드" style="font-family:Jua,sans-serif;font-size:1.7rem;text-align:center;letter-spacing:.3em">
@@ -2750,8 +2768,8 @@ function vHome() {
     <div class="card big b"><div class="em">🍎</div><h2>선생님</h2><p class="muted">방을 만들고, 모둠 활동을 한눈에 보고, 서논술형 글쓰기까지 이어 가요.</p>
       <div style="height:48px"></div><button class="btn mint" data-act="teacher" style="width:100%">선생님 화면으로</button></div>
   </div>
-  <div class="card"><h3>🧰 이런 사고도구가 들어 있어요</h3><div class="tiles">
-    ${Object.keys(TOOLS).map(k => `<div class="tile" style="--tc:${TOOL_UI[k].col}"><div class="ic">${TOOL_UI[k].ico}</div><b>${esc(TOOLS[k].name)}</b><span>${esc(TOOLS[k].desc)}</span></div>`).join('')}</div></div>`;
+  <div class="card" style="border:3px solid #ffb703;background:#fff8e6"><h3>📲 내 학습지 파일 그대로, 태블릿 학습지로!</h3><p style="margin:0">쓰던 워드(.docx)·PDF·텍스트 학습지를 올리면 학생이 태블릿에서 <b>키보드와 펜</b>으로 바로 쓰는 학습지로 바뀌어요. 교과 상관없이 쓸 수 있고, 답은 모둠·번호별로 모여 인쇄·PDF로 저장돼요.</p></div>
+  <div class="card"><h3>🧰 이런 사고도구가 들어 있어요</h3>${toolGroups(false)}</div>`;
 }
 
 /* ---------- 학생 입장 ---------- */
@@ -2962,10 +2980,11 @@ function vLobby() {
   <div class="card">${rooms.length ? rooms.map(r => `<div class="row" style="margin:6px 0"><button class="btn mint" data-act="openroom" data-v="${esc(r.code)}">${esc(r.code)}</button><b>${esc(r.title)}</b><div class="sp"></div><button class="btn sec sm" data-act="forget" data-v="${esc(r.code)}">목록에서 빼기</button></div>`).join('') : '<div class="muted">아직 만든 방이 없어요. 아래에서 새 방을 만들어 보세요.</div>'}
   <div class="row" style="margin-top:10px"><input type="text" id="in-open" placeholder="다른 기기에서 만든 방 코드" maxlength="4" style="max-width:240px"><button class="btn sec sm" data-act="openbycode">열기</button></div></div>
   <div class="card"><h2>➕ 새 방 만들기</h2>
-    <label class="f">수업 이름</label><input type="text" id="nr-title" placeholder="예: 1학년 3반 도덕 · 도덕이 필요한 이유" maxlength="40">
-    <label class="f">사고도구 (눌러서 고르세요)</label><div class="tiles">${Object.keys(TOOLS).map(k => `<button class="tile ${ST.newTool === k ? 'on' : ''}" data-act="pickTool" data-v="${k}" style="--tc:${TOOL_UI[k].col}"><div class="ic">${TOOL_UI[k].ico}</div><b>${esc(TOOLS[k].name)}</b><span>${esc(TOOLS[k].desc)}</span></button>`).join('')}</div>
-    <label class="f">단원명 (선생님이 직접 입력)</label><input type="text" id="nr-unit" placeholder="예: Ⅱ. 도덕적 삶 · 도덕이 필요한 이유" maxlength="50">
-    <label class="f">중심 주제 (보드 한가운데에 표시돼요)</label><input type="text" id="nr-topic" placeholder="예: 도덕" maxlength="40">
+    <label class="f">수업 이름</label><input type="text" id="nr-title" placeholder="${esc(subjOf(ST.newSubj).title)}" maxlength="40">
+    <label class="f">교과 (예시 문구와 기본 설정이 바뀌어요)</label><select id="nr-subj" data-nokeep="1">${Object.keys(SUBJECTS).map(k => `<option value="${esc(k)}" ${(ST.newSubj || '도덕') === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select>
+    <label class="f">사고도구 (눌러서 고르세요)</label>${toolGroups(true)}
+    <label class="f">단원명 (선생님이 직접 입력)</label><input type="text" id="nr-unit" placeholder="${esc(subjOf(ST.newSubj).unit)}" maxlength="50">
+    <label class="f">중심 주제 (보드 한가운데에 표시돼요)</label><input type="text" id="nr-topic" placeholder="${esc(subjOf(ST.newSubj).topic)}" maxlength="40">
     <div class="two"><div><label class="f">모둠 수</label><input type="number" id="nr-groups" value="6" min="1" max="12"></div>
     <div><label class="f">학급 학생 수 (번호 개수)</label><input type="number" id="nr-students" value="30" min="1" max="45"></div></div>
     <div style="height:12px"></div><button class="btn" data-act="create" style="width:100%">방 만들기</button></div>`;
@@ -3461,13 +3480,13 @@ function studentLink() { return location.origin + location.pathname + '?room=' +
 
 async function createRoom() {
   const title = ($('#nr-title').value || '').trim() || '사고도구 수업';
-  const tool = ST.newTool || 'circle'; const topic = ($('#nr-topic').value || '').trim();
+  const subj = ($('#nr-subj') && $('#nr-subj').value) || '도덕', SJ = subjOf(subj); ST.newSubj = subj; const tool = ST.newTool || 'circle'; const topic = ($('#nr-topic').value || '').trim();
   const groups = clamp(parseInt($('#nr-groups').value, 10) || 6, 1, 12), students = clamp(parseInt($('#nr-students').value, 10) || 30, 1, 45);
   let code = null;
   for (let i = 0; i < 25; i++) { const c = String(1000 + Math.floor(Math.random() * 9000)); if (!(await Store.get('rooms/' + c + '/meta'))) { code = c; break; } }
   if (!code) { toast('방 코드를 만들지 못했어요. 다시 눌러 주세요'); return; }
-  const unit = ($('#nr-unit').value || '').trim(); const metaObj = {title, unit, tool, topic, groups, students, phase: 'work', note: '', cats: '아이디어', created: now(),
-    raft: {R: '도덕 공부를 안내하는 선배', A: '도덕 시간이 낯선 후배', F: '편지글', T: topic ? topic + '에 대한 나의 생각' : '', S: '설득하라', min: 150, max: 600},
+  const unit = ($('#nr-unit').value || '').trim(); const metaObj = {title, unit, subject: subj, tool, topic, groups, students, phase: 'work', note: '', cats: tool === 'petit' ? SJ.cats : '아이디어', created: now(),
+    raft: {R: SJ.R, A: SJ.A, F: '편지글', T: topic ? topic + '에 대한 나의 생각' : '', S: '설득하라', min: 150, max: 600},
     rubric: DEF_RUBRIC, evalItems: DEF_EVAL};
   await Store.set('rooms/' + code + '/meta', metaObj);
   const list = lget('sb_myrooms', []); list.unshift({code, title}); lset('sb_myrooms', list.slice(0, 30));
@@ -3593,6 +3612,7 @@ document.addEventListener('click', async ev => {
 
 document.addEventListener('change', async ev => {
   const e = ev.target;
+  if (e.id === 'nr-subj') { ST.newSubj = e.value; const J = subjOf(e.value); const t = $('#nr-title'), u = $('#nr-unit'), tp = $('#nr-topic'); if (t) t.placeholder = J.title; if (u) u.placeholder = J.unit; if (tp) tp.placeholder = J.topic; const d = document.querySelector('details'); if (d && J.value) d.open = true; return; }
   if (e.id === 'dws-sel') { ST.dwsSel = e.value; render(); return; }
   if (e.dataset.dwsb !== undefined) { const i = parseInt(e.dataset.dwsb, 10); await Store.set(`rooms/${ST.code}/dws/blocks/${i}/a`, e.checked ? 1 : 0); return; }
   if (e.dataset.dwa !== undefined) { clearTimeout(DWT); await dwsSaveAns(e); return; }
