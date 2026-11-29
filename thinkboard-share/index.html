@@ -2604,7 +2604,7 @@ const toolOf = meta => TOOLS[meta && meta.tool] || TOOLS.circle;
 const cellDefs = meta => toolOf(meta).cells(meta);
 const cellDef = (meta, id) => cellDefs(meta).find(c => c.id === id);
 
-/* ============ 저장소 어댑터 (Firebase / 체험판 공용 인터페이스) ============ */
+/* ============ 저장소 어댑터 (Firebase / 로컬 공용 인터페이스) ============ */
 const Store = (() => {
   let mode = 'local', fdb = null, note = '';
   const LKEY = 'sb_local_db_v1';
@@ -2630,7 +2630,7 @@ const Store = (() => {
       fdb = firebase.database();
       mode = 'firebase';
     } catch (e) {
-      mode = 'local'; note = '서버에 연결하지 못해 체험판으로 열렸어요. 인터넷 연결과 파이어베이스 설정을 확인해 주세요.';
+      mode = 'local'; note = '서버에 연결하지 못했어요. 인터넷 연결과 파이어베이스 설정을 확인해 주세요. (지금 만든 내용은 이 기기에만 저장돼요)';
     }
   }
   const api = {
@@ -2724,6 +2724,7 @@ function render() {
   else if (v === 'tLobby') html = vLobby();
   else if (v === 'tRoom') html = vTRoom();
   else if (v === 'tConn') html = vConn();
+  else if (v === 'setup') html = vSetup();
   keepInputs(() => { app.innerHTML = shell(html); });
   afterRender();
 }
@@ -2733,9 +2734,9 @@ function shell(inner) {
   return `<div class="top">
     <div class="logo" data-act="home">${mascot(38)}<div class="nm"><span style="display:flex;align-items:center">${dodi(30)}${esc(APP_NAME)}</span><small>도덕 사고도구 보드 · 서논술형 · 평가</small></div></div>
     <div class="sp"></div>
-    <span class="mode ${online ? 'on' : 'off'}">${online ? '🟢 실시간 서버판' : '🟡 체험판 (이 기기에서만 저장)'}</span>
+    <span class="mode ${online ? 'on' : 'off'}">${online ? '🟢 실시간 서버판' : '🔴 서버 연결 안 됨 (이 기기에만 저장)'}</span>
   </div>${Store.note ? `<div class="banner">${esc(Store.note)}</div>` : ''}${inner}
-  <div class="foot">${mascot(54)}${dodi(40)}<div>${esc(COPYRIGHT)}</div><div>학생 이름은 저장하지 않고 번호만 사용합니다.</div></div>`;
+  <div class="foot">${dodi(64)}<div>${esc(COPYRIGHT)}</div><div>학생 이름은 저장하지 않고 번호만 사용합니다.</div></div>`;
 }
 
 /* ---------- 홈 ---------- */
@@ -2969,13 +2970,26 @@ function vLobby() {
     <div><label class="f">학급 학생 수 (번호 개수)</label><input type="number" id="nr-students" value="30" min="1" max="45"></div></div>
     <div style="height:12px"></div><button class="btn" data-act="create" style="width:100%">방 만들기</button></div>`;
 }
+function vSetup() {
+  return `<div class="card"><div class="row">${mascot(56)}<div><h2 style="margin:0">처음 한 번, 내 서버를 연결해 주세요</h2><p class="muted" style="margin:0">학생 여러 명이 각자 기기로 함께 쓰려면 선생님의 무료 파이어베이스가 필요해요. (약 10분)</p></div></div>
+    <ol style="line-height:1.9;margin:10px 0 6px 18px;padding:0">
+      <li><b>console.firebase.google.com</b>에서 새 프로젝트 만들기 (Gemini·애널리틱스는 끄기)</li>
+      <li><b>빌드 → Realtime Database → 데이터베이스 만들기</b> (위치: 싱가포르, 잠금 모드)</li>
+      <li>규칙 탭에 <b>안내서의 보안 규칙</b> 붙여넣고 게시</li>
+      <li><b>프로젝트 설정 → 내 앱 → 웹(&lt;/&gt;)</b> 등록 후 <code>firebaseConfig</code> 복사</li>
+      <li>아래 칸에 붙여넣고 <b>저장하고 시작하기</b></li></ol>
+    <a class="btn mint" href="서버연결안내.html" target="_blank" style="display:inline-block;text-decoration:none">📖 그림 없이 따라 하는 단계별 안내서 열기</a>
+    <label class="f" style="margin-top:12px">복사한 설정값 붙여넣기</label>
+    <textarea id="in-fb" rows="8" placeholder='const firebaseConfig = { apiKey: "...", databaseURL: "https://...firebasedatabase.app", ... };'></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn" data-act="fbsave">저장하고 시작하기</button></div></div>`;
+}
 function vConn() {
   const cur = lget('sb_fbcfg', null);
   return `<div class="card"><h2>⚙️ 서버 연결 설정</h2>
-    <p>지금은 <b>${Store.mode === 'firebase' ? '실시간 서버판' : '체험판'}</b>으로 열려 있어요.</p>
+    <p>지금은 <b>${Store.mode === 'firebase' ? '실시간 서버판' : '서버 연결 안 됨'}</b>으로 열려 있어요.</p>
     <p class="muted">파이어베이스에서 만든 설정(firebaseConfig)을 아래에 붙여넣으면, 이 브라우저에서 서버판으로 열려요. 학생 링크·QR에는 설정이 자동으로 들어가 학생 기기에서도 같은 서버를 써요. (파일 맨 위 FIREBASE_CONFIG에 직접 넣어 두면 이 단계는 필요 없어요.)</p>
     <textarea id="in-fb" rows="9" placeholder='{ "apiKey":"...", "authDomain":"...", "databaseURL":"https://...firebasedatabase.app", "projectId":"...", "appId":"..." }'>${cur ? esc(JSON.stringify(cur, null, 2)) : ''}</textarea>
-    <div class="row" style="margin-top:8px"><button class="btn" data-act="fbsave">저장하고 다시 열기</button><button class="btn sec" data-act="fbclear">연결 해제(체험판으로)</button><button class="btn sec" data-act="lobby">뒤로</button></div></div>`;
+    <div class="row" style="margin-top:8px"><button class="btn" data-act="fbsave">저장하고 다시 열기</button><button class="btn sec" data-act="fbclear">연결 해제</button><button class="btn sec" data-act="lobby">뒤로</button></div></div>`;
 }
 
 /* ---------- 선생님: 방 화면 ---------- */
@@ -3469,7 +3483,7 @@ function shareModal() {
     <div class="bigcode">${esc(ST.code)}</div>
     <div style="width:min(60vw,300px);margin:6px auto">${svg}</div>
     <input type="text" id="sh-link" value="${esc(link)}" readonly data-nokeep="1" style="font-size:.78rem">
-    ${Store.mode !== 'firebase' ? '<div class="banner" style="margin-top:8px;text-align:left">지금은 <b>체험판</b>이라 같은 기기·같은 브라우저에서만 만나요. 여러 학생 기기에서 쓰려면 서버(파이어베이스) 연결이 필요해요.</div>' : ''}
+    ${Store.mode !== 'firebase' ? '<div class="banner" style="margin-top:8px;text-align:left">지금은 <b>서버에 연결되지 않아</b> 같은 기기·같은 브라우저에서만 만나요. 여러 학생 기기에서 쓰려면 서버(파이어베이스) 연결이 필요해요.</div>' : ''}
     <div class="row" style="margin-top:10px;justify-content:center"><button class="btn" data-act="copylink">링크 복사</button><button class="btn sec" data-act="mclose">닫기</button></div></div></div>`;
 }
 
@@ -3621,6 +3635,7 @@ function startStudent(code) {
   if (q.get('fb')) { try { cfg = JSON.parse(decodeURIComponent(escape(atob(q.get('fb'))))); fbSource = 'url'; lset('sb_fbcfg', cfg); } catch (e) {} }
   if (!cfg) { const s = lget('sb_fbcfg', null); if (s) { cfg = s; fbSource = 'stored'; } }
   if (!cfg && FIREBASE_CONFIG) { cfg = FIREBASE_CONFIG; fbSource = 'const'; }
+  if (!cfg && !q.get('demo')) { ST.view = 'setup'; render(); return; }
   render();
   await Store.init(cfg);
   const code = q.get('room');
