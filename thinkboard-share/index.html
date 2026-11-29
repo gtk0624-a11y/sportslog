@@ -2482,6 +2482,8 @@ const TEACHER_PW = '0624';      // 선생님 화면 비밀번호
 const MASCOT_SRC = 'kkumsong.png'; // 꿈송이 이미지(같은 폴더). 비우면 표시 안 함
 const COPYRIGHT  = '© 도디쌤 김정환 · M.A.D.T (Moral And Digital Teacher)';
 const APP_NAME   = '도디쌤의 사고뭉치';
+const DODI_SRC   = 'dodi.png'; // 도디쌤 이미지(같은 폴더). 파일이 없으면 자동으로 숨겨져요
+const dodi = (px = 34) => DODI_SRC ? `<img src="${esc(DODI_SRC)}" height="${px}" style="height:${px}px;width:auto;vertical-align:middle;margin-right:6px" alt="" onerror="this.style.display='none'">` : '';
 const FIREBASE_VER = '10.12.2';
 
 /* ============ 공통 도우미 ============ */
@@ -2729,17 +2731,17 @@ function render() {
 function shell(inner) {
   const online = Store.mode === 'firebase';
   return `<div class="top">
-    <div class="logo" data-act="home">${mascot(38)}<div class="nm">${esc(APP_NAME)}<small>도덕 사고도구 보드 · 서논술형 · 평가</small></div></div>
+    <div class="logo" data-act="home">${mascot(38)}<div class="nm"><span style="display:flex;align-items:center">${dodi(30)}${esc(APP_NAME)}</span><small>도덕 사고도구 보드 · 서논술형 · 평가</small></div></div>
     <div class="sp"></div>
     <span class="mode ${online ? 'on' : 'off'}">${online ? '🟢 실시간 서버판' : '🟡 체험판 (이 기기에서만 저장)'}</span>
   </div>${Store.note ? `<div class="banner">${esc(Store.note)}</div>` : ''}${inner}
-  <div class="foot">${mascot(54)}<div>${esc(COPYRIGHT)}</div><div>학생 이름은 저장하지 않고 번호만 사용합니다.</div></div>`;
+  <div class="foot">${mascot(54)}${dodi(40)}<div>${esc(COPYRIGHT)}</div><div>학생 이름은 저장하지 않고 번호만 사용합니다.</div></div>`;
 }
 
 /* ---------- 홈 ---------- */
 function vHome() {
   return `<div class="hero">${mascot(150, 'float')}<div class="tx"><div class="bubble">오늘은 어떤 생각을 펼쳐 볼까요? ✨</div>
-      <h1>${esc(APP_NAME)}</h1><p>생각을 눈에 보이게 펼치고, 친구와 나누고, 글로 마무리해요.<br>사고도구 → 갤러리워크 → 서논술형 글쓰기 → 평가까지 한 번에!</p></div></div>
+      <h1>${dodi(46)}${esc(APP_NAME)}</h1><p>생각을 눈에 보이게 펼치고, 친구와 나누고, 글로 마무리해요.<br>사고도구 → 갤러리워크 → 서논술형 글쓰기 → 평가까지 한 번에!</p></div></div>
   <div class="two">
     <div class="card big a"><div class="em">🎒</div><h2>학생</h2><p class="muted">선생님이 알려준 방 코드 4자리를 입력하세요.</p>
       <input type="text" id="in-code" inputmode="numeric" maxlength="4" placeholder="방 코드" style="font-family:Jua,sans-serif;font-size:1.7rem;text-align:center;letter-spacing:.3em">
