@@ -171,6 +171,50 @@ table.tb{width:100%;border-collapse:collapse;font-size:.92rem}
 .numgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.numgrid button{padding:14px 0;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:1.1rem}
 .numgrid button:active{background:var(--mint)}
 .foot{text-align:center;color:var(--muted);font-size:.74rem;padding:26px 10px}
+
+/* ===== v3: 깔끔 정리 ===== */
+.hero{padding:22px 26px;border-radius:26px;margin-bottom:18px;min-height:150px}
+.hero .h1{font-size:clamp(1.6rem,3.4vw,2.2rem)}
+.hero img.mas{width:96px;right:28px;bottom:10px}
+.hero:not(.slim){}
+.sec{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:26px 0 12px}
+.sec h2{margin:0;font-size:1.2rem;font-weight:900}
+.trow{display:flex;align-items:center;gap:14px;background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:12px 16px;margin-bottom:10px}
+.trow.now{border-color:var(--green2);background:#eef7f0;box-shadow:0 0 0 4px rgba(62,122,90,.12)}
+.trow.next{border-color:var(--amber);background:#fff9e6}
+.trow .tp{width:64px;text-align:center;line-height:1.2}.trow .tp b{display:block;font-size:1.05rem}.trow .tp span{font-size:.78rem;color:var(--muted)}
+.trow .tt{font-weight:700}.trow .st{font-size:.82rem;color:var(--muted)}
+.wh{background:var(--paper)!important;border-bottom:1px solid var(--line)}
+.card.w{box-shadow:0 2px 10px rgba(47,90,67,.07);border-width:1.5px;border-radius:18px}
+.stage{gap:14px}
+.dock{justify-content:center;gap:10px;padding:10px 12px}
+.dock .pill{flex:none;border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:.88rem}
+.dock .pill.on{background:var(--mint);border-color:var(--green2)}
+.dock .add{background:var(--green);border-color:var(--green);color:#fff;font-weight:900}
+.catt{font-weight:900;margin:16px 0 8px;color:var(--green)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.tl{border:2px solid var(--line);background:#fff;border-radius:16px;padding:12px 6px;font-weight:700;font-size:.82rem;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tl b{font-size:1.6rem;line-height:1}.tl.on{background:var(--mint);border-color:var(--green2)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.tabs button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;font-weight:700;font-size:.85rem}.tabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.wheelw{position:relative;width:280px;height:280px;margin:6px auto}
+.wheel{position:absolute;inset:0;border-radius:50%;border:5px solid var(--ink);transition:transform 4s cubic-bezier(.12,.7,.1,1);overflow:hidden}
+.wheel span{position:absolute;left:50%;top:50%;font-weight:900;font-size:.95rem;white-space:nowrap;transform-origin:0 0}
+.wptr{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:2rem;z-index:3}
+.dice{font-size:5rem;line-height:1;text-align:center}.dice.roll{animation:wob .12s infinite}
+@keyframes wob{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.coin{width:130px;height:130px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:2.4rem;font-weight:900;background:radial-gradient(circle at 30% 30%,#fff3b8,#e8b94a);border:5px solid #c9962b;transition:transform .8s}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.chips .chip{font-size:1.2rem;padding:8px 16px}
+.cloud2{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center;min-height:120px}
+.note{background:var(--yellow);border-radius:10px;padding:8px 12px;font-weight:700;box-shadow:0 2px 0 rgba(0,0,0,.08);transform:rotate(-1deg)}.note:nth-child(even){background:var(--pink);transform:rotate(1.2deg)}.note:nth-child(3n){background:var(--mint)}
+.penov{position:fixed;inset:0;z-index:80}.penov canvas{position:absolute;inset:0;touch-action:none;cursor:crosshair}
+.pentools{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:6px 10px;display:flex;gap:6px;align-items:center;box-shadow:var(--shadow);z-index:81}
+.pentools i{width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer;display:inline-block}
+.cover{position:fixed;inset:0;background:var(--green);z-index:75;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-weight:900;font-size:clamp(2rem,6vw,4rem);cursor:pointer}
+.cover img{width:160px}
+.linkrow{display:flex;gap:8px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 12px}
+.linkrow .tx{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.sub-grid button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 2px;font-weight:700;font-size:.8rem}.sub-grid button.on{background:#d8f0dc;border-color:#58b368}
 </style>
 </head>
 <body>
@@ -2484,6 +2528,7 @@ const APP_NAME   = '수업파탈';
 const TEACHER_PW = '0624';
 const COPYRIGHT  = '© 김정환 · M.A.D.T (Moral And Digital Teacher)';
 const LESSON_MIN = 45;     // 한 차시 시간(분) — 중학교 45분
+const PERIODS = ['08:50','09:45','10:40','11:35','13:30','14:25','15:20'];  // 교시별 시작 시각 (학교 시정에 맞게 고치세요)
 const FIREBASE_CONFIG = {apiKey:"AIzaSyDY9Qzg2ltj8MZ-KSP51sHy0Rs1EksM1aU",authDomain:"saenggak-dogu.firebaseapp.com",databaseURL:"https://saenggak-dogu-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"saenggak-dogu",storageBucket:"saenggak-dogu.firebasestorage.app",messagingSenderId:"498172351104",appId:"1:498172351104:web:d2b2c66a81ea9d2f610c65"};
 const FIREBASE_VER = '10.12.2';
 const MY_TOOLS = [   // '내 도구 서랍' — 이미 만든 도구 연결 (같은 저장소의 다른 폴더)
@@ -2493,10 +2538,10 @@ const MY_TOOLS = [   // '내 도구 서랍' — 이미 만든 도구 연결 (같
 ];
 const PRESETS = {
   '질문수업(QDA)':['goal','steps','qbox','vote','signal','timer'],
-  '토론':['goal','timer','vote','picker','noise'],
+  '토론':['goal','timer','vote','picker','present','noise'],
   '모둠활동':['goal','timer','groups','score','signal','noise'],
   '학급운영':['goal','score','thermo','signal','attend','clock'],
-  '정리·퇴장':['goal','exit','understand','timer'],
+  '정리·퇴장':['goal','exit','oneline','understand','timer'],
 };
 
 /* ---------- 공통 도우미 ---------- */
@@ -2567,6 +2612,7 @@ const T={ // 교사 상태
   lessons:lget('ft-lessons',null),
   pinned:lget('ft-pinned',['goal','timer','picker','signal']),
   cls:lget('ft-cls','1-1'),
+  tt:lget('ft-tt',{}),
 };
 if(!T.lessons){T.lessons=[{id:'ex1',cls:'1-1',no:'예시',unit:'인권 단원 (예시 카드 — 수정해서 쓰세요)',goal:'오늘 배울 개념을 내 말로 설명할 수 있다',q:'우리 반에서 지켜져야 할 권리는 무엇일까?',steps:['도입: 오늘의 질문 읽기','질문 만들기(질문 박스)','모둠 토의','전체 공유 · 투표','정리 · 퇴장권'],preset:'질문수업(QDA)'}];lset('ft-lessons',T.lessons)}
 const saveLessons=()=>lset('ft-lessons',T.lessons);
@@ -2797,7 +2843,108 @@ W.qr={name:'학생 입장 QR',ic:'📲',render(c){
   if(Store.mode==='local')$('.small',el).insertAdjacentHTML('afterend','<div class="chip yl center">체험판: 같은 기기·브라우저에서만 연결돼요</div>');
 }};
 
-const ORDER=['goal','steps','timer','clock','stopwatch','picker','groups','score','thermo','signal','noise','vote','understand','qbox','exit','attend','qr'];
+W.present={name:'모둠 발표 타이머',ic:'🎤',render(c){
+  const el=c.el;let k=lget('ft-pk',6),sec=lget('ft-ps',120),i=0,left=sec*1000,run=false,end=0,fin=false;
+  el.innerHTML=`<div class="row wrap center small">모둠 <input id="k" type="number" class="in s" min="2" max="10" value="${k}"> · 모둠당 <input id="s" type="number" class="in s" min="10" max="900" value="${sec}">초 <button class="btn sm" id="ap">적용</button></div>
+   <div class="center"><div class="chip yl" id="nx"></div></div><div class="pickname" id="cur"></div><div class="num center" style="font-size:3.2rem" id="tm"></div><div class="bar"><i id="pb"></i></div>
+   <div class="row center wrap"><button class="btn pri lg" id="go">▶ 시작</button><button class="btn" id="sk">다음 모둠 ▶▶</button><button class="btn" id="rs">처음부터</button></div>`;
+  const show=()=>{$('#cur',el).textContent=fin?'발표 끝! 👏':(i+1)+'모둠 발표';$('#nx',el).textContent=fin?'수고했어요':(i+1<k?'다음: '+(i+2)+'모둠':'마지막 모둠이에요');$('#tm',el).textContent=fmt(left);$('#pb',el).style.width=(sec?left/(sec*1000)*100:0)+'%'};
+  const next=()=>{i++;if(i>=k){fin=true;run=false;left=0;$('#go',el).textContent='▶ 시작';beep(3)}else{left=sec*1000;end=Date.now()+left;beep(1)}show()};
+  $('#ap',el).onclick=()=>{k=Math.max(2,Math.min(10,+$('#k',el).value||6));sec=Math.max(10,+$('#s',el).value||120);lset('ft-pk',k);lset('ft-ps',sec);i=0;fin=false;run=false;left=sec*1000;$('#go',el).textContent='▶ 시작';show()};
+  $('#go',el).onclick=()=>{if(fin)return;if(run){run=false;left=end-Date.now();$('#go',el).textContent='▶ 계속'}else{run=true;end=Date.now()+left;$('#go',el).textContent='⏸ 일시정지';beep(0)}};
+  $('#sk',el).onclick=()=>{if(!fin)next()};$('#rs',el).onclick=()=>{i=0;fin=false;run=false;left=sec*1000;$('#go',el).textContent='▶ 시작';show()};
+  c.tick(()=>{if(!run)return;left=end-Date.now();if(left<=0)next();else show()},200);show();
+}};
+
+W.random={name:'룰렛·사다리·주사위',ic:'🎡',render(c){
+  const el=c.el;let tab=lget('ft-rtab','roulette'),cur=0;
+  const TABS=[['roulette','🎡 룰렛'],['ladder','🪜 사다리'],['order','🔢 순서'],['dice','🎲 주사위'],['coin','🪙 동전']];
+  const body=()=>$('#bd',el);
+  const draw=()=>{el.innerHTML=`<div class="tabs">${TABS.map(t=>`<button data-t="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]}</button>`).join('')}</div><div id="bd" class="col"></div>`;
+    $$('[data-t]',el).forEach(b=>b.onclick=()=>{tab=b.dataset.t;lset('ft-rtab',tab);draw()});V[tab]()};
+  const V={
+    roulette(){const opts=lget('ft-ropts','발표\n청소\n칭찬\n노래\n통과');
+      body().innerHTML=`<div class="wheelw"><div class="wptr">▼</div><div class="wheel" id="wl"></div></div><div class="pickname" id="rs" style="font-size:2.2rem;min-height:1.2em"></div><textarea class="in" id="op" rows="3" placeholder="칸 이름을 한 줄에 하나씩">${esc(opts)}</textarea><div class="row center"><button class="btn pri lg" id="sp">돌려라!</button></div>`;
+      const build=()=>{const a=$('#op',el).value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12);lset('ft-ropts',a.join('\n'));const n=Math.max(2,a.length),seg=360/n;const cols=['#F7D6DC','#F9E7AE','#D5E9DB','#D3E6F3','#E3DCF3','#F4CDAE'];
+        $('#wl',el).style.background='conic-gradient('+Array.from({length:n},(_,i)=>cols[i%6]+' '+i*seg+'deg '+(i+1)*seg+'deg').join(',')+')';
+        $('#wl',el).innerHTML=a.map((t,i)=>`<span style="transform:rotate(${(i+.5)*seg-90}deg) translate(40px,-9px)">${esc(t)}</span>`).join('');return a};
+      let a=build();$('#op',el).oninput=()=>{a=build()};
+      $('#sp',el).onclick=()=>{a=build();if(a.length<2)return toast('칸을 2개 이상 적어 주세요');const idx=rand(a.length),seg=360/a.length,center=(idx+.5)*seg;cur=cur-cur%360+360*6+(360-center);const w=$('#wl',el);w.style.transform='rotate('+cur+'deg)';$('#rs',el).textContent='';setTimeout(()=>{$('#rs',el).textContent='🎉 '+a[idx];beep(1)},4100)}},
+    ladder(){const n0=lget('ft-ln',5);
+      body().innerHTML=`<div class="row wrap center small">인원 <input id="n" type="number" class="in s" min="2" max="8" value="${n0}"><button class="btn sm" id="mk">새 사다리</button></div><div class="small muted center">아래 결과칸은 직접 적어 넣을 수 있어요 (쉼표로 구분)</div><input class="in" id="rr" value="${esc(lget('ft-lr','당첨,통과,통과,통과,통과'))}"><canvas id="cv" width="420" height="300" style="width:100%;max-width:420px;margin:0 auto;display:block;background:#fff;border-radius:14px;border:2px solid var(--line)"></canvas><div class="center small muted">위의 번호를 눌러 출발!</div>`;
+      let n,L=8,rungs,res,W_=420,H_=300;const X=i=>34+i*(W_-68)/(n-1),Y=l=>40+(l+1)*(H_-90)/(L+1);
+      const mk=()=>{n=Math.max(2,Math.min(8,+$('#n',el).value||5));lset('ft-ln',n);rungs=[];for(let l=0;l<L;l++){let prev=false;for(let i=0;i<n-1;i++){if(!prev&&Math.random()<.5){rungs.push([l,i]);prev=true}else prev=false}}
+        res=$('#rr',el).value.split(',').map(x=>x.trim());lset('ft-lr',$('#rr',el).value);while(res.length<n)res.push('통과');res=res.slice(0,n);paint([])};
+      const paint=(path,col)=>{const cv=$('#cv',el),g=cv.getContext('2d');g.clearRect(0,0,W_,H_);g.lineWidth=4;g.strokeStyle='#b7ad92';g.fillStyle='#1F3A2C';g.font='bold 15px sans-serif';g.textAlign='center';
+        for(let i=0;i<n;i++){g.beginPath();g.moveTo(X(i),40);g.lineTo(X(i),H_-50);g.stroke();g.fillText(i+1,X(i),26);g.fillText(res[i],X(i),H_-26)}
+        rungs.forEach(r=>{g.beginPath();g.moveTo(X(r[1]),Y(r[0]));g.lineTo(X(r[1]+1),Y(r[0]));g.stroke()});
+        if(path.length){g.strokeStyle=col;g.lineWidth=7;g.beginPath();path.forEach((p,k)=>k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()}};
+      const run=s=>{let pos=s,pts=[[X(s),40]];for(let l=0;l<L;l++){const y=Y(l);pts.push([X(pos),y]);if(rungs.some(r=>r[0]===l&&r[1]===pos))pos++;else if(rungs.some(r=>r[0]===l&&r[1]===pos-1))pos--;pts.push([X(pos),y])}pts.push([X(pos),H_-50]);
+        const col=['#e5484d','#2f6fed','#2f9e44','#f08c00','#9c36b5','#0c8599','#d6336c','#495057'][s%8];let k=1;const t=setInterval(()=>{paint(pts.slice(0,++k),col);if(k>=pts.length){clearInterval(t);toast((s+1)+'번 → '+res[pos]);beep(1)}},110)};
+      $('#mk',el).onclick=mk;$('#cv',el).onclick=e=>{const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)*W_/r.width,y=(e.clientY-r.top)*H_/r.height;if(y>60)return;let b=0,d=1e9;for(let i=0;i<n;i++){const dd=Math.abs(X(i)-x);if(dd<d){d=dd;b=i}}run(b)};mk()},
+    order(){body().innerHTML=`<div class="row wrap center small">인원 <input id="n" type="number" class="in s" min="2" max="40" value="${lget('ft-on',(rosterOf(curCls()).length||24))}"><button class="btn pri" id="go">🔀 순서 뽑기</button><label class="small"><input type="checkbox" id="nm" checked> 이름으로</label></div><div class="chips" id="ch"></div>`;
+      $('#go',el).onclick=()=>{const n=Math.max(2,Math.min(40,+$('#n',el).value||24));lset('ft-on',n);const r=rosterOf(curCls()),nm=$('#nm',el).checked&&r.length>=n;const base=nm?r.slice(0,n).map(x=>x.name):Array.from({length:n},(_,i)=>(i+1)+'번');$('#ch',el).innerHTML=shuffle(base).map((x,i)=>`<span class="chip" style="animation:board .4s ${i*.05}s both"><b>${i+1}</b> ${esc(x)}</span>`).join('');beep(1)}},
+    dice(){body().innerHTML=`<div class="row center"><label class="small">개수 <select id="dn" class="in s"><option>1</option><option>2</option><option>3</option></select></label></div><div class="dice" id="dc">🎲</div><div class="num center" style="font-size:2rem" id="sm"></div><div class="row center"><button class="btn pri lg" id="go">굴리기</button></div>`;
+      const F=['⚀','⚁','⚂','⚃','⚄','⚅'];$('#go',el).onclick=()=>{const n=+$('#dn',el).value,d=$('#dc',el);d.classList.add('roll');let k=0;const t=setInterval(()=>{d.textContent=Array.from({length:n},()=>F[rand(6)]).join(' ');if(++k>8){clearInterval(t);d.classList.remove('roll');const v=Array.from({length:n},()=>rand(6));d.textContent=v.map(x=>F[x]).join(' ');$('#sm',el).textContent='합계 '+v.reduce((a,x)=>a+x+1,0);beep(1)}},90)}},
+    coin(){body().innerHTML=`<div class="coin" id="cn">앞</div><div class="row center"><button class="btn pri lg" id="go">던지기</button></div>`;let rot=0;
+      $('#go',el).onclick=()=>{const f=Math.random()<.5,cn=$('#cn',el);rot+=1440+(f?0:180);cn.style.transform='rotateY('+rot+'deg)';setTimeout(()=>{cn.textContent=f?'앞':'뒤';cn.style.transform='rotateY(0)';rot=0;beep(1)},850)}}
+  };
+  draw();
+}};
+
+W.supplies={name:'오늘의 준비물',ic:'🎒',render(c){
+  const el=c.el;let m={};
+  const draw=()=>{const t=(m.supplies||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean);el.innerHTML=`<div class="chips">${t.map(x=>`<span class="chip" style="font-size:1.3rem;padding:10px 18px">${esc(x)}</span>`).join('')||'<span class="muted">준비물이 없어요</span>'}</div><div class="row center"><button class="btn sm" id="ed">✏️ 수정</button></div>`;
+    $('#ed',el).onclick=()=>{const v=prompt('오늘의 준비물 (쉼표로 구분)',m.supplies||'');if(v!==null)Store.set('meta/supplies',v.slice(0,100))}};
+  c.sub('meta',v=>{m=v||{};draw()});
+}};
+
+W.today={name:'오늘의 시간표',ic:'📅',render(c){
+  const el=c.el;
+  const draw=()=>{const rows=todayRows(),nm=nowMin();el.innerHTML=rows.length?rows.map(r=>{const now=nm>=startMin(r.t)&&nm<startMin(r.t)+LESSON_MIN,l=lessonOfRow(r);return`<div class="trow ${now?'now':''}" style="margin:0 0 8px"><div class="tp"><b>${r.p}교시</b><span>${r.t}</span></div><div class="grow"><span class="chip sk">${esc(r.cls)}</span> <span class="tt">${esc(l.unit||l.q||'')}</span></div>${now?'<span class="chip">지금</span>':''}</div>`}).join(''):`<div class="muted">오늘 시간표가 비어 있어요. 홈에서 「시간표 설정」을 눌러 주세요.</div>`};
+  draw();c.tick(draw,30000);
+}};
+
+W.oneline={name:'한 줄 답·단어 구름',ic:'💬',render(c){
+  const el=c.el;let v=null,off=null,ans={},view='notes';
+  const draw=()=>{
+    if(!v){el.innerHTML=`<div class="col"><textarea class="in" id="pq" rows="2" placeholder="학생이 한 줄로 답할 질문 (예: 오늘 수업을 한 단어로 표현하면?)"></textarea><button class="btn pri" id="op">💬 열기</button></div>`;$('#op',el).onclick=()=>{const p=$('#pq',el).value.trim();if(!p)return toast('질문을 적어 주세요');Store.set('live/oneline',{id:mkid(),prompt:p,open:true})};return}
+    const es=Object.values(ans).filter(Boolean);
+    let words={};es.forEach(x=>String(x.t).split(/[\s,.!?~]+/).filter(w=>w.length>=1).forEach(w=>words[w]=(words[w]||0)+1));
+    const mx=Math.max(1,...Object.values(words)),cl=['#2F5A43','#e5787a','#3E7A5A','#c98a2b','#6c5ba6','#2c6288'];
+    el.innerHTML=`<div style="font-weight:900;font-size:1.15rem">${esc(v.prompt)} <span class="chip ${v.open?'':'pk'}">${v.open?'받는 중':'마감'}</span> <span class="small muted">${es.length}명</span></div>
+     <div class="tabs"><button data-vw="notes" class="${view==='notes'?'on':''}">📝 포스트잇</button><button data-vw="cloud" class="${view==='cloud'?'on':''}">☁️ 단어 구름</button></div>
+     ${view==='notes'?`<div class="row wrap" style="gap:10px">${es.map(x=>`<div class="note">${esc(x.t)}</div>`).join('')||'<div class="muted">아직 답이 없어요</div>'}</div>`:`<div class="cloud2">${Object.entries(words).map(([w,n],i)=>`<span style="font-weight:900;color:${cl[i%6]};font-size:${1+n/mx*2.6}rem">${esc(w)}</span>`).join('')||'<div class="muted">아직 답이 없어요</div>'}</div>`}
+     <div class="row wrap"><button class="btn" id="tg">${v.open?'⏹ 마감':'▶ 다시 열기'}</button><button class="btn ghost" id="nw">새 질문</button></div>`;
+    $$('[data-vw]',el).forEach(b=>b.onclick=()=>{view=b.dataset.vw;draw()});$('#tg',el).onclick=()=>Store.set('live/oneline/open',!v.open);$('#nw',el).onclick=()=>Store.set('live/oneline',null)};
+  c.sub('live/oneline',x=>{const nid=x&&x.id;if(nid!==(v&&v.id)){if(off)off();off=null;ans={};if(nid)off=Store.on('oneline/'+nid,y=>{ans=O(y);draw()})}v=x;draw()});
+  c.clean(()=>off&&off());
+}};
+
+W.submit={name:'과제 제출 체크',ic:'📥',render(c){
+  const el=c.el;let name=lget('ft-subname','학습지');
+  const key=()=>'ft-sub-'+curCls()+'-'+name;
+  const draw=()=>{const r=rosterOf(curCls());if(!r.length){el.innerHTML='<div class="muted">명단이 필요해요.</div><button class="btn" id="ro">명단 설정</button>';$('#ro',el).onclick=()=>rosterModal(curCls(),draw);return}
+    const a=lget(key(),{}),done=r.filter(s=>a[s.n]).length,miss=r.filter(s=>!a[s.n]);
+    el.innerHTML=`<div class="row"><input class="in" id="an" value="${esc(name)}" placeholder="과제·학습지 이름"><button class="btn sm" id="ap">이름 적용</button></div><div class="row"><b class="num" style="font-size:1.6rem">${done} / ${r.length}</b><span class="muted small">제출 (눌러서 표시)</span></div><div class="sub-grid">${r.map(s=>`<button class="${a[s.n]?'on':''}" data-n="${s.n}">${s.n}<br>${esc(s.name)}</button>`).join('')}</div>${miss.length&&miss.length<=12?`<div class="small"><b>미제출:</b> ${miss.map(s=>esc(s.name)).join(', ')}</div>`:''}`;
+    $('#ap',el).onclick=()=>{name=$('#an',el).value.trim()||'학습지';lset('ft-subname',name);draw()};
+    $$('[data-n]',el).forEach(b=>b.onclick=()=>{const n=b.dataset.n;a[n]=!a[n];lset(key(),a);draw()})};
+  draw();
+}};
+
+W.links={name:'자료 링크·QR',ic:'🔗',render(c){
+  const el=c.el;let m={};
+  const draw=()=>{const ls=(m.links&&Object.values(O(m.links)))||[];
+    el.innerHTML=`${ls.map((x,i)=>`<div class="linkrow"><span class="tx">${esc(x.t)}</span><a class="btn sm" href="${esc(x.u)}" target="_blank" rel="noopener">열기</a><button class="btn sm" data-q="${i}">QR</button><button class="btn sm pri" data-s="${i}">📲 학생 폰에</button></div>`).join('')||'<div class="muted">자료 링크가 없어요. 아래에서 추가하거나 차시 카드에 넣어 두세요.</div>'}
+     <div class="row"><input class="in" id="lt" placeholder="이름 (예: 영상)"><input class="in" id="lu" placeholder="https://…"><button class="btn sm" id="ad">추가</button></div><div class="small muted">링크 단축은 외부 서비스가 필요해서, 대신 QR로 바로 열 수 있게 했어요.</div>`;
+    $$('[data-q]',el).forEach(b=>b.onclick=()=>{const x=ls[+b.dataset.q];modal(`<h3 class="h2">${esc(x.t)}</h3><div style="max-width:360px;margin:auto;background:#fff;padding:10px;border-radius:16px">${qrSvg(x.u,300)}</div><div class="small muted center" style="word-break:break-all;margin-top:8px">${esc(x.u)}</div>`)});
+    $$('[data-s]',el).forEach(b=>b.onclick=()=>{const x=ls[+b.dataset.s];Store.set('meta/pushlink',{t:x.t,u:x.u,ts:Date.now()});toast('학생 폰에 보냈어요')});
+    $('#ad',el).onclick=()=>{const t=$('#lt',el).value.trim(),u=$('#lu',el).value.trim();if(!/^https?:\/\//.test(u))return toast('주소는 http:// 또는 https:// 로 시작해야 해요');Store.set('meta/links',[...ls,{t:(t||u).slice(0,40),u}])}};
+  c.sub('meta',v=>{m=v||{};draw()});
+}};
+
+const CATS=[['시간·진행',['timer','stopwatch','clock','steps','present']],['뽑기·편성',['picker','groups','random']],['교실 분위기',['signal','noise','goal','supplies','today']],['학생 반응',['vote','understand','oneline','qbox','exit']],['출결·관리',['attend','submit','score','thermo']],['QR·자료',['qr','links']]];
+const ORDER=CATS.flatMap(c=>c[1]);
 
 /* ---------- 장면 일러스트(SVG) ---------- */
 function heroSvg(){return `<svg viewBox="0 0 1180 300" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
@@ -2829,19 +2976,34 @@ function lockScreen(){
   const go=()=>{if($('#pw').value===TEACHER_PW){sset('ft-ok','1');home()}else{toast('비밀번호가 달라요');$('#pw').value=''}};
   $('#ok').onclick=go;$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')go()});setTimeout(()=>$('#pw').focus(),50);
 }
-function topbar(extra=''){return`<div class="top"><div class="brand" id="hm"><img src="${MASCOT}" alt="" onerror="this.style.display='none'">${APP_NAME}</div>${extra}<span class="chip">방 ${Store.room}</span><span class="chip ${Store.mode==='fb'?'':'yl'}">${Store.mode==='fb'?'● 학생 연결됨(서버)':'체험판(이 기기만)'}</span></div>`}
+function topbar(extra=''){return`<div class="top"><div class="brand" id="hm"><img src="${MASCOT}" alt="" onerror="this.style.display='none'">${APP_NAME}</div>${extra}<span class="chip">방 ${Store.room}</span><span class="chip ${Store.mode==='fb'?'':'yl'}">${Store.mode==='fb'?'● 학생 연결됨':'체험판(이 기기만)'}</span></div>`}
+const DOW=['일','월','화','수','목','금','토'];
+const startMin=t=>{const a=t.split(':').map(Number);return a[0]*60+a[1]};
+const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+function todayRows(){const d=new Date().getDay(),rows=[];PERIODS.forEach((t,i)=>{const v=T.tt[d+'-'+(i+1)];if(v&&v.cls)rows.push({p:i+1,t,cls:v.cls,lid:v.lid||''})});return rows}
+function lessonOfRow(r){return T.lessons.find(l=>l.id===r.lid)||{id:'',cls:r.cls,unit:'',no:'',q:'',goal:'',steps:[],preset:'질문수업(QDA)',links:[]}}
+function ttModal(done){
+  const opts=['<option value="">(수업 없음)</option>'];
+  T.classes.forEach(c=>{opts.push(`<option value="${esc(c)}|">${esc(c)} 수업</option>`);T.lessons.filter(l=>l.cls===c).forEach(l=>opts.push(`<option value="${esc(c)}|${l.id}">${esc(c)} · ${esc((l.no?l.no+' ':'')+(l.unit||l.q||'카드')).slice(0,22)}</option>`))});
+  const days=[1,2,3,4,5];
+  modal(`<h3 class="h2">내 수업 시간표</h3><p class="muted small">요일·교시마다 반(또는 차시 카드)을 골라 두면 홈의 「오늘 수업」에 자동으로 떠요. 이 기기에 저장돼요.</p>
+   <div style="overflow:auto"><table class="tb"><tr><th></th>${days.map(d=>`<th>${DOW[d]}</th>`).join('')}</tr>${PERIODS.map((t,i)=>`<tr><th>${i+1}교시<div class="small muted">${t}</div></th>${days.map(d=>{const v=T.tt[d+'-'+(i+1)];const cur=v?v.cls+'|'+(v.lid||''):'';return`<td><select class="in" style="padding:5px;font-size:.78rem;min-width:110px" data-k="${d}-${i+1}">${opts.join('').replace(`value="${cur}"`,`value="${cur}" selected`)}</select></td>`}).join('')}</tr>`).join('')}</table></div>
+   <div class="row" style="margin-top:14px"><button class="btn pri grow" id="sv">저장</button></div>`,(md,close)=>{$('#sv',md).onclick=()=>{const t={};$$('[data-k]',md).forEach(sl=>{if(sl.value){const a=sl.value.split('|');t[sl.dataset.k]={cls:a[0],lid:a[1]||''}}});T.tt=t;lset('ft-tt',t);close();done&&done()}});
+}
 
 function home(){
-  const cls=T.cls,ls=T.lessons.filter(l=>l.cls===cls);
-  $app.innerHTML=topbar('<button class="btn sm" id="rec">📊 수업 기록</button><button class="btn sm" id="rm">🔑 방 코드 바꾸기</button>')+`<div class="wrapx">
-  <div class="hero"><div class="scene">${heroSvg()}</div><img class="mas" src="${MASCOT}" alt="" onerror="this.style.display='none'"><div class="chip pk">M.A.D.T 수업 도구함</div><h1 class="h1" style="margin-top:10px">이것 하나 들고 가면<br><span class="hl">수업 자료가 쏙쏙</span></h1><p>차시 카드를 고르고 수업 시작을 누르면, 타이머·뽑기·투표·질문 박스가 교실 TV에 한 번에 펼쳐지고 학생 폰과 연결돼요.</p>
-  <div class="row wrap"><button class="btn pri lg" id="quick">⚡ 카드 없이 바로 시작</button><button class="btn lg" id="newl">＋ 차시 카드 만들기</button></div></div>
+  const cls=T.cls,ls=T.lessons.filter(l=>l.cls===cls),now=new Date(),rows=todayRows(),nm=nowMin();
+  const curP=rows.find(r=>nm>=startMin(r.t)&&nm<startMin(r.t)+LESSON_MIN),nxtP=rows.find(r=>startMin(r.t)>nm);
+  $app.innerHTML=topbar('<button class="btn sm" id="rec">📊 수업 기록</button><button class="btn sm" id="rm">🔑 방 코드</button>')+`<div class="wrapx">
+  <div class="hero"><div class="scene">${heroSvg()}</div><img class="mas" src="${MASCOT}" alt="" onerror="this.style.display='none'"><div class="chip pk">${now.getMonth()+1}월 ${now.getDate()}일 (${DOW[now.getDay()]})</div><h1 class="h1" style="margin:8px 0 12px"><span class="hl">오늘 수업</span></h1><div class="row wrap"><button class="btn pri lg" id="quick">⚡ 카드 없이 바로 시작</button><button class="btn" id="tt">🗓 시간표 설정</button></div></div>
 
-  <div class="row wrap" style="margin-bottom:12px"><h2 class="h2" style="margin:0">오늘 수업</h2>${T.classes.map(c=>`<button class="btn sm ${c===cls?'pri':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}<button class="btn sm ghost" id="ec">반 목록 수정</button><button class="btn sm" id="ro">👥 ${esc(cls)} 명단</button></div>
-  <div class="grid2">${ls.map(l=>`<div class="card lesson"><div class="row"><span class="chip sk">${esc(l.cls)}</span>${l.no?`<span class="chip yl">${esc(l.no)}</span>`:''}<span class="chip pk">${esc(l.preset||'')}</span></div><div class="small muted">${esc(l.unit||'')}</div><div class="q">${esc(l.q||'(오늘의 질문 없음)')}</div><div class="small">🎒 ${esc(l.goal||'')}</div><div class="small muted">${(l.steps||[]).length}단계 활동</div>
-   <div class="acts"><button class="btn pri" data-go="${l.id}">▶ 수업 시작</button><button class="btn sm" data-ed="${l.id}">✏️ 수정</button><button class="btn sm" data-cp="${l.id}">📋 다른 반에 복사</button><button class="btn sm ghost" data-del="${l.id}">삭제</button></div></div>`).join('')||`<div class="card muted">${esc(cls)}에 만든 차시 카드가 없어요. 위의 「차시 카드 만들기」를 눌러 보세요.</div>`}</div>
+  ${rows.length?rows.map((r,i)=>{const l=lessonOfRow(r),st=curP===r?'지금 수업 시간':nxtP===r?'다음 수업':'';return`<div class="trow ${curP===r?'now':nxtP===r?'next':''}"><div class="tp"><b>${r.p}교시</b><span>${r.t}</span></div><div class="grow"><span class="chip sk">${esc(r.cls)}</span> ${st?`<span class="chip ${curP===r?'':'yl'}">${st}</span>`:''}<div class="tt">${esc(l.q||l.unit||'(차시 카드 없음 — 바로 시작)')}</div>${l.no||l.unit?`<div class="st">${esc((l.no?l.no+' · ':'')+(l.unit||''))}</div>`:''}</div><button class="btn pri" data-ts="${i}">▶ 수업 시작</button></div>`}).join(''):`<div class="card center" style="padding:22px"><div class="muted" style="margin-bottom:10px">${DOW[now.getDay()]}요일 수업이 시간표에 없어요.</div><button class="btn pri" id="tt2">🗓 시간표 설정하기</button></div>`}
 
-  <h2 class="h2" style="margin:30px 0 12px">내 도구 서랍 <span class="small muted">— 이미 만든 도구 바로 열기</span></h2>
+  <div class="sec"><h2>차시 카드</h2>${T.classes.map(c=>`<button class="btn sm ${c===cls?'pri':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}<button class="btn sm ghost" id="ec">반 목록</button><button class="btn sm" id="ro">👥 ${esc(cls)} 명단</button><button class="btn sm peach" id="newl">＋ 새 카드</button></div>
+  <div class="grid2">${ls.map(l=>`<div class="card lesson"><div class="row wrap"><span class="chip sk">${esc(l.cls)}</span>${l.no?`<span class="chip yl">${esc(l.no)}</span>`:''}<span class="chip pk">${esc(l.preset||'')}</span></div><div class="small muted">${esc(l.unit||'')}</div><div class="q">${esc(l.q||'(오늘의 질문 없음)')}</div><div class="small">🎒 ${esc(l.goal||'')}</div>
+   <div class="acts"><button class="btn pri" data-go="${l.id}">▶ 수업 시작</button><button class="btn sm" data-ed="${l.id}">✏️ 수정</button><button class="btn sm" data-cp="${l.id}">📋 다른 반에 복사</button><button class="btn sm ghost" data-del="${l.id}">삭제</button></div></div>`).join('')||`<div class="card muted">${esc(cls)}에 만든 카드가 없어요. 「＋ 새 카드」를 눌러 보세요.</div>`}</div>
+
+  <div class="sec"><h2>내 도구 서랍</h2><span class="small muted">이미 만든 도구 바로 열기</span></div>
   <div class="grid2 tools">${MY_TOOLS.map(t=>`<a class="card" href="${t.href}" target="_blank"><div class="ico" style="background:${t.bg}">${t.ic}</div><div><b>${esc(t.name)}</b><div class="small muted">${esc(t.desc)}</div></div></a>`).join('')}</div>
   <div class="foot">${COPYRIGHT}</div></div>`;
   $('#hm').onclick=home;$('#rec').onclick=records;
@@ -2849,8 +3011,10 @@ function home(){
   $$('[data-c]').forEach(b=>b.onclick=()=>{T.cls=b.dataset.c;lset('ft-cls',T.cls);home()});
   $('#ec').onclick=()=>modal(`<h3 class="h2">반 목록</h3><p class="muted small">쉼표로 구분 (예: 1-1,1-2,1-3,2-1,2-2,2-3)</p><input class="in" id="cl" value="${esc(T.classes.join(','))}"><button class="btn pri" id="sv" style="margin-top:12px;width:100%">저장</button>`,(md,close)=>{$('#sv',md).onclick=()=>{const a=$('#cl',md).value.split(',').map(s=>s.trim()).filter(Boolean);if(!a.length)return;T.classes=a;lset('ft-classes',a);if(!a.includes(T.cls))T.cls=a[0];close();home()}});
   $('#ro').onclick=()=>rosterModal(cls,home);
-  $('#quick').onclick=()=>startLesson({cls,unit:'',no:'',q:'',goal:'',steps:[],preset:'토론'});
+  $('#quick').onclick=()=>startLesson({cls,unit:'',no:'',q:'',goal:'',steps:[],preset:'토론',links:[]});
   $('#newl').onclick=()=>editLesson();
+  $('#tt').onclick=()=>ttModal(home);const t2=$('#tt2');if(t2)t2.onclick=()=>ttModal(home);
+  $$('[data-ts]').forEach(b=>b.onclick=()=>startLesson(lessonOfRow(rows[+b.dataset.ts])));
   $$('[data-go]').forEach(b=>b.onclick=()=>startLesson(T.lessons.find(l=>l.id===b.dataset.go)));
   $$('[data-ed]').forEach(b=>b.onclick=()=>editLesson(b.dataset.ed));
   $$('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('이 차시 카드를 삭제할까요?')){T.lessons=T.lessons.filter(l=>l.id!==b.dataset.del);saveLessons();home()}});
@@ -2859,44 +3023,61 @@ function home(){
 }
 
 function editLesson(id){
-  const l=id?T.lessons.find(x=>x.id===id):{id:mkid(),cls:T.cls,no:'',unit:'',goal:'',q:'',steps:['도입','활동','정리'],preset:'질문수업(QDA)'};
+  const l=id?T.lessons.find(x=>x.id===id):{id:mkid(),cls:T.cls,no:'',unit:'',goal:'',q:'',steps:['도입','활동','정리'],preset:'질문수업(QDA)',links:[],supplies:''};
   modal(`<h3 class="h2">${id?'차시 카드 수정':'새 차시 카드'}</h3><div class="col">
    <div class="row"><select class="in" id="c">${T.classes.map(c=>`<option ${c===l.cls?'selected':''}>${esc(c)}</option>`).join('')}</select><input class="in" id="no" placeholder="차시 (예: 24차시)" value="${esc(l.no)}"></div>
    <input class="in" id="un" placeholder="단원 / 주제" value="${esc(l.unit)}">
    <textarea class="in" id="q" rows="2" placeholder="오늘의 질문">${esc(l.q)}</textarea>
    <textarea class="in" id="g" rows="2" placeholder="학습목표">${esc(l.goal)}</textarea>
-   <textarea class="in" id="st" rows="5" placeholder="활동 순서 (한 줄에 하나)">${esc((l.steps||[]).join('\n'))}</textarea>
+   <textarea class="in" id="st" rows="4" placeholder="활동 순서 (한 줄에 하나)">${esc((l.steps||[]).join('\n'))}</textarea>
+   <input class="in" id="su" placeholder="오늘의 준비물 (예: 교과서, 학습지, 필기도구)" value="${esc(l.supplies||'')}">
+   <textarea class="in" id="lk" rows="3" placeholder="자료 링크 (한 줄에 하나: 이름 | 주소  예: 영상 | https://youtu.be/…)">${esc((l.links||[]).map(x=>x.t+' | '+x.u).join('\n'))}</textarea>
    <select class="in" id="p">${Object.keys(PRESETS).map(p=>`<option ${p===l.preset?'selected':''}>${p}</option>`).join('')}</select><div class="small muted">도구 세트(프리셋)는 수업 중에도 바꿀 수 있어요.</div>
    <button class="btn pri lg" id="sv">저장</button></div>`,(md,close)=>{$('#sv',md).onclick=()=>{
-    Object.assign(l,{cls:$('#c',md).value,no:$('#no',md).value.trim(),unit:$('#un',md).value.trim(),q:$('#q',md).value.trim(),goal:$('#g',md).value.trim(),steps:$('#st',md).value.split('\n').map(s=>s.trim()).filter(Boolean),preset:$('#p',md).value});
+    const links=$('#lk',md).value.split('\n').map(x=>{const a=x.split('|');const u=(a.pop()||'').trim(),t=(a.join('|')||u).trim();return{t:t.slice(0,40),u}}).filter(x=>/^https?:\/\//.test(x.u));
+    Object.assign(l,{cls:$('#c',md).value,no:$('#no',md).value.trim(),unit:$('#un',md).value.trim(),q:$('#q',md).value.trim(),goal:$('#g',md).value.trim(),steps:$('#st',md).value.split('\n').map(s=>s.trim()).filter(Boolean),supplies:$('#su',md).value.trim(),links,preset:$('#p',md).value});
     if(!id)T.lessons.push(l);saveLessons();T.cls=l.cls;lset('ft-cls',T.cls);close();home()}});
 }
 
 async function startLesson(l){
   T.pinned=(PRESETS[l.preset]||PRESETS['토론']).slice();lset('ft-pinned',T.pinned);
-  await Store.set('qs',null);await Store.set('ud',null);await Store.set('live',null);await Store.set('join',null);
-  await Store.set('meta',{cls:l.cls,unit:l.unit||'',no:l.no||'',q:l.q||'',goal:l.goal||'',steps:l.steps||[],step:0,start:Date.now(),signal:'g'});
+  await Store.set('qs',null);await Store.set('ud',null);await Store.set('live',null);await Store.set('join',null);await Store.set('meta/pushlink',null);
+  await Store.set('meta',{cls:l.cls,unit:l.unit||'',no:l.no||'',q:l.q||'',goal:l.goal||'',steps:l.steps||[],supplies:l.supplies||'',links:l.links||[],step:0,start:Date.now(),signal:'g'});
   T.cls=l.cls;lset('ft-cls',T.cls);live();
 }
 
 let INST=new Map();
 function live(){
   INST.forEach(i=>i.destroy());INST=new Map();
-  $app.innerHTML=`<div class="live" id="lv"><div class="livetop"><div class="brand" id="hm" style="font-size:1.2rem"><img src="${MASCOT}" alt="" style="width:30px;height:30px" onerror="this.style.display='none'">${APP_NAME}</div><span class="chip sk" id="lc"></span><div class="lq" id="lq"></div><span class="chip">방 ${Store.room}</span><span class="chip ${Store.mode==='fb'?'':'yl'}">${Store.mode==='fb'?'서버 연결':'체험판'}</span><button class="btn sm" id="tvb">🖥 TV 모드</button><button class="btn sm" id="rc">📊</button><button class="btn sm" id="end">수업 마치기</button></div>
-   <div class="stage" id="stg"></div>
-   <div class="dock" id="dk"></div></div>`;
-  $('#hm').onclick=home;$('#rc').onclick=records;
+  $app.innerHTML=`<div class="live" id="lv"><div class="livetop"><div class="brand" id="hm" style="font-size:1.2rem"><img src="${MASCOT}" alt="" style="width:30px;height:30px" onerror="this.style.display='none'">${APP_NAME}</div><span class="chip sk" id="lc"></span><div class="lq" id="lq"></div><button class="btn sm" id="pen">✏️ 펜</button><button class="btn sm" id="cov">🙈 가리개</button><button class="btn sm" id="tvb">🖥 TV 모드</button><button class="btn sm" id="rc">📊 기록</button><button class="btn sm" id="end">수업 마치기</button></div>
+   <div class="stage" id="stg"></div><div class="dock" id="dk"></div></div>`;
+  $('#hm').onclick=home;$('#rc').onclick=records;$('#pen').onclick=penOverlay;$('#cov').onclick=coverOverlay;
   $('#end').onclick=()=>{if(confirm('수업을 마칠까요? (기록은 남아 있어요)'))home()};
   $('#tvb').onclick=()=>{const lv=$('#lv');lv.classList.add('tv');const b=document.createElement('button');b.className='btn sm tvbtn';b.textContent='✕ TV 모드 끝내기';b.onclick=()=>{lv.classList.remove('tv');b.remove();document.exitFullscreen&&document.fullscreenElement&&document.exitFullscreen()};document.body.appendChild(b);try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}};
   const un=Store.on('meta',m=>{T.meta=m||{};const lc=$('#lc'),lq=$('#lq');if(!lc)return un();lc.textContent=(T.meta.cls||'')+(T.meta.no?' · '+T.meta.no:'');lq.textContent=T.meta.q?'🎯 '+T.meta.q:''});
   drawDock();drawStage();
 }
 function drawDock(){
-  const dk=$('#dk');if(!dk)return;
-  dk.innerHTML=Object.keys(PRESETS).map(p=>`<button class="dk" data-p="${p}"><b>🎬</b>${p}</button>`).join('')+'<span class="sep"></span>'+ORDER.map(id=>`<button class="dk ${T.pinned.includes(id)?'on':''}" data-w="${id}"><b>${W[id].ic}</b>${W[id].name}</button>`).join('');
+  const dk=$('#dk');if(!dk)return;const cur=T.pinned.join(',');
+  dk.innerHTML=Object.keys(PRESETS).map(p=>`<button class="pill ${PRESETS[p].join(',')===cur?'on':''}" data-p="${p}">${p}</button>`).join('')+`<button class="pill add" id="add">＋ 도구 고르기 (${T.pinned.length}/6)</button>`;
   $$('[data-p]',dk).forEach(b=>b.onclick=()=>{T.pinned=PRESETS[b.dataset.p].slice();lset('ft-pinned',T.pinned);drawDock();drawStage()});
-  $$('[data-w]',dk).forEach(b=>b.onclick=()=>{const id=b.dataset.w;if(T.pinned.includes(id))T.pinned=T.pinned.filter(x=>x!==id);else{if(T.pinned.length>=6)return toast('한 화면에 최대 6개까지 둘 수 있어요');T.pinned.push(id)}lset('ft-pinned',T.pinned);drawDock();drawStage()});
+  $('#add',dk).onclick=toolPicker;
 }
+function toolPicker(){
+  modal(`<h3 class="h2">도구 고르기 <span class="small muted">눌러서 켜고 끄기 · 한 화면 최대 6개</span></h3>${CATS.map(c=>`<div class="catt">${c[0]}</div><div class="tgrid">${c[1].map(id=>`<button class="tl ${T.pinned.includes(id)?'on':''}" data-w="${id}"><b>${W[id].ic}</b>${W[id].name}</button>`).join('')}</div>`).join('')}<div class="row" style="margin-top:16px"><button class="btn pri grow lg" id="dn">완료</button></div>`,(md,close)=>{
+    $$('[data-w]',md).forEach(b=>b.onclick=()=>{const id=b.dataset.w;if(T.pinned.includes(id))T.pinned=T.pinned.filter(x=>x!==id);else{if(T.pinned.length>=6)return toast('한 화면에 최대 6개까지 둘 수 있어요');T.pinned.push(id)}b.classList.toggle('on',T.pinned.includes(id));lset('ft-pinned',T.pinned);drawDock();drawStage()});
+    $('#dn',md).onclick=close});
+}
+function penOverlay(){
+  const d=document.createElement('div');d.className='penov';
+  d.innerHTML=`<canvas></canvas><div class="pentools"><i style="background:#ffd43b" data-c="#ffd43b" title="형광펜"></i><i style="background:#e5484d" data-c="#e5484d"></i><i style="background:#2f6fed" data-c="#2f6fed"></i><i style="background:#111" data-c="#111"></i><button class="btn sm" id="clr">지우기</button><button class="btn sm pri" id="cls">닫기</button></div>`;
+  document.body.appendChild(d);const cv=$('canvas',d);cv.width=innerWidth;cv.height=innerHeight;const g=cv.getContext('2d');g.lineCap='round';g.lineJoin='round';let col='#ffd43b',dr=false;
+  cv.onpointerdown=e=>{dr=true;g.beginPath();g.moveTo(e.clientX,e.clientY);cv.setPointerCapture(e.pointerId)};
+  cv.onpointermove=e=>{if(!dr)return;const hl=col==='#ffd43b';g.strokeStyle=col;g.globalAlpha=hl?.45:1;g.lineWidth=hl?24:5;g.lineTo(e.clientX,e.clientY);g.stroke()};
+  cv.onpointerup=()=>{dr=false};
+  $$('[data-c]',d).forEach(i=>i.onclick=()=>col=i.dataset.c);$('#clr',d).onclick=()=>g.clearRect(0,0,cv.width,cv.height);$('#cls',d).onclick=()=>d.remove();
+}
+function coverOverlay(){const d=document.createElement('div');d.className='cover';d.innerHTML=`<img src="${MASCOT}" alt=""><div>잠깐 멈춰요 ✋</div><div style="font-size:1.1rem;font-weight:500;opacity:.8">눈과 귀를 선생님께 · 화면을 누르면 돌아가요</div>`;d.onclick=()=>d.remove();document.body.appendChild(d)}
 function drawStage(){
   const stg=$('#stg');if(!stg)return;
   [...INST.keys()].forEach(id=>{if(!T.pinned.includes(id)){INST.get(id).destroy();INST.delete(id)}});
@@ -2916,19 +3097,19 @@ function makeWidget(id){
 }
 
 /* ---------- 수업 기록(학생별 포트폴리오 재료) ---------- */
-const TYPE={q:'질문',v:'투표',u:'이해도',e:'퇴장권'};
+const TYPE={q:'질문',v:'투표',u:'이해도',e:'퇴장권',o:'한 줄 답'};
 async function records(){
   const log=(await Store.once('log'))||{};
   const rows=[];Object.entries(log).forEach(([n,es])=>Object.values(es||{}).forEach(e=>rows.push({n:+n,t:e.t,x:e.x,ts:e.ts||0,c:e.c||''})));
   rows.sort((a,b)=>a.n-b.n||a.ts-b.ts);
-  const by={};rows.forEach(r=>(by[r.n]=by[r.n]||[]).push(r));
+  const by={};rows.forEach(r=>(by[r.n]=by[r.n]||[]).push(r));const nameOf=(n,c)=>{const x=rosterOf(c||curCls()).find(s=>s.n===n);return x?x.name:''};
   $app.innerHTML=topbar('<button class="btn sm" id="bk">← 돌아가기</button>')+`<div class="wrapx"><h1 class="h1"><span class="hl">수업 기록</span></h1><p class="muted">학생이 폰에서 보낸 질문·투표·이해도·퇴장권이 <b>번호 기준</b>으로 쌓여요. 과세특·관찰 기록의 재료로 쓰세요. (이름은 저장되지 않아요)</p>
   <div class="row wrap" style="margin:12px 0"><button class="btn pri" id="csv">⬇ CSV로 저장 (엑셀)</button><button class="btn" id="clr">🗑 이 방의 기록 비우기</button></div>
-  <div class="card"><table class="tb"><tr><th>번호</th><th>질문</th><th>투표</th><th>이해도</th><th>퇴장권</th><th></th></tr>${Object.keys(by).map(Number).sort((a,b)=>a-b).map(n=>{const c=t=>by[n].filter(r=>r.t===t).length;return`<tr><td><b>${n}번</b></td><td>${c('q')}</td><td>${c('v')}</td><td>${c('u')}</td><td>${c('e')}</td><td><button class="btn sm" data-n="${n}">보기</button></td></tr>`}).join('')||'<tr><td colspan="6" class="muted">아직 기록이 없어요.</td></tr>'}</table></div></div>`;
+  <div class="card"><table class="tb"><tr><th>번호</th><th>이름(내 기기 명단)</th><th>질문</th><th>투표</th><th>이해도</th><th>한 줄</th><th>퇴장권</th><th></th></tr>${Object.keys(by).map(Number).sort((a,b)=>a-b).map(n=>{const c=t=>by[n].filter(r=>r.t===t).length;return`<tr><td><b>${n}번</b></td><td>${esc(nameOf(n,by[n][0].c))}</td><td>${c('q')}</td><td>${c('v')}</td><td>${c('u')}</td><td>${c('o')}</td><td>${c('e')}</td><td><button class="btn sm" data-n="${n}">보기</button></td></tr>`}).join('')||'<tr><td colspan="8" class="muted">아직 기록이 없어요.</td></tr>'}</table></div></div>`;
   $('#hm').onclick=home;$('#bk').onclick=()=>T.meta&&T.meta.cls?live():home();
-  $$('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;{const qs_=by[n].filter(r=>r.t==='q').map(r=>'· 질문: '+r.x),ex_=by[n].filter(r=>r.t==='e').map(r=>'· 퇴장권: '+r.x),vs_=by[n].filter(r=>r.t==='v').map(r=>'· 투표: '+r.x);const mat=[...qs_,...vs_,...ex_].join('\n')||'(텍스트 기록 없음)';
-      modal(`<h3 class="h2">${n}번 학생의 기록</h3><div class="small muted">아래 「과세특 재료」를 복사해 문장으로 다듬어 쓰세요. (학생이 쓴 원문 그대로입니다)</div><textarea class="in" id="mt" rows="6" readonly>${esc(mat)}</textarea><div class="row" style="margin:8px 0 14px"><button class="btn pri sm" id="cpm">📋 과세특 재료 복사</button></div><table class="tb">${by[n].map(r=>`<tr><td class="small muted">${new Date(r.ts).toLocaleString('ko-KR')}</td><td><span class="chip">${TYPE[r.t]||r.t}</span></td><td>${esc(r.x)}</td></tr>`).join('')}</table>`,md=>{$('#cpm',md).onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('#mt',md).value);toast('복사했어요')}})}});
-  $('#csv').onclick=()=>{const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';const csv='﻿반,번호,시각,종류,내용\n'+rows.map(r=>[q(r.c),r.n,q(new Date(r.ts).toLocaleString('ko-KR')),q(TYPE[r.t]||r.t),q(r.x)].join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='수업기록_'+Store.room+'_'+today()+'.csv';a.click()};
+  $$('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;{const os_=by[n].filter(r=>r.t==='o').map(r=>'· 한 줄 답: '+r.x),qs_=by[n].filter(r=>r.t==='q').map(r=>'· 질문: '+r.x),ex_=by[n].filter(r=>r.t==='e').map(r=>'· 퇴장권: '+r.x),vs_=by[n].filter(r=>r.t==='v').map(r=>'· 투표: '+r.x);const mat=[...qs_,...os_,...vs_,...ex_].join('\n')||'(텍스트 기록 없음)';
+      modal(`<h3 class="h2">${n}번 ${esc(nameOf(n,by[n][0].c))} 학생의 기록</h3><div class="small muted">아래 「과세특 재료」를 복사해 문장으로 다듬어 쓰세요. (학생이 쓴 원문 그대로입니다)</div><textarea class="in" id="mt" rows="6" readonly>${esc(mat)}</textarea><div class="row" style="margin:8px 0 14px"><button class="btn pri sm" id="cpm">📋 과세특 재료 복사</button></div><table class="tb">${by[n].map(r=>`<tr><td class="small muted">${new Date(r.ts).toLocaleString('ko-KR')}</td><td><span class="chip">${TYPE[r.t]||r.t}</span></td><td>${esc(r.x)}</td></tr>`).join('')}</table>`,md=>{$('#cpm',md).onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('#mt',md).value);toast('복사했어요')}})}});
+  $('#csv').onclick=()=>{const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';const csv='﻿반,번호,이름,시각,종류,내용\n'+rows.map(r=>[q(r.c),r.n,q(nameOf(r.n,r.c)),q(new Date(r.ts).toLocaleString('ko-KR')),q(TYPE[r.t]||r.t),q(r.x)].join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='수업기록_'+Store.room+'_'+today()+'.csv';a.click()};
   $('#clr').onclick=async()=>{if(confirm('이 방의 모든 학생 기록을 지울까요? 되돌릴 수 없어요. (CSV를 먼저 저장하세요)')){await Store.set('log',null);records()}};
 }
 
@@ -2956,14 +3137,19 @@ function studentApp(){
     $('#sq').innerHTML='<span class="hl">'+esc(meta.q||'오늘의 질문을 기다려요')+'</span>';$('#sc').textContent=(meta.cls||'')+(meta.no?' · '+meta.no:'');
     const S={g:'🟢 모둠활동 · 소곤소곤 OK',y:'🟡 질문 가능 · 손을 들어요',r:'🔴 조용히 · 집중'};
     $('#bn').innerHTML=meta.signal?`<div class="banner ${meta.signal}">${S[meta.signal]}</div>`:'';
-    if(typing&&document.activeElement&&document.activeElement.id==='qt')return; // 입력 중에는 다시 그리지 않음
+    if(typing&&document.activeElement&&['qt','ot'].includes(document.activeElement.id))return; // 입력 중에는 다시 그리지 않음
     const v=liveD.vote,ex=liveD.exit;let h='';
     h+=`<div class="card"><div class="h2">🙋 지금 이해도</div><div class="ud"><button class="g ${ud.v===2?'on g':''}" data-u="2"><b>🟢</b>이해했어요</button><button class="y ${ud.v===1?'on y':''}" data-u="1"><b>🟡</b>조금 헷갈려요</button><button class="r ${ud.v===0?'on r':''}" data-u="0"><b>🔴</b>모르겠어요</button></div></div>`;
     if(v)h+=`<div class="card"><div class="h2">🗳 ${esc(v.q)} <span class="chip ${v.open?'':'pk'}">${v.open?'투표 중':'마감'}</span></div>${v.opts.map((o,i)=>{const cnt=Object.values(votes).filter(x=>x===i).length;return`<button class="opt ${myVote===i?'on':''}" data-v="${i}" ${v.open?'':'disabled'}>${esc(o)}${!v.open&&v.show?` <span class="chip" style="float:right">${cnt}명</span>`:''}</button>`}).join('')}${myVote!=null?'<div class="small muted">내 선택이 저장됐어요 (열려 있는 동안 바꿀 수 있어요)</div>':''}</div>`;
     h+=`<div class="card"><div class="h2">📮 질문 보내기</div><textarea class="in" id="qt" rows="2" placeholder="궁금한 점이나 토론하고 싶은 질문을 적어요"></textarea><button class="btn pri" id="qs" style="margin-top:8px;width:100%">질문 보내기</button>
       <div class="small muted" style="margin:12px 0 6px">우리 반 질문 — 같이 궁금하면 👍</div>${Object.entries(qs).map(([id,q])=>({id,...q,lk:Object.keys(O(q.likes)).length})).sort((a,b)=>b.lk-a.lk||(a.ts||0)-(b.ts||0)).slice(0,12).map(q=>`<div class="qitem" style="margin-bottom:6px"><div class="tx">${esc(q.t)}</div><button class="btn sm ${q.likes&&q.likes[me]?'pri':''}" data-l="${q.id}">👍 ${q.lk}</button></div>`).join('')||'<div class="muted small">아직 질문이 없어요. 첫 질문을 남겨 보세요!</div>'}</div>`;
     if(ex)h+=`<div class="card"><div class="h2">🎫 퇴장권 <span class="chip ${ex.open?'':'pk'}">${ex.open?'받는 중':'마감'}</span></div><div style="font-weight:700;margin-bottom:8px">${esc(ex.prompt)}</div><textarea class="in" id="et" rows="3" ${ex.open?'':'disabled'}></textarea><button class="btn pri" id="es" style="margin-top:8px;width:100%" ${ex.open?'':'disabled'}>제출</button></div>`;
+    const ol=liveD.oneline;if(ol)h+=`<div class="card"><div class="h2">💬 한 줄 답 <span class="chip ${ol.open?'':'pk'}">${ol.open?'받는 중':'마감'}</span></div><div style="font-weight:700;margin-bottom:8px">${esc(ol.prompt)}</div><input class="in" id="ot" maxlength="40" placeholder="한 줄로 써요" ${ol.open?'':'disabled'}><button class="btn pri" id="os" style="margin-top:8px;width:100%" ${ol.open?'':'disabled'}>보내기</button></div>`;
+    const lk=meta.pushlink;if(lk&&/^https?:\/\//.test(lk.u))h=`<a class="btn pri" href="${esc(lk.u)}" target="_blank" rel="noopener" style="display:block;text-align:center;margin-bottom:12px;padding:14px">📎 ${esc(lk.t)} 열기</a>`+h;
+    if(meta.supplies)h=`<div class="card" style="padding:12px 16px"><b>🎒 오늘의 준비물</b> <span class="muted">${esc(meta.supplies)}</span></div>`+h;
     $('#cards').innerHTML=h;
+    const ot=$('#ot');if(ot){ot.onfocus=()=>typing=true;ot.onblur=()=>typing=false}
+    const osb=$('#os');if(osb)osb.onclick=()=>{const t=$('#ot').value.trim();if(!t)return toast('한 줄을 적어 주세요');Store.set('oneline/'+ol.id+'/'+me,{t:t.slice(0,40),ts:Date.now()});logAct('o',t);toast('보냈어요!')};
     const qt=$('#qt');if(qt){qt.onfocus=()=>typing=true;qt.onblur=()=>typing=false}
     $$('[data-u]').forEach(b=>b.onclick=()=>{const x=+b.dataset.u;Store.set('ud/'+me,{v:x,ts:Date.now()});logAct('u',['모르겠어요','조금 헷갈려요','이해했어요'][x]);toast('보냈어요!')});
     $$('[data-v]').forEach(b=>b.onclick=()=>{const i=+b.dataset.v;Store.set('votes/'+v.id+'/'+me,i);logAct('v',v.q+' → '+v.opts[i]);toast('투표 완료!')});
