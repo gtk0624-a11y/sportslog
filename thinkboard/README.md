@@ -4,9 +4,10 @@
 - `index.html` : 앱 전체(한 파일). 여기서 모든 것이 돌아가요.
 - `kkumsong.png` : 꿈송이 이미지(같은 폴더에 있어야 화면과 크레인에 나와요).
 - `database.rules.json` : 파이어베이스 보안 규칙(콘솔에 붙여넣기).
+- 📲 디지털 학습지: 워드(.docx)·PDF·txt 학습지를 올리면 태블릿에서 키보드·펜으로 작성(dws/dwsAns/dwsInk 노드).
 - 소스: `build/src.html` (수정은 여기서, `/*QRLIB*/` 자리에 QR 라이브러리를 끼워 index.html로 빌드)
 
-## 2. 실행 방식
+## 2. 실행 방식 (현재 정식판: Firebase 프로젝트 saenggak-dogu, 싱가포르)
 - 체험판(서버 설정 없음): 한 기기·한 브라우저 안에서만 동작(localStorage).
 - 정식판: 파이어베이스 실시간 DB 연결 → 학생 여러 기기 동시 사용. 설정값 `FIREBASE_CONFIG`에 넣으면 끝.
 

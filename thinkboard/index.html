@@ -2471,7 +2471,7 @@ var qrcode = function() {
    ===================================================================== */
 
 /* ============ ① 설정 (여기만 고치면 됩니다) ============ */
-const FIREBASE_CONFIG = null;   // ★ 파이어베이스 설정을 넣으면 '실시간 서버판'이 됩니다. 비워두면 '체험판'(이 기기에서만 저장)
+const FIREBASE_CONFIG = {apiKey:"AIzaSyDY9Qzg2ltj8MZ-KSP51sHy0Rs1EksM1aU",authDomain:"saenggak-dogu.firebaseapp.com",databaseURL:"https://saenggak-dogu-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"saenggak-dogu",storageBucket:"saenggak-dogu.firebasestorage.app",messagingSenderId:"498172351104",appId:"1:498172351104:web:d2b2c66a81ea9d2f610c65"};   // ★ 파이어베이스 설정을 넣으면 '실시간 서버판'이 됩니다. 비워두면 '체험판'(이 기기에서만 저장)
 /* 예)
 const FIREBASE_CONFIG = {
   apiKey:"...", authDomain:"...", databaseURL:"https://○○○-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -2855,8 +2855,8 @@ function vStudent() {
   const m = meta(); if (!m || !ST.me) return `<div class="card"><h2>방을 찾을 수 없어요</h2><button class="btn sec" data-act="home">처음으로</button></div>`;
   const ph = m.phase || 'work'; const me = ST.me;
   if (ST.lastPhase !== ph) { ST.lastPhase = ph; ST.tab = ph === 'closed' ? 'board' : (ph === 'work' ? 'board' : ph); }
-  const tabs = [['board','내 보드'],['gallery','갤러리워크'],['write','서논술형'],['eval','평가'],['auction','💰 경매']];
-  const enabled = {board:true, gallery: ph !== 'work', write: ph === 'write' || ph === 'eval' || ph === 'closed', eval: ph === 'eval' || ph === 'closed', auction: !!aucOf()};
+  const tabs = [['board','내 보드'],['gallery','갤러리워크'],['write','서논술형'],['eval','평가'],['auction','💰 경매'],['dws','📲 학습지']];
+  const enabled = {board:true, gallery: ph !== 'work', write: ph === 'write' || ph === 'eval' || ph === 'closed', eval: ph === 'eval' || ph === 'closed', auction: !!aucOf(), dws: !!dwsOf()};
   if (!enabled[ST.tab]) ST.tab = 'board';
   let body = '';
   if (ST.tab === 'board') body = sBoard(m, ph);
@@ -2864,6 +2864,7 @@ function vStudent() {
   else if (ST.tab === 'write') body = sWrite(m, ph);
   else if (ST.tab === 'eval') body = sEval(m, ph);
   else if (ST.tab === 'auction') body = sAuction(m);
+  else if (ST.tab === 'dws') body = sDws(m);
   return `<div class="row" style="margin-bottom:8px"><h2 style="margin:0">${m.unit ? `<small class="muted" style="display:block;font-size:.72rem">${esc(m.unit)}</small>` : ''}${esc(m.title)}</h2><div class="sp"></div>
     <span class="chip" style="background:${colorOf(me.g, me.n)};border-color:transparent">${me.g}모둠 · ${me.n}번</span>
     <button class="btn sec sm" data-act="leave">나가기</button></div>
@@ -2980,7 +2981,7 @@ function vTRoom() {
   if (!ST.loaded) return `<div class="card">불러오는 중이에요…</div>`;
   const m = meta(); if (!m) return `<div class="card"><h2>방이 없어요</h2><button class="btn sec" data-act="lobby">목록으로</button></div>`;
   const ph = m.phase || 'work'; const T = ST.tTab;
-  const tabs = [['status','현황'],['boards','모둠 보드'],['writing','서논술형'],['eval','평가·기록'],['crane','🏗 모둠'],['sheet','📄 학습지'],['auction','💰 가치경매'],['set','설정']];
+  const tabs = [['status','현황'],['boards','모둠 보드'],['writing','서논술형'],['eval','평가·기록'],['crane','🏗 모둠'],['sheet','📄 학습지'],['dws','📲 디지털학습지'],['auction','💰 가치경매'],['set','설정']];
   let body = '';
   if (T === 'status') body = tStatus(m);
   else if (T === 'boards') body = tBoards(m);
@@ -2988,6 +2989,7 @@ function vTRoom() {
   else if (T === 'eval') body = tEval(m);
   else if (T === 'crane') body = tCrane(m);
   else if (T === 'sheet') body = tSheet(m);
+  else if (T === 'dws') body = tDws(m);
   else if (T === 'auction') body = tAuction(m);
   else body = tSettings(m);
   return `<div class="row" style="margin-bottom:8px"><button class="btn sec sm" data-act="lobby">← 목록</button><h2 style="margin:0">${m.unit ? `<small class="muted" style="display:block;font-size:.72rem">${esc(m.unit)}</small>` : ''}${esc(m.title)}</h2><div class="sp"></div>
@@ -3335,6 +3337,96 @@ function sAuction(m) {
   return live + `<div class="card"><h3>모둠별 낙찰 현황</h3>${aucBoard(a, m)}</div>`;
 }
 
+/* ============ 📲 디지털 학습지 (기존 학습지 파일 → 태블릿에서 바로 작성) ============ */
+const dwsOf = () => (ST.room && ST.room.dws) || null;
+const dwsAnsOf = (g, n) => (((ST.room && ST.room.dwsAns) || {})[gk(g)] || {})[nk(n)] || {};
+const loadScr = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('load')); document.head.appendChild(s); });
+function dwsParse(txt) {
+  return String(txt || '').split(/\r?\n/).map(l => l.replace(/\s+$/, '')).filter(l => l.trim()).map(l => {
+    const t = l.trim().replace(/_{3,}/g, '＿＿＿');
+    const q = /^(\d+\s*[.)]|[①-⑩]|Q\s*\d|[가-하]\s*[.)]|\[\s*\d)/.test(t) || /＿＿＿|\(\s{2,}\)|[:：]$|\?$|？$/.test(t);
+    return {t: t.slice(0, 300), a: q ? 1 : 0};
+  }).slice(0, 80);
+}
+async function dwsReadFile(f) {
+  const nm = f.name.toLowerCase();
+  if (nm.endsWith('.txt')) return await f.text();
+  if (nm.endsWith('.docx')) {
+    if (!window.mammoth) await loadScr('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js');
+    return (await window.mammoth.extractRawText({arrayBuffer: await f.arrayBuffer()})).value;
+  }
+  if (nm.endsWith('.pdf')) {
+    const pj = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.min.mjs');
+    pj.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.worker.min.mjs';
+    const pdf = await pj.getDocument({data: new Uint8Array(await f.arrayBuffer())}).promise; let out = '';
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const c = await (await pdf.getPage(i)).getTextContent(); let y = null, line = '';
+      c.items.forEach(it => { const yy = Math.round(it.transform[5]); if (y !== null && Math.abs(yy - y) > 4) { out += line + '\n'; line = ''; } y = yy; line += it.str; });
+      out += line + '\n';
+    }
+    return out;
+  }
+  throw new Error('type');
+}
+async function dwsSave(title, blocks) { await Store.set(`rooms/${ST.code}/dws`, {title, blocks, open: true, ts: now()}); }
+function tDws(m) {
+  const d = dwsOf();
+  const up = `<div class="card"><h3>📲 기존 학습지를 태블릿용으로 바꾸기</h3>
+    <div class="muted">워드(.docx)·PDF·텍스트(.txt) 파일을 고르거나, 내용을 붙여넣으면 학생이 태블릿에서 바로 쓸 수 있는 학습지가 돼요. 종이를 아낄 수 있어요. (한글 .hwp 파일은 워드나 PDF로 저장해서 올려 주세요)</div>
+    <div class="row" style="margin:8px 0"><input type="file" id="dws-file" accept=".docx,.pdf,.txt"></div>
+    <label class="f">또는 학습지 내용을 여기에 붙여넣기</label><textarea id="dws-text" rows="5" data-nokeep="1" placeholder="1. 오늘 배운 내용을 한 문장으로 쓰세요.&#10;2. 나의 생각은? ..."></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn" data-act="dwsBuild">✨ 디지털 학습지 만들기</button></div></div>`;
+  if (!d) return up;
+  const bl = d.blocks || [];
+  const ed = `<div class="card"><h3>학습지 다듬기</h3><label class="f">학습지 제목</label><input type="text" id="dws-title" value="${esc(d.title || '')}" maxlength="60" data-nokeep="1">
+    <div class="muted" style="margin:6px 0">체크한 줄 아래에 학생이 답을 쓰는 칸이 생겨요. (자동으로 골라 두었어요)</div>
+    ${bl.map((b, i) => `<div class="row" style="margin:3px 0;align-items:flex-start"><input type="checkbox" data-dwsb="${i}" ${b.a ? 'checked' : ''} style="margin-top:6px"><span style="flex:1">${esc(b.t)}</span></div>`).join('')}
+    <div class="row" style="margin-top:10px"><button class="btn sm" data-act="dwsTitle">제목 저장</button><button class="btn ${d.open ? 'rose' : 'mint'} sm" data-act="dwsToggle">${d.open ? '⏹ 작성 마감하기' : '▶ 작성 다시 열기'}</button><button class="btn rose sm" data-act="dwsDel">학습지 삭제</button></div>
+    <div class="muted" style="margin-top:6px">상태: ${d.open ? '학생이 작성할 수 있어요' : '마감됨(학생은 보기만 가능)'}</div></div>`;
+  const rows = []; Object.keys((ST.room && ST.room.dwsAns) || {}).forEach(g => Object.keys(ST.room.dwsAns[g]).forEach(n => rows.push([numOf(g), numOf(n)])));
+  rows.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const sel = ST.dwsSel || 'all';
+  const sheet = (g, n) => { const A = dwsAnsOf(g, n); return `<div class="pgb"><h3>${esc(d.title || '학습지')} — ${g}모둠 ${n}번</h3>${bl.map((b, i) => `<p>${esc(b.t)}</p>${b.a ? `<p style="border-bottom:1px solid #9fb2d6;min-height:26px;padding:2px 4px;background:#f6faff">${esc(A['b' + i] || '').replace(/\n/g, '<br>') || '&nbsp;'}${inkOf(g, n, i) ? `<br><img src="${inkOf(g, n, i)}" style="width:70%;max-width:480px">` : ''}</p>` : ''}`).join('')}</div>`; };
+  const view = `<div class="card"><h3>학생 답 모아보기 · 인쇄 · PDF</h3><div class="row"><select id="dws-sel" data-nokeep="1"><option value="all" ${sel === 'all' ? 'selected' : ''}>전체 학생 (한 명당 한 쪽)</option>${rows.map(r => `<option value="${r[0]}|${r[1]}" ${sel === r[0] + '|' + r[1] ? 'selected' : ''}>${r[0]}모둠 ${r[1]}번</option>`).join('')}</select>
+    <button class="btn sec sm" data-act="wsPrint">🖨 인쇄</button><button class="btn sec sm" data-act="wsPdf">📄 PDF로 저장</button></div>
+    <div class="wsbody">${rows.length ? (sel === 'all' ? rows.map(r => sheet(r[0], r[1])).join('') : sheet(...sel.split('|').map(Number))) : '<div class="muted">아직 작성한 학생이 없어요.</div>'}</div></div>`;
+  return up + ed + view;
+}
+function sDws(m) {
+  const d = dwsOf(), me = ST.me; if (!d) return `<div class="card">아직 학습지가 없어요.</div>`;
+  const A = dwsAnsOf(me.g, me.n);
+  return `<div class="card"><h3 style="margin-top:0">${esc(d.title || '학습지')}</h3>${d.open ? '' : '<div class="banner">작성이 마감되었어요. 내용을 볼 수만 있어요.</div>'}
+    ${(d.blocks || []).map((b, i) => `<p style="margin:12px 0 4px;font-weight:${b.a ? 700 : 400}">${esc(b.t)}</p>${b.a ? `<textarea id="dw-${i}" data-dwa="${i}" rows="3" maxlength="1500" ${d.open ? '' : 'readonly'} data-nokeep="1" placeholder="여기에 써요 (키보드·태블릿 펜 손글씨 모두 가능)">${esc(A['b' + i] || '')}</textarea>${d.open ? `<button class="btn sec sm" data-act="inkOpen" data-v="${i}">✏️ 펜으로 쓰기</button>` : ''}${inkOf(me.g, me.n, i) ? `<img src="${inkOf(me.g, me.n, i)}" style="width:100%;max-width:560px;display:block;border:1px solid #cfe0f7;border-radius:10px;margin-top:6px;background:#fff" alt="필기">` : ''}` : ''}`).join('')}
+    <div class="muted" style="margin-top:8px">쓰는 대로 자동 저장돼요.</div></div>`;
+}
+
+let DWT = null;
+async function dwsSaveAns(e) { const me = ST.me, d = dwsOf(); if (!me || !d || !d.open) return; await Store.set(`rooms/${ST.code}/dwsAns/${gk(me.g)}/${nk(me.n)}/b${e.dataset.dwa}`, e.value.slice(0, 1500) || null); }
+document.addEventListener('input', e => { const t = e.target; if (t && t.dataset && t.dataset.dwa !== undefined) { clearTimeout(DWT); DWT = setTimeout(() => dwsSaveAns(t), 900); } });
+/* ============ ✏️ 펜 필기 (태블릿 펜·손가락·마우스) ============ */
+const inkOf = (g, n, i) => ((((ST.room && ST.room.dwsInk) || {})[gk(g)] || {})[nk(n)] || {})['b' + i] || '';
+function openInk(i) {
+  const me = ST.me, d = dwsOf(); if (!me || !d) return;
+  const q = (d.blocks[i] || {}).t || '';
+  $('#modal-root').innerHTML = `<div class="bd" data-act="mbd"><div class="md" style="max-width:860px">
+    <div class="row"><b style="flex:1">✏️ ${esc(q).slice(0, 60)}</b><button class="btn sec sm" data-act="mclose">닫기</button></div>
+    <canvas id="ink-cv" width="800" height="320" style="width:100%;background:#fff;border:2px solid #cfe0f7;border-radius:12px;touch-action:none;margin-top:8px;background-image:linear-gradient(#e8f0fb 1px,transparent 1px);background-size:100% 40px"></canvas>
+    <div class="row" style="margin-top:8px;justify-content:center">
+      <button class="pill on" data-act="inkCol" data-v="#1f2f57">검정</button><button class="pill" data-act="inkCol" data-v="#2f6fe0">파랑</button><button class="pill" data-act="inkCol" data-v="#e0425f">빨강</button><button class="pill" data-act="inkCol" data-v="erase">지우개</button>
+      <button class="btn sec sm" data-act="inkClear">전체 지우기</button><button class="btn mint" data-act="inkSave" data-v="${i}">💾 저장</button></div>
+    <div class="muted" style="text-align:center;margin-top:4px">펜을 쓰면 손바닥은 무시돼요. 글자는 키보드로도 쓸 수 있어요.</div></div></div>`;
+  const cv = $('#ink-cv'), x = cv.getContext('2d'); x.lineCap = 'round'; x.lineJoin = 'round';
+  INK.col = '#1f2f57'; INK.pen = false; INK.i = i; INK.d = false;
+  const old = inkOf(me.g, me.n, i); if (old) { const im = new Image(); im.onload = () => x.drawImage(im, 0, 0, 800, 320); im.src = old; }
+  const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 800 / r.width, (e.clientY - r.top) * 320 / r.height]; };
+  cv.onpointerdown = e => { if (e.pointerType === 'pen') INK.pen = true; if (INK.pen && e.pointerType === 'touch') return; e.preventDefault(); cv.setPointerCapture(e.pointerId); INK.d = true; INK.l = pt(e); x.beginPath(); x.moveTo(...INK.l); };
+  cv.onpointermove = e => { if (!INK.d || (INK.pen && e.pointerType === 'touch')) return; e.preventDefault(); const p = pt(e), er = INK.col === 'erase';
+    x.globalCompositeOperation = er ? 'destination-out' : 'source-over'; x.strokeStyle = er ? '#000' : INK.col; x.lineWidth = er ? 22 : (e.pointerType === 'pen' && e.pressure ? 1.5 + e.pressure * 4 : 3);
+    x.beginPath(); x.moveTo(...INK.l); x.lineTo(...p); x.stroke(); INK.l = p; };
+  cv.onpointerup = cv.onpointercancel = () => { INK.d = false; };
+}
+const INK = {col: '#1f2f57', pen: false, i: 0, d: false, l: [0, 0]};
+
 async function enterRoom() {
   const m = meta(); const g = ST.joinG, n = ST.joinN; if (!m || !g || !n) return;
   const path = `rooms/${ST.code}/members/${gk(g)}/${nk(n)}`;
@@ -3418,6 +3510,17 @@ document.addEventListener('click', async ev => {
   if (a === 'auBid') { const au = aucOf(), me = ST.me, top = aucTop(au), amt = parseInt(($('#au-bid') || {}).value, 10);
     if (!amt || amt < 1) { toast('금액을 입력해 주세요'); return; } if (amt > aucLeft(au, me.g)) { toast('우리 모둠 남은 돈보다 많아요'); return; } if (top && amt <= top.amt) { toast('지금 최고가보다 높게 불러야 해요'); return; }
     await Store.set(`rooms/${ST.code}/auction/bids/${gk(me.g)}`, {amt, n: me.n, ts: now()}); toast('입찰했어요!'); return; }
+  if (a === 'dwsBuild') { let txt = ($('#dws-text').value || '').trim(); const f = $('#dws-file') && $('#dws-file').files[0]; let title = '학습지';
+    try { if (f) { toast('파일을 읽는 중이에요…'); txt = await dwsReadFile(f); title = f.name.replace(/\.[^.]+$/, ''); } } catch (e) { toast('파일을 읽지 못했어요. 내용을 복사해 붙여넣어 주세요'); return; }
+    const blocks = dwsParse(txt); if (!blocks.length) { toast('학습지 내용이 비어 있어요'); return; } await dwsSave(title, blocks); toast('디지털 학습지가 만들어졌어요!'); return; }
+  if (a === 'dwsTitle') { await Store.set(`rooms/${ST.code}/dws/title`, ($('#dws-title').value || '').trim() || '학습지'); toast('저장했어요'); return; }
+  if (a === 'dwsToggle') { const d = dwsOf(); await Store.set(`rooms/${ST.code}/dws/open`, !d.open); return; }
+  if (a === 'dwsDel') { if (confirm('디지털 학습지와 학생 답을 모두 지울까요? 먼저 PDF/인쇄로 보관하세요.')) { await Store.remove(`rooms/${ST.code}/dws`); await Store.remove(`rooms/${ST.code}/dwsAns`); } return; }
+  if (a === 'inkOpen') { openInk(parseInt(v, 10)); return; }
+  if (a === 'inkCol') { INK.col = v; $$('[data-act=inkCol]').forEach(b => b.classList.toggle('on', b === actEl)); return; }
+  if (a === 'inkClear') { const cv = $('#ink-cv'); if (cv) { const x = cv.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, 800, 320); } return; }
+  if (a === 'inkSave') { const cv = $('#ink-cv'), me = ST.me; if (!cv || !me) return; const x = cv.getContext('2d'); const blank = !x.getImageData(0, 0, 800, 320).data.some((v2, k) => k % 4 === 3 && v2 > 0);
+    await Store.set(`rooms/${ST.code}/dwsInk/${gk(me.g)}/${nk(me.n)}/b${v}`, blank ? null : cv.toDataURL('image/png')); closeModal(); toast('필기를 저장했어요'); return; }
   if (a === 'craneRun') { craneRun(); return; }
   if (a === 'craneSkip') { CR.skip = true; return; }
   if (a === 'craneOpen') { openCrane(); return; }
@@ -3474,6 +3577,9 @@ document.addEventListener('click', async ev => {
 
 document.addEventListener('change', async ev => {
   const e = ev.target;
+  if (e.id === 'dws-sel') { ST.dwsSel = e.value; render(); return; }
+  if (e.dataset.dwsb !== undefined) { const i = parseInt(e.dataset.dwsb, 10); await Store.set(`rooms/${ST.code}/dws/blocks/${i}/a`, e.checked ? 1 : 0); return; }
+  if (e.dataset.dwa !== undefined) { clearTimeout(DWT); await dwsSaveAns(e); return; }
   if (e.id === 'ws-key') { WS.key = e.value; render(); return; }
   if (e.dataset.meta) {
     const f = e.dataset.meta; let v = e.value;
