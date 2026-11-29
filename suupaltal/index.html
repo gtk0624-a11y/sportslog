@@ -62,8 +62,6 @@ textarea.in{resize:vertical;min-height:70px}
 
 /* 홈 */
 .hero{position:relative;overflow:hidden;border-radius:30px;padding:30px 30px 26px;background:linear-gradient(160deg,#fff7ea,#e8f3e6);border:2px solid var(--line);margin-bottom:22px}
-.hero:after{content:"";position:absolute;right:-60px;bottom:-90px;width:380px;height:240px;background:radial-gradient(ellipse at 50% 100%,#cfe6d3 0 55%,transparent 56%),radial-gradient(ellipse at 20% 100%,#e5f1d6 0 50%,transparent 51%);pointer-events:none}
-.hero img{position:absolute;right:34px;bottom:18px;width:118px;z-index:2;animation:bob 3.4s ease-in-out infinite}
 .hero p{margin:10px 0 16px;max-width:560px;color:#3b5a49}
 .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
 .lesson{display:flex;flex-direction:column;gap:8px;position:relative}
@@ -129,6 +127,37 @@ textarea.in{resize:vertical;min-height:70px}
 table.tb{width:100%;border-collapse:collapse;font-size:.92rem}
 .tb th,.tb td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}.tb th{background:#fff8ec}
 
+/* 장면 일러스트 */
+.scene{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.scene svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
+.cloud{animation:drift 60s linear infinite}.cloud.b{animation-duration:90s;animation-delay:-30s}
+@keyframes drift{from{transform:translateX(-160px)}to{transform:translateX(1500px)}}
+.trainrun{animation:run 26s linear infinite}
+@keyframes run{from{transform:translateX(-420px)}to{transform:translateX(1500px)}}
+.balloon{animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px)}}
+.hero>*:not(.scene){position:relative;z-index:2}
+.hero img.mas{position:absolute;right:34px;bottom:14px;width:118px;z-index:3;animation:bob 3.4s ease-in-out infinite}
+/* 기차 모둠 */
+.train{display:flex;gap:0;align-items:flex-end;overflow-x:auto;padding:6px 4px 22px}
+.loco{flex:none;width:92px;height:92px;background:#e8785f;border-radius:18px 40px 8px 8px;position:relative;margin-right:10px;color:#fff;font-weight:900;font-size:.8rem;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.loco:before{content:"";position:absolute;top:-22px;left:14px;width:22px;height:26px;background:#5a6e63;border-radius:6px 6px 0 0}
+.car{flex:none;min-width:150px;margin-right:10px;border-radius:16px;padding:10px 12px;position:relative;box-shadow:0 4px 0 rgba(0,0,0,.10);animation:board .6s cubic-bezier(.2,1.3,.4,1) both}
+.car:after,.loco:after{content:"";position:absolute;bottom:-12px;left:18px;width:20px;height:20px;border-radius:50%;background:#4b4f4c;box-shadow:70px 0 0 #4b4f4c;border:3px solid #cfd3cf}
+.loco:after{box-shadow:44px 0 0 #4b4f4c}
+.car b{display:block;margin-bottom:4px}
+@keyframes board{from{transform:translateX(-120%);opacity:0}to{transform:none;opacity:1}}
+/* 점수판·온도계 */
+.sc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.scc{border-radius:20px;padding:12px;text-align:center;border:2px solid rgba(0,0,0,.06)}
+.scc .n{font-size:clamp(2.6rem,6vw,4.4rem);font-weight:900;line-height:1.1}
+.scc .nm{font-weight:900;cursor:pointer}
+.thermo{display:flex;gap:26px;align-items:center;justify-content:center;flex-wrap:wrap}
+.tube{width:64px;height:300px;border-radius:32px 32px 0 0;background:#fff;border:4px solid var(--ink);border-bottom:none;position:relative;overflow:hidden}
+.tube i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,#e5787a,#f1b94a);transition:height .5s}
+.tube s{position:absolute;left:0;right:0;border-top:3px dashed var(--ink)}
+.bulb{width:100px;height:100px;border-radius:50%;background:#e5787a;border:4px solid var(--ink);margin-top:-12px;position:relative;left:-18px}
+.thermo .tw{display:flex;flex-direction:column;align-items:center}
 /* 학생 */
 .stu{max-width:560px;margin:0 auto;padding:14px 14px 80px}
 .stu .hd{display:flex;gap:10px;align-items:center;margin-bottom:12px}.stu .hd img{width:46px}
@@ -2465,7 +2494,8 @@ const MY_TOOLS = [   // '내 도구 서랍' — 이미 만든 도구 연결 (같
 const PRESETS = {
   '질문수업(QDA)':['goal','steps','qbox','vote','signal','timer'],
   '토론':['goal','timer','vote','picker','noise'],
-  '모둠활동':['goal','timer','groups','signal','noise'],
+  '모둠활동':['goal','timer','groups','score','signal','noise'],
+  '학급운영':['goal','score','thermo','signal','attend','clock'],
   '정리·퇴장':['goal','exit','understand','timer'],
 };
 
@@ -2640,7 +2670,7 @@ W.groups={name:'모둠·역할',ic:'👥',render(c){
   const el=c.el;let k=lget('ft-gk',6),gs=[],rot=0;
   el.innerHTML=`<div class="row wrap center"><span class="small">모둠 수</span><button class="btn sm" id="mn">−</button><b class="num" id="kn" style="font-size:1.4rem">${k}</b><button class="btn sm" id="pl">＋</button><button class="btn pri" id="sh">🔀 섞기</button><button class="btn peach" id="rl">🎭 역할 배정</button><button class="btn sm" id="rr">역할 돌리기</button></div>
    <div class="gcards" id="gc"></div><div class="row center small wrap"><a href="../modum/" target="_blank" style="color:var(--green);font-weight:700">🎈 꿈송이 모둠 뽑기(연출 버전) 열기 ↗</a></div>`;
-  const draw=()=>{$('#kn',el).textContent=k;$('#gc',el).innerHTML=gs.map((g,i)=>`<div class="gc" style="background:${COLORS[i%6]}"><b>${i+1}모둠</b>${g.map((s,j)=>`<div>${esc(s.name)}${g.roleOn?`<span class="role">${ROLES[(j+rot)%ROLES.length]||'모둠원'}</span>`:''}</div>`).join('')}</div>`).join('')};
+  const draw=()=>{$('#kn',el).textContent=k;$('#gc',el).className='train';$('#gc',el).innerHTML=gs.length?'<div class="loco">꿈송이<br>기차 🚂</div>'+gs.map((g,i)=>`<div class="car" style="background:${COLORS[i%6]};animation-delay:${i*.22}s"><b>${i+1}모둠</b>${g.map((s,j)=>`<div>${esc(s.name)}${g.roleOn?`<span class="role">${ROLES[(j+rot)%ROLES.length]||'모둠원'}</span>`:''}</div>`).join('')}</div>`).join(''):'<div class="muted center" style="width:100%">「섞기」를 누르면 꿈송이 기차가 모둠 칸을 달고 들어와요 🚂</div>'};
   const make=r=>{gs=Array.from({length:k},()=>[]);shuffle(r).forEach((s,i)=>gs[i%k].push(s));gs.forEach(g=>g.roleOn=false);draw()};
   $('#mn',el).onclick=()=>{k=Math.max(2,k-1);lset('ft-gk',k);$('#kn',el).textContent=k};
   $('#pl',el).onclick=()=>{k=Math.min(10,k+1);lset('ft-gk',k);$('#kn',el).textContent=k};
@@ -2733,6 +2763,29 @@ W.attend={name:'출석 체크',ic:'✅',render(c){
   draw();
 }};
 
+W.score={name:'모둠 점수판',ic:'🏆',render(c){
+  const el=c.el,key=()=>'ft-score-'+curCls();let k=lget('ft-gk',6),names=lget('ft-gnames',{}),sc=lget(key(),{});
+  const save=()=>lset(key(),sc);
+  const draw=()=>{el.innerHTML=`<div class="row wrap center small"><span>모둠 수</span><button class="btn sm" id="mn">−</button><b class="num">${k}</b><button class="btn sm" id="pl">＋</button><button class="btn sm" id="rs">점수 초기화</button></div>
+   <div class="sc">${Array.from({length:k},(_,i)=>`<div class="scc" style="background:${COLORS[i%6]}"><div class="nm" data-nm="${i}">${esc(names[i]||(i+1)+'모둠')}</div><div class="n num">${sc[i]||0}</div><div class="row center"><button class="btn sm" data-d="${i}" data-v="-1">−1</button><button class="btn sm pri" data-d="${i}" data-v="1">+1</button><button class="btn sm peach" data-d="${i}" data-v="5">+5</button></div></div>`).join('')}</div><div class="muted small center">모둠 이름을 누르면 바꿀 수 있어요</div>`;
+    $('#mn',el).onclick=()=>{k=Math.max(2,k-1);lset('ft-gk',k);draw()};$('#pl',el).onclick=()=>{k=Math.min(10,k+1);lset('ft-gk',k);draw()};
+    $('#rs',el).onclick=()=>{if(confirm('점수를 모두 0으로 할까요?')){sc={};save();draw()}};
+    $$('[data-d]',el).forEach(b=>b.onclick=()=>{const i=b.dataset.d;sc[i]=(sc[i]||0)+ +b.dataset.v;save();draw()});
+    $$('[data-nm]',el).forEach(b=>b.onclick=()=>{const i=b.dataset.nm,v=prompt('모둠 이름',names[i]||(+i+1)+'모둠');if(v){names[i]=v.slice(0,10);lset('ft-gnames',names);draw()}})};
+  draw();
+}};
+
+W.thermo={name:'협동 온도계',ic:'🌡',render(c){
+  const el=c.el,key=()=>'ft-thermo-'+curCls();let st=lget(key(),{v:0,goal:30,label:'우리 반 약속 지키기'}),fired=false;
+  const draw=()=>{const pct=Math.min(100,st.v/st.goal*100);
+    el.innerHTML=`<div class="center" style="font-weight:900;font-size:1.15rem">${esc(st.label)}</div><div class="thermo"><div class="tw"><div class="tube"><i style="height:${pct}%"></i></div><div class="bulb"></div></div>
+     <div class="col center"><div class="num" style="font-size:3.4rem">${st.v}<span class="muted" style="font-size:1.4rem"> / ${st.goal}</span></div><div class="row center"><button class="btn" data-v="-1">−1</button><button class="btn pri lg" data-v="1">+1 🔥</button><button class="btn peach" data-v="5">+5</button></div><div class="row center small"><button class="btn sm" id="ed">목표·이름 바꾸기</button><button class="btn sm" id="z">0으로</button></div></div></div>`;
+    $$('[data-v]',el).forEach(b=>b.onclick=()=>{st.v=Math.max(0,st.v+ +b.dataset.v);lset(key(),st);if(st.v>=st.goal&&!fired){fired=true;beep(3);toast('🎉 목표 달성! 꿈송이가 박수쳐요')}if(st.v<st.goal)fired=false;draw()});
+    $('#z',el).onclick=()=>{st.v=0;fired=false;lset(key(),st);draw()};
+    $('#ed',el).onclick=()=>{const l=prompt('온도계 이름',st.label);if(l)st.label=l.slice(0,30);const g=+prompt('목표 눈금',st.goal);if(g>0)st.goal=Math.min(500,g);lset(key(),st);draw()}};
+  draw();
+}};
+
 function joinUrl(){return location.origin+location.pathname+'?r='+Store.room+(Store.mode==='local'?'&local=1':'')}
 function qrSvg(text,size){try{const q=qrcode(0,'M');q.addData(text);q.make();return '<div class="qrw">'+q.createSvgTag(4,2)+'</div>'}catch(e){return'<div class="muted">QR을 만들 수 없어요</div>'}}
 W.qr={name:'학생 입장 QR',ic:'📲',render(c){
@@ -2744,7 +2797,23 @@ W.qr={name:'학생 입장 QR',ic:'📲',render(c){
   if(Store.mode==='local')$('.small',el).insertAdjacentHTML('afterend','<div class="chip yl center">체험판: 같은 기기·브라우저에서만 연결돼요</div>');
 }};
 
-const ORDER=['goal','steps','timer','clock','stopwatch','picker','groups','signal','noise','vote','understand','qbox','exit','attend','qr'];
+const ORDER=['goal','steps','timer','clock','stopwatch','picker','groups','score','thermo','signal','noise','vote','understand','qbox','exit','attend','qr'];
+
+/* ---------- 장면 일러스트(SVG) ---------- */
+function heroSvg(){return `<svg viewBox="0 0 1180 300" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf3df"/><stop offset="1" stop-color="#e9f3e8"/></linearGradient></defs>
+ <rect width="1180" height="300" fill="url(#sk)"/>
+ <circle cx="930" cy="70" r="34" fill="#fbe3a6" opacity=".9"/>
+ <g class="cloud" opacity=".9"><ellipse cx="0" cy="60" rx="50" ry="16" fill="#fff"/><ellipse cx="28" cy="50" rx="30" ry="16" fill="#fff"/><ellipse cx="-30" cy="52" rx="28" ry="13" fill="#fff"/></g>
+ <g class="cloud b" opacity=".8"><ellipse cx="0" cy="120" rx="44" ry="13" fill="#fff"/><ellipse cx="24" cy="112" rx="26" ry="13" fill="#fff"/></g>
+ <path d="M0 250 Q180 170 380 235 T760 220 T1180 240 V300 H0Z" fill="#d6e9d4"/>
+ <path d="M0 275 Q220 215 470 268 T900 255 T1180 270 V300 H0Z" fill="#c4e0c4"/>
+ <g class="balloon"><ellipse cx="1050" cy="120" rx="34" ry="40" fill="#f6b8c4"/><path d="M1016 120h68" stroke="#fff" stroke-width="4" opacity=".6"/><path d="M1030 154l10 26h20l10-26" fill="#e9c9a0"/><rect x="1038" y="178" width="24" height="16" rx="4" fill="#c99a62"/></g>
+ <line x1="0" y1="278" x2="1180" y2="278" stroke="#a98e6a" stroke-width="4" stroke-dasharray="3 9" opacity=".55"/>
+ <g class="trainrun"><rect x="0" y="236" width="58" height="36" rx="7" fill="#e8785f"/><rect x="40" y="222" width="12" height="16" fill="#5a6e63"/><rect x="62" y="240" width="52" height="32" rx="6" fill="#f6b8c4"/><rect x="72" y="248" width="14" height="12" rx="3" fill="#fff"/><rect x="92" y="248" width="14" height="12" rx="3" fill="#fff"/><rect x="118" y="240" width="52" height="32" rx="6" fill="#f9e7ae"/><rect x="128" y="248" width="14" height="12" rx="3" fill="#fff"/><rect x="148" y="248" width="14" height="12" rx="3" fill="#fff"/>
+  <g fill="#4b4f4c"><circle cx="14" cy="274" r="8"/><circle cx="44" cy="274" r="8"/><circle cx="76" cy="274" r="7"/><circle cx="104" cy="274" r="7"/><circle cx="132" cy="274" r="7"/><circle cx="160" cy="274" r="7"/></g></g>
+</svg>`}
+function bandSvg(){return `<svg viewBox="0 0 600 120" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="120" fill="#fbf0dc"/><g class="cloud"><ellipse cx="0" cy="30" rx="34" ry="10" fill="#fff"/><ellipse cx="18" cy="24" rx="20" ry="10" fill="#fff"/></g><path d="M0 95 Q150 55 300 90 T600 82 V120 H0Z" fill="#d6e9d4"/><path d="M0 110 Q200 80 420 108 T600 100 V120 H0Z" fill="#c4e0c4"/></svg>`}
 
 /* ---------- 큰 화면 띄우기 ---------- */
 function spot(t){const d=document.createElement('div');d.className='spot';d.textContent=t;d.onclick=()=>d.remove();document.body.appendChild(d)}
@@ -2754,7 +2823,7 @@ function spot(t){const d=document.createElement('div');d.className='spot';d.text
    ================================================================= */
 const $app=$('#app');
 function lockScreen(){
-  $app.innerHTML=`<div class="lock"><div class="card"><img src="${MASCOT}" alt="꿈송이" onerror="this.style.display='none'"><h1 class="h1" style="font-size:2rem;margin:8px 0"><span class="hl">${APP_NAME}</span></h1><p class="muted">교사 확인용 비밀번호를 입력해 주세요</p>
+  $app.innerHTML=`<div class="lock"><div class="scene" style="position:fixed">${heroSvg()}</div><div class="card" style="position:relative;z-index:2"><img src="${MASCOT}" alt="꿈송이" onerror="this.style.display='none'"><h1 class="h1" style="font-size:2rem;margin:8px 0"><span class="hl">${APP_NAME}</span></h1><p class="muted">교사 확인용 비밀번호를 입력해 주세요</p>
   <input class="in" id="pw" type="password" inputmode="numeric" placeholder="비밀번호" style="text-align:center;font-size:1.3rem"><button class="btn pri lg" id="ok" style="width:100%;margin-top:12px">들어가기</button>
   <p class="small muted" style="margin-top:14px">학생이라면 선생님이 보여 준 QR로 들어와 주세요</p></div></div>`;
   const go=()=>{if($('#pw').value===TEACHER_PW){sset('ft-ok','1');home()}else{toast('비밀번호가 달라요');$('#pw').value=''}};
@@ -2765,7 +2834,7 @@ function topbar(extra=''){return`<div class="top"><div class="brand" id="hm"><im
 function home(){
   const cls=T.cls,ls=T.lessons.filter(l=>l.cls===cls);
   $app.innerHTML=topbar('<button class="btn sm" id="rec">📊 수업 기록</button><button class="btn sm" id="rm">🔑 방 코드 바꾸기</button>')+`<div class="wrapx">
-  <div class="hero"><img src="${MASCOT}" alt="" onerror="this.style.display='none'"><div class="chip pk">M.A.D.T 수업 도구함</div><h1 class="h1" style="margin-top:10px">이것 하나 들고 가면<br><span class="hl">수업 자료가 쏙쏙</span></h1><p>차시 카드를 고르고 수업 시작을 누르면, 타이머·뽑기·투표·질문 박스가 교실 TV에 한 번에 펼쳐지고 학생 폰과 연결돼요.</p>
+  <div class="hero"><div class="scene">${heroSvg()}</div><img class="mas" src="${MASCOT}" alt="" onerror="this.style.display='none'"><div class="chip pk">M.A.D.T 수업 도구함</div><h1 class="h1" style="margin-top:10px">이것 하나 들고 가면<br><span class="hl">수업 자료가 쏙쏙</span></h1><p>차시 카드를 고르고 수업 시작을 누르면, 타이머·뽑기·투표·질문 박스가 교실 TV에 한 번에 펼쳐지고 학생 폰과 연결돼요.</p>
   <div class="row wrap"><button class="btn pri lg" id="quick">⚡ 카드 없이 바로 시작</button><button class="btn lg" id="newl">＋ 차시 카드 만들기</button></div></div>
 
   <div class="row wrap" style="margin-bottom:12px"><h2 class="h2" style="margin:0">오늘 수업</h2>${T.classes.map(c=>`<button class="btn sm ${c===cls?'pri':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}<button class="btn sm ghost" id="ec">반 목록 수정</button><button class="btn sm" id="ro">👥 ${esc(cls)} 명단</button></div>
@@ -2838,7 +2907,7 @@ function drawStage(){
 }
 function makeWidget(id){
   const def=W[id],card=document.createElement('div');card.className='card w';
-  card.innerHTML=`<div class="wh"><span>${def.ic}</span><span class="t">${def.name}</span><button class="btn sm ghost" data-x="big" title="크게">⤢</button><button class="btn sm ghost" data-x="rm" title="닫기">✕</button></div><div class="wb"></div>`;
+  card.innerHTML=`<div class="wh" style="position:relative;overflow:hidden"><div class="scene" style="opacity:.55">${bandSvg()}</div><span style="position:relative">${def.ic}</span><span class="t" style="position:relative">${def.name}</span><button class="btn sm ghost" style="position:relative" data-x="big" title="크게">⤢</button><button class="btn sm ghost" style="position:relative" data-x="rm" title="닫기">✕</button></div><div class="wb"></div>`;
   const cleans=[],ctx={el:$('.wb',card),sub:(p,cb)=>cleans.push(Store.on(p,cb)),tick:(fn,ms)=>{const t=setInterval(fn,ms);cleans.push(()=>clearInterval(t))},clean:fn=>cleans.push(fn)};
   $('[data-x=big]',card).onclick=()=>card.classList.toggle('big');
   $('[data-x=rm]',card).onclick=()=>{T.pinned=T.pinned.filter(x=>x!==id);lset('ft-pinned',T.pinned);drawDock();drawStage()};
@@ -2857,7 +2926,8 @@ async function records(){
   <div class="row wrap" style="margin:12px 0"><button class="btn pri" id="csv">⬇ CSV로 저장 (엑셀)</button><button class="btn" id="clr">🗑 이 방의 기록 비우기</button></div>
   <div class="card"><table class="tb"><tr><th>번호</th><th>질문</th><th>투표</th><th>이해도</th><th>퇴장권</th><th></th></tr>${Object.keys(by).map(Number).sort((a,b)=>a-b).map(n=>{const c=t=>by[n].filter(r=>r.t===t).length;return`<tr><td><b>${n}번</b></td><td>${c('q')}</td><td>${c('v')}</td><td>${c('u')}</td><td>${c('e')}</td><td><button class="btn sm" data-n="${n}">보기</button></td></tr>`}).join('')||'<tr><td colspan="6" class="muted">아직 기록이 없어요.</td></tr>'}</table></div></div>`;
   $('#hm').onclick=home;$('#bk').onclick=()=>T.meta&&T.meta.cls?live():home();
-  $$('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;modal(`<h3 class="h2">${n}번 학생의 기록</h3><table class="tb">${by[n].map(r=>`<tr><td class="small muted">${new Date(r.ts).toLocaleString('ko-KR')}</td><td><span class="chip">${TYPE[r.t]||r.t}</span></td><td>${esc(r.x)}</td></tr>`).join('')}</table>`)});
+  $$('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;{const qs_=by[n].filter(r=>r.t==='q').map(r=>'· 질문: '+r.x),ex_=by[n].filter(r=>r.t==='e').map(r=>'· 퇴장권: '+r.x),vs_=by[n].filter(r=>r.t==='v').map(r=>'· 투표: '+r.x);const mat=[...qs_,...vs_,...ex_].join('\n')||'(텍스트 기록 없음)';
+      modal(`<h3 class="h2">${n}번 학생의 기록</h3><div class="small muted">아래 「과세특 재료」를 복사해 문장으로 다듬어 쓰세요. (학생이 쓴 원문 그대로입니다)</div><textarea class="in" id="mt" rows="6" readonly>${esc(mat)}</textarea><div class="row" style="margin:8px 0 14px"><button class="btn pri sm" id="cpm">📋 과세특 재료 복사</button></div><table class="tb">${by[n].map(r=>`<tr><td class="small muted">${new Date(r.ts).toLocaleString('ko-KR')}</td><td><span class="chip">${TYPE[r.t]||r.t}</span></td><td>${esc(r.x)}</td></tr>`).join('')}</table>`,md=>{$('#cpm',md).onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('#mt',md).value);toast('복사했어요')}})}});
   $('#csv').onclick=()=>{const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';const csv='﻿반,번호,시각,종류,내용\n'+rows.map(r=>[q(r.c),r.n,q(new Date(r.ts).toLocaleString('ko-KR')),q(TYPE[r.t]||r.t),q(r.x)].join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='수업기록_'+Store.room+'_'+today()+'.csv';a.click()};
   $('#clr').onclick=async()=>{if(confirm('이 방의 모든 학생 기록을 지울까요? 되돌릴 수 없어요. (CSV를 먼저 저장하세요)')){await Store.set('log',null);records()}};
 }
