@@ -6,14 +6,15 @@
 <title>두근두근 자리 뽑기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="icon" href="kkumsong.png">
 <style>
 :root{--bg:#fff9ef;--ink:#26345c;--sub:#7681a6;--green:#34508f;--lime:#ffd75e;--lime2:#fff1bf;--pink:#ffd9e4;--sky:#d9efff;--peach:#ffe6c9;--line:#efe6d6;--card:#fff;--orange:#ff7a9c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Pretendard Variable','Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Jua','Pretendard Variable','Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow:hidden}
 button{font-family:inherit;cursor:pointer;border:0;color:inherit}
-h1,h2,h3{font-family:'Pretendard Variable','Pretendard',sans-serif;margin:0;font-weight:400}
+h1,h2,h3{font-family:'Jua','Pretendard Variable','Pretendard',sans-serif;margin:0;font-weight:400}
 .view{display:none;position:fixed;inset:0}
 .view.on{display:flex}
 /* ---------- setup ---------- */
@@ -224,6 +225,30 @@ textarea:focus,select:focus,input:focus{outline:none;border-color:var(--green);b
 .mbox{border-radius:20px;border:0;box-shadow:0 16px 44px rgba(20,30,80,.3)}
 @media (max-height:900px){.nav{padding:7px 12px}.nav-h{margin:6px 6px 0}.go{padding:11px}.side{padding:14px 12px;gap:4px}.ready{padding:8px 12px}}
 @media (max-width:900px){#sideMascot{display:none}.panel h2{font-size:30px}}
+
+/* ===== v3: 둥글고 통통한 진한 글씨 + 가독성 ===== */
+:root{--ink:#14203d;--sub:#4d5576}
+*{font-weight:400!important}
+body{letter-spacing:0}
+h2,h3,.go,.big,.tag,.btn.pri,.nav.on,.logo b,.chipmsg b,.fbox h2,.gc .gh,.sheet .sc,.pc.fx,.seg button.on,.chip.on,.pill.g{-webkit-text-stroke:.7px currentColor}
+b,strong,.nav,.btn,.chip,.seg button,.pill,.ready b,.gc li,.bubble{-webkit-text-stroke:.35px currentColor}
+.panel h2{font-size:42px;letter-spacing:-.01em}
+.tag{font-size:16px}
+.sub{font-size:16px;line-height:1.7;color:#3f4768}
+.note{font-size:13.5px;color:#4d5576}
+.nav{font-size:16px}.nav-h{font-size:12.5px;color:#4d5576}
+.btn{font-size:15px;padding:11px 16px}.btn.sm{font-size:13.5px}
+.chip{font-size:15px}.seg button{font-size:15px}
+textarea,select,input[type=text],input[type=password]{font-size:16px;color:#14203d}
+.card h3,.ptitle{font-size:20px}
+.pc{font-size:11.5px;color:#26325a}.pc.fx{font-size:13px}
+.field label{font-size:14.5px;color:#3f4768}
+.pill{font-size:15px}.chipmsg b{font-size:24px}.chipmsg small{font-size:13px;color:#4d5576}
+.go{font-size:19px}.big{font-size:24px}
+.logo b{font-size:21px}.logo small{font-size:12px;color:#4d5576}
+.bubble{font-size:13.5px}.ready{font-size:13.5px}.ready b{font-size:15px}
+.sheet .sc{font-size:clamp(14px,2.1vw,22px)}
+.gc li{font-size:20px}
 </style>
 </head>
 <body>
