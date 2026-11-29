@@ -24,6 +24,9 @@ var GGRace = (function () {
     var rnd = mulberry(seed);
     var n = names.length;
     var R = n <= 24 ? 16 : (n <= 40 ? 14 : 12);   // 인원이 많으면 구슬을 작게
+    var mode = opts.mode === 'seat' ? 'seat' : 'race';   // 'seat' = 자리 칸에 떨어뜨리기
+    var cols = Math.min(Math.max(2, Math.min(10, opts.cols || 6)), n);
+    var seat = null;
 
     var engine = M.Engine.create({ positionIterations: 8, velocityIterations: 6, enableSleeping: false });
     engine.gravity.y = 1.35;
@@ -126,12 +129,41 @@ var GGRace = (function () {
       y = laneBot;
     }
 
+    // ---- 자리 칸 구역: 분단(열)마다 칸막이를 세우고, 정원이 차면 뚜껑을 덮음 ----
+    function secSeat() {
+      var cw = W / cols, caps = [], counts = [];
+      for (var c = 0; c < cols; c++) { caps.push(Math.floor(n / cols) + (c < n % cols ? 1 : 0)); counts.push(0); }
+      y += 30;
+      var entryY = y;
+      var perLayer = Math.max(1, Math.floor((cw - 12) / (2 * R + 2)));
+      var maxCap = Math.max.apply(null, caps);
+      var colH = (Math.ceil(maxCap / perLayer) + 1) * (2 * R + 3) + 60;
+      for (var k = 1; k < cols; k++) bar(k * cw, entryY, k * cw, entryY + colH, 10, 'divider');
+      bar(0, entryY + colH, W, entryY + colH, 16, 'floor');
+      seat = { entryY: entryY, cw: cw, caps: caps, counts: counts, colH: colH, cols: cols };
+      finishY = entryY;
+      y = entryY + colH + 40;
+    }
+    function addLid(c) {
+      var lid = M.Bodies.rectangle((c + 0.5) * seat.cw, seat.entryY - R - 14, seat.cw - 8, 12, { isStatic: true, friction: 0.01, restitution: 0.3 });
+      add(lid, 'lid'); lid.gg.col = c; statics.push(lid);
+    }
+    function nearestOpen(x) {
+      var best = -1, bd = 1e9;
+      for (var c = 0; c < cols; c++) {
+        if (seat.counts[c] >= seat.caps[c]) continue;
+        var d = Math.abs(x - (c + 0.5) * seat.cw); if (d < bd) { bd = d; best = c; }
+      }
+      return best;
+    }
+    var tail = mode === 'seat' ? function () { secPegs(5); secSeat(); } : secFinish;
+
     if (preset === 'short') {
-      secPegs(6); secFunnel(); secSpin(2); secRamps(2); secFinish();
+      secPegs(6); secFunnel(); secSpin(2); secRamps(2); tail();
     } else if (preset === 'long') {
-      secPegs(9); secFunnel(); secSpin(3); secRamps(4); secFunnel(); secSpin(3); secRamps(4); secBumpers(4); secFinish();
+      secPegs(9); secFunnel(); secSpin(3); secRamps(4); secFunnel(); secSpin(3); secRamps(4); secBumpers(4); tail();
     } else {
-      secPegs(8); secFunnel(); secSpin(3); secRamps(4); secBumpers(3); secFinish();
+      secPegs(8); secFunnel(); secSpin(3); secRamps(4); secBumpers(3); tail();
     }
     var height = y + 300;
 
@@ -166,6 +198,7 @@ var GGRace = (function () {
       engine: engine, statics: statics, spinners: spinners, marbles: marbles, gate: gate,
       started: false, time: 0, steps: 0, doneCount: 0, ranking: [], over: false,
       stopAfter: opts.stopAfter || n,                  // 상위 K명만 뽑는 모드
+      mode: mode, cols: cols, seat: seat,
       onFinish: null, onBump: null, shakeCooldown: 0
     };
 
@@ -225,15 +258,37 @@ var GGRace = (function () {
       for (var q = 0; q < marbles.length; q++) {
         var m = marbles[q], b = m.body, p = b.position;
         if (m.done) {
-          if (!m.gone && race.time - m.doneAt > 2500) { m.gone = true; M.Composite.remove(world, b); }
+          if (!m.seated && !m.gone && race.time - m.doneAt > 2500) { m.gone = true; M.Composite.remove(world, b); }
           continue;
         }
         // 속도 제한(뚫고 지나가기 방지) + 벽 이탈 보정
         var v = Math.hypot(b.velocity.x, b.velocity.y);
         if (v > 10) M.Body.setVelocity(b, { x: b.velocity.x * 10 / v, y: b.velocity.y * 10 / v });
         if (p.x < R * 0.5 || p.x > W - R * 0.5) M.Body.setPosition(b, { x: Math.min(W - R, Math.max(R, p.x)), y: p.y });
-        // 완주
-        if (race.started && !race.over && p.y > finishY) {
+        if (mode === 'seat') {
+          // 자리 칸 모드: 구슬이 칸 입구를 지나면 그 분단(열)에 앉은 것으로 확정
+          if (race.started && !race.over && p.y > seat.entryY) {
+            var c = Math.min(cols - 1, Math.max(0, Math.floor(p.x / seat.cw)));
+            if (seat.counts[c] >= seat.caps[c]) {      // 같은 순간에 정원 초과(드묾) → 가장 가까운 빈 분단으로 옮김
+              c = nearestOpen(p.x);
+              M.Body.setPosition(b, { x: (c + 0.5) * seat.cw, y: p.y });
+              M.Body.setVelocity(b, { x: 0, y: 2 });
+            }
+            m.done = true; m.seated = true; m.col = c; m.row = seat.counts[c]++;
+            m.rank = ++race.doneCount; m.time = race.time; m.doneAt = race.time;
+            race.ranking.push(m);
+            if (seat.counts[c] >= seat.caps[c]) addLid(c);
+            if (race.doneCount >= n) race.over = true;
+            if (race.onFinish) race.onFinish(m, m.rank);
+          } else if (race.started && p.y > seat.entryY - 7 * R) {
+            // 이미 찬 분단 위에 올라탄 구슬은 빈 분단 쪽으로 살짝 밀어 줌 (모든 구슬 동일 규칙)
+            var cc = Math.min(cols - 1, Math.max(0, Math.floor(p.x / seat.cw)));
+            if (seat.counts[cc] >= seat.caps[cc]) {
+              var tgt = nearestOpen(p.x);
+              if (tgt >= 0) M.Body.applyForce(b, p, { x: (tgt + 0.5) * seat.cw > p.x ? b.mass * 0.0016 : -b.mass * 0.0016, y: 0 });
+            }
+          }
+        } else if (race.started && !race.over && p.y > finishY) {
           m.done = true; m.rank = ++race.doneCount; m.time = race.time; m.doneAt = race.time;
           b.collisionFilter.mask = 0;
           race.ranking.push(m);

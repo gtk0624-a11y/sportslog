@@ -208,6 +208,11 @@ footer{text-align:center;font-size:12.5px;color:var(--ink2);margin-top:26px;line
       <div class="chips">
         <label class="chip"><input type="radio" name="scope" value="all" checked><span>전체 순위<small>순서·자리·모둠에 모두 사용</small></span></label>
         <label class="chip"><input type="radio" name="scope" value="top"><span>상위 몇 명만<small>당첨자 뽑기 (일찍 끝나요)</small></span></label>
+        <label class="chip"><input type="radio" name="scope" value="seat"><span>자리 배치 🪑<small>구슬이 떨어진 칸이 곧 자리</small></span></label>
+      </div>
+      <div class="row" id="seatRow" style="margin-top:10px;display:none">
+        <span class="lab" style="margin:0">분단(열) 수</span>
+        <input type="number" id="seatColsIn" min="2" max="10" value="6" style="width:84px"> <span class="lab" style="margin:0">개 · 칸마다 정원이 차면 뚜껑이 닫혀요</span>
       </div>
       <div class="row" id="topRow" style="margin-top:10px;display:none">
         <span class="lab" style="margin:0">뽑을 인원</span>
@@ -306,16 +311,17 @@ var store = {
 var PAL = ['#ffc6dd', '#d9cbff', '#c4f0e0', '#fff0b8', '#cfe8ff', '#ffd8c2', '#e8d5ff', '#c9f2c7', '#ffcad4', '#bde0fe', '#fde2ff', '#f1fabc'];
 var GPAL = ['#ffd3e4', '#e0d4ff', '#c9f1e2', '#fff1b8', '#d3e9ff', '#ffdcc8', '#ecdcff', '#d3f3cf', '#ffd0da', '#c7e5ff', '#fbe3ff', '#f3fbc4'];
 var S = {
-  preset: 'normal', scope: 'all', topK: 3, sound: true,
+  preset: 'normal', scope: 'all', topK: 3, cols: 6, sound: true,
   names: [], race: null, res: null, tab: 'rank',
   paused: false, ff: 1, countdown: false, doneShown: false,
   spriteCustom: false, spriteImg: null,
   seat: { cols: 6, order: 'top', desk: 'top', fill: 'row' },
   grp: { n: 6, method: 'round' },
-  win: { k: 0, from: 'top' }
+  win: { k: 0, from: 'top' },
+  drop: { desk: 'top', front: 'first' }
 };
 var opts = store.get('opts', {});
-['preset', 'scope', 'topK', 'sound'].forEach(function (k) { if (opts[k] != null) S[k] = opts[k]; });
+['preset', 'scope', 'topK', 'sound', 'cols'].forEach(function (k) { if (opts[k] != null) S[k] = opts[k]; });
 
 /* ================= 꿈송이 그림 ================= */
 function faceSVG() {
@@ -397,16 +403,18 @@ function refreshHist() {
   $('#hist').innerHTML = h.map(function (e, i) {
     var d = new Date(e.ts);
     var lab = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
-    return '<button data-i="' + i + '"><b>' + esc(e.label || '결과') + '</b> · ' + e.ranking.length + '명<br>' + lab + ' · 🥇 ' + esc(e.ranking[0] ? e.ranking[0].name : '') + '</button>';
+    return '<button data-i="' + i + '"><b>' + esc(e.label || '결과') + '</b> · ' + e.ranking.length + '명<br>' + lab + ' · ' + (e.mode === 'seat' ? '🪑 자리 배치' : '🥇 ' + esc(e.ranking[0] ? e.ranking[0].name : '')) + '</button>';
   }).join('');
 }
 function syncSettings() {
   $$('input[name=preset]').forEach(function (r) { r.checked = r.value === S.preset; });
   $$('input[name=scope]').forEach(function (r) { r.checked = r.value === S.scope; });
   $('#topRow').style.display = S.scope === 'top' ? '' : 'none';
+  $('#seatRow').style.display = S.scope === 'seat' ? '' : 'none';
+  $('#seatColsIn').value = S.cols;
   $('#topK').value = S.topK; $('#soundChk').checked = S.sound;
 }
-function saveOpts() { store.set('opts', { preset: S.preset, scope: S.scope, topK: S.topK, sound: S.sound }); }
+function saveOpts() { store.set('opts', { preset: S.preset, scope: S.scope, topK: S.topK, cols: S.cols, sound: S.sound }); }
 
 $('#names').addEventListener('input', function () { updateCount(); store.set('lastNames', $('#names').value); });
 $('#rosterSel').addEventListener('change', function () {
@@ -433,7 +441,8 @@ $('#sampleFill').addEventListener('click', function () {
 });
 $('#clearNames').addEventListener('click', function () { $('#names').value = ''; updateCount(); store.set('lastNames', ''); });
 $$('input[name=preset]').forEach(function (r) { r.addEventListener('change', function () { S.preset = r.value; saveOpts(); }); });
-$$('input[name=scope]').forEach(function (r) { r.addEventListener('change', function () { S.scope = r.value; $('#topRow').style.display = S.scope === 'top' ? '' : 'none'; saveOpts(); }); });
+$$('input[name=scope]').forEach(function (r) { r.addEventListener('change', function () { S.scope = r.value; $('#topRow').style.display = S.scope === 'top' ? '' : 'none'; $('#seatRow').style.display = S.scope === 'seat' ? '' : 'none'; saveOpts(); }); });
+$('#seatColsIn').addEventListener('input', function () { S.cols = Math.max(2, Math.min(10, parseInt(this.value, 10) || 6)); saveOpts(); });
 $('#topK').addEventListener('input', function () { S.topK = Math.max(1, parseInt(this.value, 10) || 1); saveOpts(); });
 $('#soundChk').addEventListener('change', function () { S.sound = this.checked; saveOpts(); updateMuteBtn(); });
 $('#spriteBtn').addEventListener('click', function () { $('#spriteFile').click(); });
@@ -459,7 +468,7 @@ $('#spriteFile').addEventListener('change', function () {
 $('#hist').addEventListener('click', function (e) {
   var b = e.target.closest('button'); if (!b) return;
   var h = store.get('history', []), en = h[+b.getAttribute('data-i')]; if (!en) return;
-  openResult({ ranking: en.ranking, full: en.full, label: en.label, ts: en.ts }, false);
+  openResult({ ranking: en.ranking, full: en.full, label: en.label, ts: en.ts, mode: en.mode, cols: en.cols, caps: en.caps, seat: en.seat }, false);
 });
 
 /* ================= 레이스 ================= */
@@ -484,8 +493,9 @@ function startRace() {
   ac();                          // 사용자 터치 직후에 오디오 켜기
   S.names = list;
   var K = S.scope === 'top' ? Math.min(Math.max(1, S.topK), list.length) : list.length;
-  S.race = GGRace.create(list, { preset: S.preset, stopAfter: K });
-  S.topUsed = K < list.length ? K : 0;
+  var seatMode = S.scope === 'seat';
+  S.race = GGRace.create(list, { preset: S.preset, stopAfter: K, mode: seatMode ? 'seat' : 'race', cols: S.cols });
+  S.topUsed = (!seatMode && K < list.length) ? K : 0;
   S.paused = false; S.ff = 1; S.countdown = false; S.doneShown = false; parts = []; cam.zoom = 1; cam.shake = 0;
   $('#liveRank').innerHTML = ''; $('#toasts').innerHTML = ''; $('#doneBox').classList.remove('show');
   $('#goRace').style.display = ''; $('#shakeBtn').style.display = 'none'; $('#ffBtn').style.display = 'none'; $('#pauseBtn').style.display = 'none';
@@ -500,12 +510,13 @@ function updateRemain() { if (S.race) $('#remain').textContent = S.race.marbles.
 function bigText(t, hold) { var b = $('#big'); b.className = 'hud'; void b.offsetWidth; b.textContent = t; b.className = 'hud ' + (hold ? 'hold' : 'show'); }
 function onFinish(m, rank) {
   sndFinish(rank); updateRemain();
+  var seatMode = S.race.mode === 'seat';
   var medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '🏁';
-  var t = document.createElement('div'); t.textContent = medal + ' ' + rank + '등 · ' + m.name; $('#toasts').appendChild(t);
+  var t = document.createElement('div'); t.textContent = seatMode ? ('🪑 ' + m.name + ' → ' + (m.col + 1) + '분단') : (medal + ' ' + rank + '등 · ' + m.name); $('#toasts').appendChild(t);
   setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 3900);
   while ($('#toasts').children.length > 4) $('#toasts').removeChild($('#toasts').firstChild);
-  if (rank <= 5) { var d = document.createElement('div'); d.textContent = medal + ' ' + m.name; $('#liveRank').appendChild(d); }
-  if (rank === 1) {
+  if (!seatMode && rank <= 5) { var d = document.createElement('div'); d.textContent = medal + ' ' + m.name; $('#liveRank').appendChild(d); }
+  if (rank === 1 && !seatMode) {
     $('#bannerName').textContent = m.name; var bn = $('#banner'); bn.classList.remove('show'); void bn.offsetWidth; bn.classList.add('show');
     sndWin(); burst(cw / 2, ch * 0.35, 140); cam.shake = 10;
   }
@@ -554,7 +565,13 @@ function finishToResult() {
   var r = S.race; if (!r) return;
   var ranking = r.ranking.slice(0, r.stopAfter).map(function (m) { return { name: m.name, time: Math.round(m.time / 100) / 10 }; });
   var full = ranking.length === r.marbles.length;
-  openResult({ ranking: ranking, full: full, label: $('#rosterName').value.trim() || '', ts: Date.now() }, true);
+  var label = $('#rosterName').value.trim() || '';
+  if (r.mode === 'seat') {
+    openResult({ mode: 'seat', cols: r.seat.cols, caps: r.seat.caps, ranking: ranking, full: true, label: label, ts: Date.now(),
+      seat: r.marbles.map(function (m) { return { name: m.name, col: m.col, row: m.row }; }) }, true);
+    return;
+  }
+  openResult({ ranking: ranking, full: full, label: label, ts: Date.now() }, true);
 }
 
 /* ---------- 카메라 / 그리기 ---------- */
@@ -563,7 +580,7 @@ function camTarget(init) {
   var r = S.race, s = baseScale() * cam.zoom;
   if (!r) return 0;
   if (init || !r.started) return (ch * 0.42) / s - 40;
-  if (r.over) return r.finishY - (ch * 0.08) / s;
+  if (r.over) return r.seat ? r.seat.entryY + r.seat.colH * 0.3 : r.finishY - (ch * 0.08) / s;
   var L = r.leader();
   if (!L) return cam.y;
   return L.body.position.y + (ch * 0.12) / s;
@@ -612,6 +629,9 @@ function drawWorld(r, s) {
       var v = b.vertices; ctx.beginPath(); ctx.moveTo(v[0].x, v[0].y); for (var j = 1; j < v.length; j++) ctx.lineTo(v[j].x, v[j].y); ctx.closePath();
       ctx.fillStyle = '#b9ecd6'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#7fd4b5'; ctx.stroke();
       ctx.beginPath(); ctx.arc(b.position.x, b.position.y, 13, 0, 7); ctx.fillStyle = '#ff9fc0'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke();
+    } else if (k === 'lid') {
+      var lv = b.vertices; ctx.beginPath(); ctx.moveTo(lv[0].x, lv[0].y); for (var q = 1; q < lv.length; q++) ctx.lineTo(lv[q].x, lv[q].y); ctx.closePath();
+      ctx.fillStyle = '#ff9fc0'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.stroke();
     } else if (b.gg.seg) {
       var sg = b.gg.seg, th = sg[4];
       ctx.beginPath(); ctx.moveTo(sg[0], sg[1]); ctx.lineTo(sg[2], sg[3]);
@@ -619,9 +639,21 @@ function drawWorld(r, s) {
       ctx.lineWidth = th; ctx.strokeStyle = k === 'lane' ? '#ffe3ee' : '#fff'; ctx.stroke();
     }
   }
+  // 자리 칸 표시
+  if (r.seat) {
+    var st = r.seat; ctx.textAlign = 'center';
+    if (st.entryY > y0 - 300 && st.entryY < y1 + 40) {
+      ctx.fillStyle = 'rgba(160,120,220,.35)'; ctx.font = '900 46px Jua, sans-serif'; ctx.fillText('🪑 자리 칸', W / 2, st.entryY - 120);
+      for (var c = 0; c < st.cols; c++) {
+        var full = st.counts[c] >= st.caps[c];
+        ctx.font = '900 24px Jua, sans-serif'; ctx.fillStyle = full ? '#ff6fa8' : '#7b6aa0';
+        ctx.fillText((c + 1) + '분단 ' + st.counts[c] + '/' + st.caps[c], (c + 0.5) * st.cw, st.entryY - r.R - 38);
+      }
+    }
+  }
   // 결승선
   var fy = r.finishY;
-  if (fy > y0 - 40 && fy < y1 + 40) {
+  if (!r.seat && fy > y0 - 40 && fy < y1 + 40) {
     var sq = 22, cols = Math.ceil(W / sq);
     for (var c = 0; c < cols; c++) for (var rr = 0; rr < 2; rr++) { ctx.fillStyle = (c + rr) % 2 ? '#5a4a78' : '#fff'; ctx.globalAlpha = 0.9; ctx.fillRect(c * sq, fy + rr * sq - sq, sq, sq); }
     ctx.globalAlpha = 1; ctx.fillStyle = '#ff6fa8'; ctx.font = '900 54px Jua, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('FINISH 🏁', W / 2, fy - 34);
@@ -632,7 +664,7 @@ function drawMarbles(r, s) {
   for (var i = 0; i < r.marbles.length; i++) {
     var m = r.marbles[i]; if (m.gone) continue;
     var b = m.body, alpha = 1;
-    if (m.done) { alpha = Math.max(0, 1 - (now - m.doneAt) / 1800); if (alpha <= 0) continue; }
+    if (m.done && !m.seated) { alpha = Math.max(0, 1 - (now - m.doneAt) / 1800); if (alpha <= 0) continue; }
     ctx.save(); ctx.globalAlpha = alpha; ctx.translate(b.position.x, b.position.y);
     ctx.fillStyle = 'rgba(120,90,170,.16)'; ctx.beginPath(); ctx.ellipse(2, R * 0.92, R * 0.9, R * 0.28, 0, 0, 7); ctx.fill();
     ctx.rotate(b.angle);
@@ -647,8 +679,8 @@ function drawMarbles(r, s) {
   ctx.font = '800 ' + fs + 'px "Noto Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
   for (var j = 0; j < r.marbles.length; j++) {
     var mm = r.marbles[j]; if (mm.gone) continue;
-    var a2 = 1; if (mm.done) { a2 = Math.max(0, 1 - (now - mm.doneAt) / 1800); if (a2 <= 0) continue; }
-    ctx.globalAlpha = a2; var tx = mm.body.position.x, ty = mm.body.position.y - R - 3 / s;
+    var a2 = 1; if (mm.done && !mm.seated) { a2 = Math.max(0, 1 - (now - mm.doneAt) / 1800); if (a2 <= 0) continue; }
+    ctx.globalAlpha = a2; var tx = mm.body.position.x, ty = mm.body.position.y - R - 3 / s - ((mm.seated && mm.row % 2) ? 15 / s : 0);
     ctx.lineWidth = 3.6 / s; ctx.strokeStyle = '#fff'; ctx.strokeText(mm.name, tx, ty);
     ctx.fillStyle = '#4a3a68'; ctx.fillText(mm.name, tx, ty);
   }
@@ -683,7 +715,7 @@ function frame(t) {
 
   // 쪼는 맛: 1등(또는 마지막 당첨자) 직전에는 느리게 + 확대
   var slow = false;
-  if (r.started && !r.over && S.ff === 1) {
+  if (r.started && !r.over && S.ff === 1 && r.mode !== 'seat') {
     var L = r.leader(), decisive = (r.doneCount === 0) || (S.topUsed && r.doneCount === S.topUsed - 1 && S.topUsed > 1);
     if (L && decisive && L.body.position.y > r.finishY - 460) slow = true;
   }
@@ -712,20 +744,20 @@ requestAnimationFrame(frame);
 
 /* ================= 결과 ================= */
 function openResult(res, fresh) {
-  S.res = res; S.tab = 'rank';
+  S.res = res; var isSeat = res.mode === 'seat'; S.tab = isSeat ? 'seat' : 'rank';
   var n = res.ranking.length;
   S.seat.cols = Math.min(Math.max(2, S.seat.cols), 10);
   S.grp.n = Math.max(2, Math.min(n, Math.round(n / 4)));
   S.win.k = (fresh && S.topUsed) ? S.topUsed : 0; S.win.from = 'top';
   if (fresh) {
     var h = store.get('history', []);
-    h.unshift({ ts: res.ts, label: res.label, full: res.full, ranking: res.ranking }); store.set('history', h.slice(0, 15)); refreshHist();
+    h.unshift({ ts: res.ts, label: res.label, full: res.full, ranking: res.ranking, mode: res.mode, cols: res.cols, caps: res.caps, seat: res.seat }); store.set('history', h.slice(0, 15)); refreshHist();
   }
   var d = new Date(res.ts);
   $('#resSub').textContent = (res.label ? res.label + ' · ' : '') + n + '명 · ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
   $('#printHead').textContent = '꿈송이 레이스 결과 · ' + (res.label || '') + ' ' + (d.getFullYear()) + '.' + (d.getMonth() + 1) + '.' + d.getDate();
-  $$('#tabs .tab').forEach(function (b) { var t = b.getAttribute('data-tab'); b.style.display = (!res.full && t !== 'rank') ? 'none' : ''; b.classList.toggle('on', t === 'rank'); });
-  $('#resNote').textContent = res.full ? '' : '상위 일부만 뽑은 결과라서 자리·모둠 배치는 쓸 수 없습니다. 전체 순위 레이스로 다시 달려 주세요.';
+  $$('#tabs .tab').forEach(function (b) { var t = b.getAttribute('data-tab'); b.style.display = isSeat ? (t === 'seat' ? '' : 'none') : ((!res.full && t !== 'rank') ? 'none' : ''); b.classList.toggle('on', t === S.tab); });
+  $('#resNote').textContent = isSeat ? '구슬이 떨어진 분단과 줄이 그대로 자리입니다. 먼저 들어온 구슬일수록 교탁 쪽 줄에 앉습니다.' : res.full ? '' : '상위 일부만 뽑은 결과라서 자리·모둠 배치는 쓸 수 없습니다. 전체 순위 레이스로 다시 달려 주세요.';
   renderPanel(); show('result'); $('#result').scrollTop = 0;
 }
 $$('#tabs .tab').forEach(function (b) { b.addEventListener('click', function () { S.tab = b.getAttribute('data-tab'); $$('#tabs .tab').forEach(function (x) { x.classList.toggle('on', x === b); }); renderPanel(); }); });
@@ -733,8 +765,30 @@ $$('#tabs .tab').forEach(function (b) { b.addEventListener('click', function () 
 function seg(name, val, items) {
   return '<span class="seg" data-seg="' + name + '">' + items.map(function (it) { return '<button data-v="' + it[0] + '" class="' + (String(val) === String(it[0]) ? 'on' : '') + '">' + it[1] + '</button>'; }).join('') + '</span>';
 }
+function dropRows(res) {                      // 자리 칸 모드 결과를 화면 순서(위→아래)의 표로 바꿈
+  var cols = res.cols, rows = Math.max.apply(null, res.caps), grid = [];
+  for (var r = 0; r < rows; r++) grid.push(new Array(cols).fill(null));
+  res.seat.forEach(function (s) { grid[s.row][s.col] = s; });
+  var order = []; for (var i = 0; i < rows; i++) order.push(i);          // 앞줄 → 뒷줄
+  if (S.drop.front === 'last') order.reverse();
+  var out = order.map(function (ri, pos) {
+    return grid[ri].map(function (c, ci) { return c ? { name: c.name, tag: (ci + 1) + '분단 ' + (pos + 1) + '줄' } : null; });
+  });
+  if (S.drop.desk === 'bottom') out.reverse();
+  return out;
+}
 function renderPanel() {
   var res = S.res, list = res.ranking, n = list.length, h = '';
+  if (res.mode === 'seat') {
+    var rows = dropRows(res), desk = '<div class="deskbar">교 탁</div>';
+    h += '<div class="ctl">' + seg('dropFront', S.drop.front, [['first', '먼저 도착이 앞줄'], ['last', '먼저 도착이 뒷줄']]) +
+      seg('dropDesk', S.drop.desk, [['top', '교탁 위'], ['bottom', '교탁 아래']]) + '</div>';
+    h += (S.drop.desk === 'top' ? desk : '') + '<div class="seats" style="grid-template-columns:repeat(' + res.cols + ',minmax(0,1fr))">' +
+      rows.map(function (row, ri) { return row.map(function (c, ci) {
+        return c ? '<div class="seat" style="--d:' + Math.min((ri * res.cols + ci) * 0.05, 2) + 's"><span class="no">' + c.tag + '</span><span class="nm">' + esc(c.name) + '</span></div>' : '<div class="seat empty"></div>';
+      }).join(''); }).join('') + '</div>' + (S.drop.desk === 'bottom' ? '<div style="margin-top:12px">' + desk + '</div>' : '');
+    $('#panel').innerHTML = h; bindPanel(); return;
+  }
   if (S.tab === 'rank') {
     h += '<div class="ctl"><span>당첨 인원</span><input type="number" id="winK" min="0" max="' + n + '" value="' + S.win.k + '"><span>명</span>' +
       seg('winFrom', S.win.from, [['top', '1등부터'], ['bottom', '꼴찌부터']]) + '<span style="color:var(--ink2);font-weight:500">0이면 표시 안 함 (청소 당번은 「꼴찌부터」)</span></div>';
@@ -794,6 +848,7 @@ function bindPanel() {
       var b = e.target.closest('button'); if (!b) return; var name = sg.getAttribute('data-seg'), v = b.getAttribute('data-v');
       if (name === 'winFrom') S.win.from = v; else if (name === 'seatFill') S.seat.fill = v; else if (name === 'seatOrder') S.seat.order = v;
       else if (name === 'seatDesk') S.seat.desk = v; else if (name === 'grpMethod') S.grp.method = v;
+      else if (name === 'dropFront') S.drop.front = v; else if (name === 'dropDesk') S.drop.desk = v;
       renderPanel();
     });
   });
@@ -803,6 +858,7 @@ function bindPanel() {
 }
 function resultText() {
   var list = S.res.ranking, n = list.length, t = '';
+  if (S.res.mode === 'seat') { return (S.drop.desk === 'top' ? '[교탁]\n' : '') + dropRows(S.res).map(function (row) { return row.map(function (c) { return c ? c.name : '(빈자리)'; }).join('\t'); }).join('\n') + (S.drop.desk === 'bottom' ? '\n[교탁]' : ''); }
   if (S.tab === 'rank') {
     t = list.map(function (e, i) { var rank = i + 1, win = S.win.k > 0 && (S.win.from === 'top' ? rank <= S.win.k : rank > n - S.win.k); return rank + '등 ' + e.name + (win ? ' ⭐' : ''); }).join('\n');
   } else if (S.tab === 'seat') {
