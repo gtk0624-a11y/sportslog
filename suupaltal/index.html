@@ -247,7 +247,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:.92rem}
 /* ===== v5: 수채화 배경 ===== */
 .card.w{background-size:cover;background-position:center bottom;background-repeat:no-repeat}
 .stage.focus .wb>*{position:relative}
-.stage.focus .wb{background:rgba(255,255,255,.66);border-radius:28px;backdrop-filter:blur(2px)}
+.stage.focus .wb{background:rgba(255,255,255,.5);border-radius:28px}
 .stage.focus .w[data-w=timer] .wb,.stage.focus .w[data-w=present] .wb{background:transparent}
 .btn{white-space:nowrap}
 .stage.focus .wb .btn:not(.pri){background:#fffffff0}
@@ -3025,7 +3025,7 @@ function sceneSvg(ci){
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice"><defs><filter id="p" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".014" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="12"/></filter><filter id="b"><feGaussianBlur stdDeviation="6"/></filter><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .4 0 0 0 0 .33 0 0 0 0 .22 0 0 0 .1 0"/></filter><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SK[0]}"/><stop offset="1" stop-color="${SK[1]}"/></linearGradient></defs><rect width="1200" height="700" fill="url(#sk)"/>${b}<rect width="1200" height="700" filter="url(#g)"/></svg>`;
 }
-const sceneUrl=ci=>'url("data:image/svg+xml;utf8,'+encodeURIComponent(sceneSvg(ci))+'")';
+const sceneUrl=ci=>'url("img/bg'+ci+'.webp"),url("data:image/svg+xml;utf8,'+encodeURIComponent(sceneSvg(ci))+'")';  // img/bg0~5.webp 가 있으면 그 그림, 없으면 코드로 그린 배경
 
 
 /* ---------- 장면 일러스트(SVG) ---------- */
