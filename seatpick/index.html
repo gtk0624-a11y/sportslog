@@ -276,7 +276,7 @@ textarea,select,input[type=text],input[type=password]{font-size:16px;color:#1420
     <div class="hud top">
       <div class="pill g" id="hudTitle">● 두근두근 자리 뽑기</div>
       <div class="pill">남은 상품 <b id="remain">0</b>개 <span class="bar"><i id="bar"></i></span></div>
-      <div class="chipmsg" id="chipmsg"><b>준비</b><small>뽑기 버튼을 눌러 주세요</small></div>
+      <div class="chipmsg" id="chipmsg"><b>준비</b><small>뽑기를 눌러요</small></div>
       <div class="sp"></div>
       <div class="pill"><button id="bSound" title="효과음">🔊</button><button id="bFull" title="전체 화면">⛶</button></div>
       <div class="pill g"><button id="bSet" style="color:#fff">⚙ 설정</button></div>
@@ -295,7 +295,7 @@ textarea,select,input[type=text],input[type=password]{font-size:16px;color:#1420
         <select id="spd" style="width:auto;padding:4px 8px;border-radius:10px"><option value="0.7">느리게</option><option value="1" selected>보통</option><option value="1.8">빠르게</option></select>
         <button id="bSkip">⏭ 건너뛰기</button></div>
     </div>
-    <div class="finish" id="finish"><div class="fbox"><div class="mascot" id="finMascot" style="display:grid;place-items:center"></div><h2>다 뽑았어요!</h2><p class="sub">자리가 모두 정해졌어요. 결과표를 확인하고 인쇄해 주세요.</p><button class="go" id="bResult" style="width:100%">결과 보기</button></div></div>
+    <div class="finish" id="finish"><div class="fbox"><div class="mascot" id="finMascot" style="display:grid;place-items:center"></div><h2>다 뽑았어요!</h2><p class="sub">모두 정해졌어요!</p><button class="go" id="bResult" style="width:100%">결과 보기</button></div></div>
   </section>
 
   <!-- ================= 결과 화면 ================= -->
@@ -362,7 +362,7 @@ function mascot(size){
   return `<img src="kkumsong.png" width="${size}" height="${size}" style="object-fit:contain" alt="" onerror="this.outerHTML=this.dataset.fb" data-fb='${svg.replace(/'/g,"&#39;")}'>`;
 }
 $('#logoMascot').innerHTML=mascot(44);$('#sideMascotImg').innerHTML=mascot(70);$('#rMascot').innerHTML=mascot(58);
-function bubbleMsg(){const n=students().length,el=$('#bubble');if(!el)return;el.innerHTML=!n?'안녕! 나는 <b>꿈송이</b>예요 🌱<br>먼저 우리 반 이름을 붙여 넣어 주세요!':`<b>${n}명</b>이네요! 준비됐으면<br>아래 <b>▶ 버튼</b>을 눌러 주세요 ✨`}
+function bubbleMsg(){const n=students().length,el=$('#bubble');if(!el)return;el.innerHTML=!n?'안녕! <b>꿈송이</b>예요 🌱<br>이름부터 넣어 주세요!':`<b>${n}명</b> 준비 완료!<br>▶ 눌러 시작해요 ✨`}
 
 /* ---------- 학생 명단 파싱 ---------- */
 function parseRoster(t){
@@ -557,67 +557,65 @@ function preset(k){
 }
 function stat(){
   const st=students(),m=st.filter(s=>s.g==='m').length,f=st.filter(s=>s.g==='f').length;
-  return `학생 <b>${st.length}</b>명${m||f?` · 남 ${m} · 여 ${f}${st.length-m-f?` · 성별 미입력 ${st.length-m-f}`:''}`:' · 성별이 없으면 남녀 짝 배치는 적용되지 않아요'}`;
+  return `학생 <b>${st.length}</b>명${m||f?` · 남 ${m} · 여 ${f}${st.length-m-f?` · 성별 미입력 ${st.length-m-f}`:''}`:''}`;
 }
 function renderPanel(){
   const P=$('#panel'),st=students();bubbleMsg();
   let h='';
   if(step==='roster'){
-    h=`<h2>학생 명단</h2><p class="sub">엑셀에서 <b>이름</b>(과 <b>성별</b>) 칸을 복사해 붙여 넣으세요. 한 줄에 한 명이에요. 엑셀 파일에 시트가 여러 개면 시트 이름(1-1, 1-2 …)대로 반을 한꺼번에 만들어요. 성별은 '남'·'여'로 적으면 남녀 짝 배치에 쓰여요. 번호 칸이 있어도 괜찮아요.</p>
+    h=`<h2>학생 명단</h2><p class="sub">엑셀에서 이름(·성별)을 복사해 붙여 넣으세요.</p>
     <div class="card"><textarea id="roster" placeholder="예)&#10;김하늘	여&#10;이도윤	남&#10;박서아	여">${esc(S.rosterText)}</textarea>
     <div class="row"><button class="btn pri" data-act="file">엑셀·CSV 불러오기</button><input type="file" id="fileIn" hidden accept=".xlsx,.xls,.csv,.txt"><button class="btn" data-act="sample">예시 명단 넣기</button><button class="btn" data-act="splitCls">반별로 나누기</button><button class="btn" data-act="clearRoster">모두 지우기</button></div>
-    <div class="ok" id="stat">${stat()}</div></div>
-    <p class="note">🔒 명단은 이 기기의 브라우저에만 저장되고 서버로 전송되지 않아요.</p>`;
+    <div class="ok" id="stat">${stat()}</div></div>`;
   }else if(step==='shape'){
     const n=st.length,N=nSeats();
-    h=`<h2>자리 모양</h2><p class="sub">짝꿍 자리인지 혼자 자리인지, 몇 줄 몇 분단인지 정해요.</p>
+    h=`<h2>자리 모양</h2>
     <div class="card"><h3>배치 방식</h3><div class="seg"><button data-act="mode" data-v="pair" class="${S.mode==='pair'?'on':''}">짝꿍 자리 (2인)</button><button data-act="mode" data-v="single" class="${S.mode==='single'?'on':''}">혼자 자리 (1인)</button></div>
     <div class="field"><label>줄 수 (앞→뒤)</label><div class="step"><button data-act="rows-">−</button><b>${S.rows}</b><button data-act="rows+">+</button></div></div>
     <div class="field"><label>${S.mode==='pair'?'분단 수 (짝 묶음)':'열 수 (왼→오)'}</label><div class="step"><button data-act="groups-">−</button><b>${S.groups}</b><button data-act="groups+">+</button></div></div>
-    ${S.mode==='pair'?`<div class="field"><label>남녀 짝 배치<br><span class="note">켜면 짝꿍이 남·여로 앉아요 (학생 기준 왼쪽=여, 오른쪽=남)</span></label><button class="tog ${S.genderPair?'on':''}" data-act="gpair"></button></div>`:''}
-    <div class="field"><label>지난번과 같은 자리 피하기<br><span class="note">최근 기록과 모양이 같을 때만 적용돼요</span></label><button class="tog ${S.avoidLast?'on':''}" data-act="avoid"></button></div>
+    ${S.mode==='pair'?`<div class="field"><label>남녀 짝 배치</label><button class="tog ${S.genderPair?'on':''}" data-act="gpair"></button></div>`:''}
+    <div class="field"><label>지난번 자리 피하기</label><button class="tog ${S.avoidLast?'on':''}" data-act="avoid"></button></div>
     <div class="row"><button class="btn" data-act="fit">↔ 학생 수에 맞추기</button></div>
-    <h3 style="margin-top:14px">🏫 우리 교실 모양</h3><p class="note">교실마다 책상 배치가 달라요. 아래 버튼으로 자주 쓰는 모양을 만들거나, <b>오른쪽 미리보기에서 칸을 눌러</b> 책상을 없애고(통로·빈 공간) 되살리세요. 반마다 따로 저장돼요.</p>
+    <h3 style="margin-top:14px">🏫 교실 모양</h3><p class="note">버튼을 고르거나, 오른쪽 미리보기에서 칸을 눌러 책상을 빼세요.</p>
     <div class="row"><button class="btn" data-act="preset" data-v="full">전부 책상</button><button class="btn" data-act="preset" data-v="u">ㄷ자</button><button class="btn" data-act="preset" data-v="aisle">가운데 통로</button><button class="btn" data-act="preset" data-v="back">맨 뒷줄 비우기</button></div>
-    <div class="note">책상 없는 칸 ${(S.blocked||[]).length}개</div>
-    <div class="${n>0&&n<=N?'ok':'warn'}">${n===0?'학생 명단을 먼저 넣어 주세요.':n<=N?`자리 ${N}개 · 학생 ${n}명 — ${n===N?'딱 맞아요!':`빈자리 ${N-n}개가 생겨요`}`:`자리 ${N}개 · 학생 ${n}명 — 자리가 ${n-N}개 부족해요`}</div></div>`;
+        <div class="${n>0&&n<=N?'ok':'warn'}">${n===0?'학생 명단을 먼저 넣어 주세요.':n<=N?`자리 ${N}개 · 학생 ${n}명 — ${n===N?'딱 맞아요!':`빈자리 ${N-n}개가 생겨요`}`:`자리 ${N}개 · 학생 ${n}명 — 자리가 ${n-N}개 부족해요`}</div></div>`;
   }else if(step==='front'||step==='first'){
     const key=step,list=S[key];
-    h=step==='front'?`<h2>앞자리 학생</h2><p class="sub">시력·키 등으로 앞줄에 앉아야 하는 학생을 눌러 선택하세요. 앞줄부터 채워져요. 화면에는 <b>랜덤처럼</b> 보여요.</p>`:
-      `<h2>먼저 뽑기</h2><p class="sub">크레인이 가장 먼저 뽑아 올릴 학생을 선택하세요. (뽑는 <b>순서</b>만 바뀌고 자리는 그대로 조건에 맞게 정해져요.)</p>`;
+    h=step==='front'?`<h2>앞자리 학생</h2><p class="sub">앞줄에 앉을 학생을 눌러 고르세요.</p>`:
+      `<h2>먼저 뽑기</h2><p class="sub">가장 먼저 뽑힐 학생을 고르세요.</p>`;
     h+=`<div class="card"><div class="chips">${st.length?st.map(s=>`<button class="chip ${s.g} ${list.includes(s.name)?'on':''}" data-act="toggle" data-k="${key}" data-n="${esc(s.name)}">${esc(s.name)}</button>`).join(''):'<span class="note">먼저 학생 명단을 넣어 주세요.</span>'}</div>
     <div class="ok">선택 ${list.length}명${list.length?` · <button class="btn sm" data-act="clearList" data-k="${key}">선택 모두 해제</button>`:''}</div></div>`;
   }else if(step==='teacher'){
     const fx=Object.entries(S.fixed).filter(([n])=>st.some(s=>s.name===n));
-    h=`<h2>교사 추가 설정</h2><p class="sub">학생들에게는 보이지 않는 조건이에요. 설정해도 화면에서는 랜덤처럼 보여요.</p>
-    <div class="card"><h3>📌 고정석</h3><p class="note">학생을 고른 뒤 오른쪽 <b>교실 미리보기</b>에서 자리를 누르세요. 고정석이 앞자리 설정보다 우선해요.</p>
+    h=`<h2>교사 추가 설정</h2>
+    <div class="card"><h3>📌 고정석</h3><p class="note">학생 선택 → 오른쪽 미리보기에서 자리 클릭</p>
     <select id="fixSel"><option value="">학생 고르기</option>${st.filter(s=>S.fixed[s.name]===undefined).map(s=>`<option value="${esc(s.name)}" ${pickName===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
     <div class="list">${fx.map(([n,sd])=>`<div><span>${esc(n)} → ${seatLabel(sd)}</span><button data-act="unfix" data-n="${esc(n)}">해제</button></div>`).join('')}</div></div>
-    <div class="card"><h3>🚫 앙숙 설정</h3><p class="note">사이가 안 좋거나 같이 있으면 떠드는 두 학생을 서로 떨어뜨려요.</p>
+    <div class="card"><h3>🚫 앙숙 설정</h3><p class="note">서로 떨어뜨릴 두 학생을 고르세요.</p>
     <div class="row"><select id="cA" style="flex:1"><option value="">학생 1</option>${st.map(s=>`<option>${esc(s.name)}</option>`).join('')}</select><span>↔</span><select id="cB" style="flex:1"><option value="">학생 2</option>${st.map(s=>`<option>${esc(s.name)}</option>`).join('')}</select><button class="btn pri" data-act="addConf">추가</button></div>
     <div class="seg"><button data-act="cmode" data-v="around" class="${S.confMode==='around'?'on':''}">앞·뒤·옆·대각선 모두 피하기</button><button data-act="cmode" data-v="desk" class="${S.confMode==='desk'?'on':''}">짝(바로 옆)만 피하기</button></div>
     <div class="list">${S.conf.map((p,i)=>`<div><span>${esc(p[0])} ↔ ${esc(p[1])}</span><button data-act="delConf" data-i="${i}">삭제</button></div>`).join('')}</div></div>
     <div class="card"><h3>✅ 조건 확인</h3><div class="row"><button class="btn pri" data-act="check">지금 조건으로 자리가 나오는지 확인</button></div><div id="checkOut"></div></div>
-    <div class="card"><h3>🔒 교사 화면 잠금</h3><div class="field"><label>켜면 뽑기 화면의 '설정', 결과 화면의 '처음으로'를 누를 때 비밀번호를 물어요.<br><span class="note">학생이 직접 만지는 수업 때 유용해요.</span></label><button class="tog ${S.lockOn?'on':''}" data-act="lock"></button></div>
+    <div class="card"><h3>🔒 교사 화면 잠금</h3><div class="field"><label>설정·처음으로 누를 때 비밀번호 묻기</label><button class="tog ${S.lockOn?'on':''}" data-act="lock"></button></div>
     ${S.lockOn?`<div class="row"><span class="note">비밀번호</span><input type="text" id="pinSet" value="${esc(S.pin)}" style="width:120px" inputmode="numeric"></div>`:''}</div>`;
   }else if(step==='group'){
     const n=st.length,G=groupCount(n),base=n?Math.floor(n/G):0,ex=n%G;
     const dist=n?(ex?`${base+1}명 ${ex}모둠 · ${base}명 ${G-ex}모둠`:`${base}명씩 ${G}모둠`):'';
     const gf=Object.entries(S.gfixed).filter(([nm])=>st.some(s=>s.name===nm));
-    h=`<h2>모둠 구성</h2><p class="sub">같은 명단으로 모둠도 크레인이 뽑아 줘요. 수업 시간마다 새로 뽑고, 결과는 지난 기록에 저장돼요. 왼쪽 아래 <b>▶ 모둠 뽑기 시작</b>을 누르세요.</p>
+    h=`<h2>모둠 구성</h2>
     <div class="card"><h3>나누는 방식</h3><div class="seg"><button data-act="gmode" data-v="count" class="${S.gmode==='count'?'on':''}">모둠 수로</button><button data-act="gmode" data-v="size" class="${S.gmode==='size'?'on':''}">한 모둠 인원으로</button></div>
     <div class="field"><label>${S.gmode==='count'?'모둠 수':'모둠당 인원'}</label><div class="step"><button data-act="gval-">−</button><b>${S.gmode==='count'?S.gcount:S.gsize}</b><button data-act="gval+">+</button></div></div>
     <div class="${n>=2?'ok':'warn'}">${n?`학생 ${n}명 → 모둠 ${G}개 (${dist})`:'학생 명단을 먼저 넣어 주세요.'}</div></div>
     <div class="card"><h3>조건</h3>
-    <div class="field"><label>남녀 골고루 섞기<br><span class="note">성별이 입력된 명단에서만 적용돼요</span></label><button class="tog ${S.gbalance?'on':''}" data-act="gbal"></button></div>
+    <div class="field"><label>남녀 골고루 섞기</label><button class="tog ${S.gbalance?'on':''}" data-act="gbal"></button></div>
     <div class="field"><label>모둠장 자동 뽑기</label><button class="tog ${S.gleader?'on':''}" data-act="gleader"></button></div>
-    <div class="field"><label>지난 모둠과 같은 조합 피하기<br><span class="note">가장 최근 모둠 기록과 비교해요</span></label><button class="tog ${S.gavoid?'on':''}" data-act="gavoid"></button></div>
-    <p class="note">🚫 '교사 추가 설정'의 앙숙 ${S.conf.length}쌍은 같은 모둠에 넣지 않아요.</p></div>
-    <div class="card"><h3>📌 모둠 고정</h3><p class="note">특정 학생을 특정 모둠에 꼭 넣고 싶을 때 지정하세요.</p>
+    <div class="field"><label>지난 모둠 조합 피하기</label><button class="tog ${S.gavoid?'on':''}" data-act="gavoid"></button></div>
+    </div>
+    <div class="card"><h3>📌 모둠 고정</h3>
     <div class="row"><select id="gfS" style="flex:1"><option value="">학생</option>${st.filter(s=>S.gfixed[s.name]===undefined).map(s=>`<option>${esc(s.name)}</option>`).join('')}</select><select id="gfG" style="width:90px">${Array.from({length:G},(_,i)=>`<option value="${i}">${i+1}모둠</option>`).join('')}</select><button class="btn pri" data-act="gfix">추가</button></div>
     <div class="list">${gf.map(([nm,g])=>`<div><span>${esc(nm)} → ${g+1}모둠</span><button data-act="gunfix" data-n="${esc(nm)}">해제</button></div>`).join('')}</div></div>`;
   }else if(step==='records'){
-    h=`<h2>지난 기록</h2><p class="sub">뽑기를 끝낼 때마다 이 기기에 자동 저장돼요. (최근 30개)</p>`+
+    h=`<h2>지난 기록</h2>`+
       (S.records.length?S.records.map((r,i)=>`<div class="card"><div class="field" style="margin:0"><div><b>${esc(r.label)}</b><div class="note">${r.type==='group'?`모둠 ${r.groups.length}개 · ${r.groups.reduce((a,g)=>a+g.members.length,0)}명`:`${r.mode==='pair'?'짝꿍':'혼자'} · ${r.rows}줄 × ${r.groups}${r.mode==='pair'?'분단':'열'} · ${Object.keys(r.seats).length}명`}</div></div><div class="row" style="margin:0"><button class="btn sm pri" data-act="viewRec" data-i="${i}">보기·인쇄</button><button class="btn sm" data-act="delRec" data-i="${i}">삭제</button></div></div></div>`).join(''):`<div class="card note">아직 기록이 없어요.</div>`);
   }else{
     h=`<h2>프로그램 정보</h2><div class="card"><h3>사용 순서</h3><p class="note">① 학생 명단 붙여 넣기 → ② 자리 모양 → (③④⑤ 필요하면) → ▶ 자리 뽑기 시작 → 크레인이 한 명씩 뽑아 자리에 내려놓아요 → 결과표 인쇄(학생용·교사용).</p></div>
@@ -652,7 +650,7 @@ function renderPrev(){
     }
     h+='</div>';
   }
-  h+=`<p class="note" style="margin:8px 0 0">학생 기준(교실 뒤에서 칠판을 본 모습)이에요.</p></div>`;
+  h+=`</div>`;
   $('#prev').innerHTML=h;
 }
 function renderClsBar(){
@@ -1128,7 +1126,7 @@ function begin(students_,so,gi){
   if(gi){camMode='full';$$('#camPill button').forEach(x=>x.classList.toggle('on',x.dataset.cam==='full'))}
   $('#hudTitle').textContent='● '+S.name+' · 두근두근 '+(gi?'모둠':'자리')+' 뽑기';
   $('#finish').classList.remove('on');
-  chip('준비','뽑기 버튼을 눌러 주세요');updateHud();
+  chip('준비','뽑기를 눌러요');updateHud();
   showView('stage');stageOn=true;
   if(!order.length)finish();
 }
