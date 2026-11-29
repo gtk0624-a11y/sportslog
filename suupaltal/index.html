@@ -242,6 +242,14 @@ table.tb{width:100%;border-collapse:collapse;font-size:.92rem}
 .tmr .in{background:#fff}
 .scc .n{font-size:4.2rem;line-height:1.05;text-align:center}
 .stage.focus .sc{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+/* ===== v5: 수채화 배경 ===== */
+.card.w{background-size:cover;background-position:center bottom;background-repeat:no-repeat}
+.stage.focus .wb>*{position:relative}
+.stage.focus .wb{background:rgba(255,255,255,.66);border-radius:28px;backdrop-filter:blur(2px)}
+.stage.focus .w[data-w=timer] .wb,.stage.focus .w[data-w=present] .wb{background:transparent}
+.btn{white-space:nowrap}
+.stage.focus .wb .btn:not(.pri){background:#fffffff0}
+.in{background:#fffffff2}
 </style>
 </head>
 <body>
@@ -2976,6 +2984,43 @@ W.links={name:'자료 링크·QR',ic:'🔗',render(c){
 const CATS=[['시간·진행',['timer','stopwatch','clock','steps','present']],['뽑기·편성',['picker','groups','random']],['교실 분위기',['signal','noise','goal','supplies','today']],['학생 반응',['vote','understand','oneline','qbox','exit']],['출결·관리',['attend','submit','score','thermo']],['QR·자료',['qr','links']]];
 const ORDER=CATS.flatMap(c=>c[1]);
 const ACC=['#BFE0C8','#F4CDAE','#CFE4F4','#F7D0D8','#DDD3F2','#F8E3A0'];
+/* ---------- 수채화풍 배경 장면 (분류별 6장, 코드로 그림) ---------- */
+function sceneSvg(ci){
+  const hill=(c,d,o)=>`<path d="${d}" fill="${c}" opacity="${o||1}" filter="url(#p)"/>`;
+  const cloud=(x,y,sc)=>`<g opacity=".85" filter="url(#b)"><ellipse cx="${x}" cy="${y}" rx="${90*sc}" ry="${24*sc}" fill="#fff"/><ellipse cx="${x+50*sc}" cy="${y-14*sc}" rx="${60*sc}" ry="${22*sc}" fill="#fff"/></g>`;
+  const tree=(x,y,r,c)=>`<g filter="url(#p)"><rect x="${x-4}" y="${y}" width="8" height="${r*1.2}" fill="#A98660"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x-r*.5}" cy="${y+r*.35}" r="${r*.7}" fill="${c}"/><circle cx="${x+r*.55}" cy="${y+r*.3}" r="${r*.7}" fill="${c}"/></g>`;
+  const SK=[['#FBE3D6','#F6F0E2'],['#FBE4EC','#FFF6E5'],['#F6EEDD','#F6EEDD'],['#F8D7D8','#FBEFD8'],['#D9EAF6','#F3F7EC'],['#FAEBC4','#F8E3B0']][ci];
+  let b='';
+  if(ci===0){
+    b=cloud(260,120,1.1)+cloud(620,90,.8)+hill('#CFE0DF','M0 470 Q220 380 440 450 T900 430 T1200 450 V700 H0Z',.9)+hill('#BCDDB5','M0 520 Q300 440 560 520 T1200 500 V700 H0Z')+hill('#9FCE98','M0 600 Q400 540 800 610 T1200 590 V700 H0Z')
+     +`<g filter="url(#p)"><rect x="150" y="330" width="56" height="190" fill="#EBCFAE"/><path d="M140 335 L178 270 L216 335Z" fill="#D98A7A"/><circle cx="178" cy="372" r="17" fill="#FFF8EA" stroke="#8C6B4F" stroke-width="3"/><path d="M178 372V362M178 372L186 376" stroke="#6b4f3a" stroke-width="3"/><rect x="250" y="470" width="80" height="55" fill="#F4DDBF"/><path d="M240 472 L290 430 L340 472Z" fill="#E59B7E"/><rect x="350" y="490" width="60" height="42" fill="#F1D7B4"/><path d="M342 492 L380 462 L418 492Z" fill="#D98A7A"/></g>`
+     +tree(110,500,26,'#7FB27A')+tree(450,520,22,'#7FB27A')
+     +`<g filter="url(#p)"><ellipse cx="930" cy="170" rx="46" ry="56" fill="#F3AAB8"/><path d="M930 114 Q910 170 930 226 M930 114 Q950 170 930 226" stroke="#FBE3E8" stroke-width="5" fill="none"/><rect x="918" y="234" width="24" height="16" fill="#C99A6B"/></g>`;
+  }else if(ci===1){
+    b=cloud(300,110,1)+cloud(900,140,.9)+hill('#CDE5D4','M0 480 Q300 410 600 470 T1200 450 V700 H0Z')+hill('#B2DBA9','M0 560 Q400 500 800 570 T1200 550 V700 H0Z')
+     +`<g filter="url(#p)"><circle cx="880" cy="330" r="120" fill="none" stroke="#E9A9BB" stroke-width="10"/><circle cx="880" cy="330" r="14" fill="#E9A9BB"/><path d="M880 210V450M760 330H1000M795 245L965 415M965 245L795 415" stroke="#F2C3CF" stroke-width="5"/>${[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return`<rect x="${880+120*Math.cos(a)-12}" y="${330+120*Math.sin(a)-10}" width="24" height="20" rx="5" fill="${['#F7D58A','#F4A9B8','#B9DDB1','#B8D7EE'][i%4]}"/>`}).join('')}<path d="M820 560 L880 440 L940 560Z" fill="#D8C4A0" opacity=".7"/></g>`
+     +`<g filter="url(#p)"><path d="M130 540 L230 440 L330 540Z" fill="#F4A9B8"/><rect x="150" y="540" width="160" height="50" fill="#FBE3E8"/><path d="M380 560 L460 480 L540 560Z" fill="#F7D58A"/><rect x="395" y="560" width="130" height="40" fill="#FFF3D6"/></g>`;
+  }else if(ci===2){
+    b=`<rect y="520" width="1200" height="180" fill="#E8D3AC"/><rect y="500" width="1200" height="30" fill="#DCC49A" opacity=".6"/>`
+     +`<g filter="url(#p)"><rect x="330" y="80" width="540" height="360" rx="14" fill="#DFF0F7" stroke="#D2B084" stroke-width="16"/><path d="M346 380 Q560 300 854 360 V424 H346Z" fill="#B7DBAE"/><path d="M346 410 Q600 360 854 400 V424 H346Z" fill="#9BCB92"/><path d="M600 96V424M346 260H854" stroke="#D2B084" stroke-width="10"/></g>`
+     +cloud(480,170,.6)+`<g filter="url(#p)"><rect x="60" y="560" width="220" height="14" fill="#C99B62"/><rect x="76" y="574" width="10" height="90" fill="#B58853"/><rect x="254" y="574" width="10" height="90" fill="#B58853"/><rect x="920" y="560" width="220" height="14" fill="#C99B62"/><rect x="936" y="574" width="10" height="90" fill="#B58853"/><rect x="1114" y="574" width="10" height="90" fill="#B58853"/><circle cx="1090" cy="520" r="34" fill="#8DBF86"/><rect x="1080" y="540" width="20" height="26" fill="#D98A7A"/><circle cx="130" cy="520" r="30" fill="#8DBF86"/><rect x="120" y="538" width="20" height="26" fill="#E6B58A"/></g>`;
+  }else if(ci===3){
+    b=cloud(240,130,1)+hill('#DCCFEA','M0 450 Q300 380 600 440 T1200 420 V700 H0Z',.9)+hill('#C9DDB8','M0 540 Q400 480 800 550 T1200 530 V700 H0Z')+hill('#A9D0A0','M0 620 Q400 570 800 630 T1200 610 V700 H0Z')
+     +`<g filter="url(#p)"><rect x="760" y="380" width="200" height="130" fill="#FBEBD2"/><path d="M740 384 L860 300 L980 384Z" fill="#CC7F70"/><rect x="840" y="440" width="44" height="70" fill="#C99B62"/><rect x="785" y="410" width="34" height="34" fill="#DFF0F7"/><rect x="520" y="480" width="10" height="90" fill="#8C6B4F"/><rect x="494" y="440" width="62" height="50" rx="10" fill="#E5787A"/><rect x="506" y="452" width="38" height="8" fill="#3B2A26" opacity=".55"/></g>`
+     +[...Array(14)].map((_,i)=>`<circle cx="${60+i*84}" cy="${600+(i%3)*18}" r="7" fill="${['#F4A9B8','#F7D58A','#fff'][i%3]}" opacity=".9"/>`).join('');
+  }else if(ci===4){
+    b=cloud(240,120,1.1)+cloud(880,100,.9)+hill('#CFE5D2','M0 470 Q300 400 640 460 T1200 440 V700 H0Z',.9)+hill('#B5DBA9','M0 560 Q400 500 800 570 T1200 550 V700 H0Z')+hill('#98CA90','M0 640 Q400 590 800 650 T1200 630 V700 H0Z')
+     +tree(180,450,38,'#7DB379')+tree(1010,440,44,'#86BA80')+tree(1100,470,30,'#7DB379')
+     +[...Array(16)].map((_,i)=>`<circle cx="${40+i*74}" cy="${650+(i%4)*10}" r="6" fill="${['#C7B6E8','#F7D58A','#fff'][i%3]}"/>`).join('');
+  }else{
+    b=`<rect y="540" width="1200" height="160" fill="#E3C892"/>`
+     +`<g filter="url(#p)"><path d="M300 540V250Q300 150 380 150T460 250V540Z" fill="#FFF3CF"/><path d="M740 540V250Q740 150 820 150T900 250V540Z" fill="#FFF3CF"/><path d="M300 540V250Q300 150 380 150T460 250V540Z" fill="none" stroke="#C99B62" stroke-width="12"/><path d="M740 540V250Q740 150 820 150T900 250V540Z" fill="none" stroke="#C99B62" stroke-width="12"/></g>`
+     +[0,1].map(side=>`<g filter="url(#p)"><rect x="${side?1050:20}" y="120" width="130" height="430" fill="#C99B62"/>${[0,1,2,3].map(r=>`<rect x="${side?1058:28}" y="${130+r*104}" width="114" height="92" fill="#E9CFA0"/>${[0,1,2,3,4,5].map(k=>`<rect x="${(side?1062:32)+k*18}" y="${150+r*104-(k%3)*8}" width="14" height="${72+(k%3)*8}" fill="${['#E5787A','#8DBF86','#F2B94A','#8FB5D8','#C7B6E8','#F4A9B8'][(k+r)%6]}"/>`).join('')}`).join('')}</g>`).join('');
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice"><defs><filter id="p" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".014" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="12"/></filter><filter id="b"><feGaussianBlur stdDeviation="6"/></filter><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .4 0 0 0 0 .33 0 0 0 0 .22 0 0 0 .1 0"/></filter><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SK[0]}"/><stop offset="1" stop-color="${SK[1]}"/></linearGradient></defs><rect width="1200" height="700" fill="url(#sk)"/>${b}<rect width="1200" height="700" filter="url(#g)"/></svg>`;
+}
+const sceneUrl=ci=>'url("data:image/svg+xml;utf8,'+encodeURIComponent(sceneSvg(ci))+'")';
+
 
 /* ---------- 장면 일러스트(SVG) ---------- */
 function heroSvg(){return `<svg viewBox="0 0 1180 300" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
@@ -3131,7 +3176,7 @@ function drawStage(){
   T.pinned.forEach(id=>INST.get(id).card.classList.toggle('hide',!T.split&&id!==T.act));
 }
 function makeWidget(id){
-  const def=W[id],card=document.createElement('div');card.className='card w';card.dataset.w=id;card.style.setProperty('--acc',ACC[Math.max(0,CATS.findIndex(c=>c[1].includes(id)))]);
+  const def=W[id],card=document.createElement('div');card.className='card w';card.dataset.w=id;{const ci=Math.max(0,CATS.findIndex(c=>c[1].includes(id)));card.style.setProperty('--acc',ACC[ci]);card.style.backgroundImage=sceneUrl(ci)}
   card.innerHTML=`<div class="wh" style="position:relative;overflow:hidden"><div class="scene" style="opacity:.55">${bandSvg()}</div><span style="position:relative">${def.ic}</span><span class="t" style="position:relative">${def.name}</span><button class="btn sm ghost" style="position:relative" data-x="big" title="크게">⤢</button><button class="btn sm ghost" style="position:relative" data-x="rm" title="닫기">✕</button></div><div class="wb"></div>`;
   const cleans=[],ctx={el:$('.wb',card),sub:(p,cb)=>cleans.push(Store.on(p,cb)),tick:(fn,ms)=>{const t=setInterval(fn,ms);cleans.push(()=>clearInterval(t))},clean:fn=>cleans.push(fn)};
   $('[data-x=big]',card).onclick=()=>card.classList.toggle('big');
