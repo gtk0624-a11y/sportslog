@@ -201,12 +201,14 @@ const COPY = '제작 김정환 @ M.A.D.T';
 const E = window.WCEngine;
 const LVN = E.LV;                          // ['', 'S','A','B','C','D','초심']
 const P = new URLSearchParams(location.search);
-const DEMO = P.has('demo');
+const TRY = P.has('try');                  // 체험판: 누구나 눌러 보는 연습 클럽 (이 폰에만 저장)
+const DEMO = P.has('demo') || TRY;
 /* 클럽 코드: 주소의 ?c=1234 → 없으면 이 폰이 마지막에 쓴 클럽 → 없으면 첫 화면(클럽 만들기) */
 const CODE_RE = /^\d{4}$/;
 let ROOM = (P.get('c')||'').replace(/\D/g,'').slice(0,4);
 if (!CODE_RE.test(ROOM)) ROOM = P.has('d') ? CONFIG.HOME_ROOM : (localStorage.getItem('wc_club')||'');
 if (!CODE_RE.test(ROOM)) ROOM = '';
+if (TRY) ROOM = '0000';
 const IS_HOME = ROOM === CONFIG.HOME_ROOM;
 const ADM_KEY = 'wc_admin_'+ROOM;
 
@@ -218,7 +220,7 @@ const now = () => Date.now();
 function todayStr(){ const d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
 function dateLabel(s){ if(!s) return ''; const d = new Date(s+'T00:00:00'); return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+'일월화수목금토'[d.getDay()]+')'; }
 function rid(n){ const c='abcdefghijkmnpqrstuvwxyz23456789'; const a=crypto.getRandomValues(new Uint8Array(n)); let s=''; a.forEach(x=>s+=c[x%c.length]); return s; }
-function linkTo(code, q){ return location.origin + location.pathname + '?' + (DEMO ? 'demo=1&' : '') + 'c=' + code + (q ? '&'+q : ''); }
+function linkTo(code, q){ return location.origin + location.pathname + '?' + (TRY ? 'try=1&' : DEMO ? 'demo=1&' : '') + 'c=' + code + (q ? '&'+q : ''); }
 function link(q){ return linkTo(ROOM, q); }
 function mins(t){ return Math.max(0, Math.floor((now()-t)/60000)); }
 let toastT; function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2200); }
@@ -229,6 +231,36 @@ let CHAR_OK = false;
 function charImg(alt){ return CHAR_OK ? '<img src="'+(alt?CONFIG.LOGO2:CONFIG.LOGO)+'" alt="위너 캐릭터" style="width:100%;height:100%;object-fit:contain">' : SHUTTLE; }
 const SHUTTLE = '<svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="48" r="10" fill="#ffd96e"/><path d="M22 44 L14 8 L50 8 L42 44 Z" fill="#fff" stroke="#6276d6" stroke-width="3" stroke-linejoin="round"/><path d="M26 44 L24 8 M32 44 L32 8 M38 44 L40 8 M18 26 H46" stroke="#6276d6" stroke-width="2"/></svg>';
 function lvBadge(v){ v=+v||4; return '<i class="lv l'+v+'">'+LVN[v]+'</i>'; }
+
+/* ---------- 체험판: 연습용 클럽을 이 폰에 만들어 둠 (실제 클럽·서버와 무관) ---------- */
+const TRY_DAY = 'tryday';
+function seedTry(){
+  const t = Date.now(), M = {}, G = {}, pp = {}, m = min => t - min*60000;
+  const mem = [['김하늘',2],['박서준',3],['이도윤',3],['최유나',4],['정민호',2],['한지우',5],['오세린',4],['윤태경',3],['강보라',6],['신예준',3],['홍다인',4],['노윤서',5],['장우진',2]];
+  const gst = [['서지안',3,'번개클럽'],['문채원',4,'스매시클럽'],['임건우',2,'번개클럽'],['조아름',5,'콕콕클럽'],['배시후',4,'스매시클럽']];
+  mem.forEach(([n,lv],i) => { M['m'+i] = { n, lv }; pp['p'+i] = { n, lv, mid:'m'+i, games:0, base:0, since:m(70-i), at:m(70-i) }; });
+  gst.forEach(([n,lv,cl],i) => { pp['g'+i] = { n, lv, g:1, cl, games:0, base:0, since:m(60-i), at:m(60-i) }; if (i < 2) { G['s'+i] = { n, lv, cl }; pp['g'+i].gs = 's'+i; } });
+  const log = {}, game = (id, a, b, w, ck, s, e) => { log[id] = { a, b, w, court:ck, s:m(s), e:m(e), by:'admin' }; a.concat(b).forEach(p => { pp[p].games++; pp[p].since = m(e); }); };
+  game('L1',['p0','g1'],['p1','g2'],'a','c1',55,38); game('L2',['p2','p3'],['g0','p4'],'b','c2',54,36);
+  game('L3',['p5','p6'],['g3','p7'],'','c3',53,35); game('L4',['p8','g4'],['p0','p2'],'a','c1',37,20);
+  const day = { meta:{ date:todayStr(), open:true, at:m(75), courts:3, auto:true, mode:'level' }, people:pp, log, seq:6,
+    courts:{ c1:{ a:['p1','g0'], b:['p3','g2'], at:m(18), gid:'L5' }, c2:{ a:['p5','g3'], b:['p6','g1'], at:m(12), gid:'L6' } },
+    queue:{ Q1:{ a:['p4','p7'], b:['g4','p8'], at:m(5) } } };
+  const tree = { club:{ name:'체험 클럽', pin:'0000', courts:3, notice:{ t:'체험판이에요. 마음껏 눌러 보세요! 실제 클럽에는 아무 영향이 없어요 🙂', at:t } }, members:M, guests:G, days:{ [TRY_DAY]:day }, cur:TRY_DAY };
+  localStorage.setItem('wc_demo_0000', JSON.stringify(tree)); localStorage.setItem('wc_admin_0000', '0000'); localStorage.setItem('wc_try_tip', '1');
+  localStorage.setItem('wc_me_'+TRY_DAY, 'p1');
+}
+if (TRY && (P.has('reset') || !localStorage.getItem('wc_demo_0000'))) seedTry();
+if (TRY) {
+  const b = document.createElement('div');
+  const go = q => location.pathname + '?try=1' + q;
+  b.style.cssText = 'background:#3b3f63;color:#fff;font-size:12.5px;padding:7px 10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center';
+  const a = (h, t) => '<a href="'+h+'" style="color:#3b3f63;background:#ffe9a8;border-radius:999px;padding:3px 9px;font-weight:800;text-decoration:none">'+t+'</a>';
+  b.innerHTML = '<b style="margin-right:2px">체험판</b><span style="opacity:.85">이 폰에만 저장돼요</span>'
+    + a(go('&c=0000'),'관리자 화면') + a(go('&c=0000&d='+TRY_DAY+'&p=p1'),'참가자 화면') + a(go('&c=0000&board=1'),'현황판') + a(go('&reset=1&c=0000'),'처음부터');
+  document.body.insertBefore(b, document.getElementById('app'));
+  if (P.has('reset')) { P.delete('reset'); try { history.replaceState(null, '', location.pathname + '?' + P.toString()); } catch(e) {} }
+}
 
 /* ---------- 저장소: 파이어베이스(실시간) 또는 체험판(이 브라우저) ---------- */
 const Store = (function(){
@@ -258,6 +290,12 @@ const Store = (function(){
       if (mode==='fb') return base.update(obj).catch(err => { onErr(err); throw err; });
       for (const k in obj) { const v = obj[k]; if (v && typeof v==='object' && v.__inc!==undefined) setAt(k, (getAt(k)||0)+v.__inc); else setAt(k, v); }
       localStorage.setItem(LK, JSON.stringify(tree)); notify(); return Promise.resolve();
+    },
+    /* 한 번에 한 사람만: 값을 보고 바꾸는 사이에 다른 폰이 먼저 바꿨으면 취소(false) */
+    txn(path, fn){
+      if (mode==='fb') return base.child(path).transaction(fn).then(r => r.committed).catch(err => { onErr(err); return false; });
+      const v = fn(getAt(path)); if (v === undefined) return Promise.resolve(false);
+      setAt(path, v); localStorage.setItem(LK, JSON.stringify(tree)); notify(); return Promise.resolve(true);
     },
     conn(cb){ if (mode==='fb') firebase.database().ref('.info/connected').on('value', s => cb(!!s.val())); else cb(null); },
     /* 다른 클럽 코드의 클럽 정보 보기 / 새 클럽 만들기 (첫 화면용) */
@@ -398,7 +436,7 @@ function renderAdmin(){
     app.innerHTML = topBar('클럽 코드 '+ROOM) + '<main><div class="card"><div class="hero"><div class="char">'+charImg()+'</div><h2>클럽을 찾을 수 없어요</h2><p>클럽 코드 '+esc(ROOM)+'로 만든 클럽이 없어요.</p></div><div style="height:10px"></div><button class="btn y" data-act="switchClub">첫 화면으로</button></div></main>';
     return;
   }
-  if (!DEMO || ROOM) localStorage.setItem('wc_club', ROOM);
+  if (!TRY && (!DEMO || ROOM)) localStorage.setItem('wc_club', ROOM);
   /* 관리자 넘기기 QR로 들어온 경우: 주소의 k가 맞고 12시간 안이면 번호 없이 열어 줌 */
   const hk = (P.get('k')||'').replace(/[^a-z0-9]/gi,'');
   if (hk) {
@@ -421,6 +459,7 @@ function renderAdmin(){
     Store.update(u).then(() => toast('지난 모임은 자동으로 마감했어요. 오늘 모임을 새로 시작하세요'));
     return renderStart();
   }
+  if (TRY && A.day && localStorage.getItem('wc_try_tip')) { localStorage.removeItem('wc_try_tip'); setTimeout(() => ACT.tryTip(), 400); }
   const D = derive(A.day);
   A.sel = A.sel.filter(id => D.avail.some(p => p.id === id));
   const meta = A.day.meta;
@@ -562,13 +601,48 @@ function endUpdate(dayId, day, k, w, autoOn, mode, by){
   const c = k.slice(1);
   return { u, msg: next ? '종료! 다음 게임이 '+c+'코트로 들어갔어요' : auto ? '종료! 4명은 대기로, '+c+'코트에 기다리던 사람으로 다음 게임을 짰어요' : '종료! 4명이 대기 명단으로 돌아갔어요' };
 }
+/* 여러 관리자·참가자가 동시에 눌러도 섞이지 않게: 오늘 모임 전체를 한 번에 확인하고 바꿈.
+   그사이 다른 폰이 먼저 바꿨으면 최신 상태로 다시 확인하고, 안 맞으면 취소하고 이유를 알려 줌 */
+function applyU(day, u, pre){
+  const d = JSON.parse(JSON.stringify(day));
+  Object.keys(u).forEach(path => {
+    if (path.indexOf(pre) !== 0) return;
+    const ks = path.slice(pre.length).split('/'); let o = d;
+    for (let i = 0; i < ks.length-1; i++) { if (!o[ks[i]] || typeof o[ks[i]] !== 'object') o[ks[i]] = {}; o = o[ks[i]]; }
+    const last = ks[ks.length-1], v = u[path];
+    const inc = v && typeof v === 'object' ? (v.__inc != null ? v.__inc : (v['.sv'] && v['.sv'].increment != null ? v['.sv'].increment : null)) : null;
+    if (inc != null) o[last] = (+o[last]||0) + inc;
+    else if (v === null || v === undefined) delete o[last];
+    else o[last] = JSON.parse(JSON.stringify(v));
+  });
+  return d;
+}
+function dayTxn(dayId, build){
+  let res = null, err = '';
+  return Store.txn('days/'+dayId, day => {
+    res = null; err = '';
+    if (!day || !day.meta) { err = '잠시 연결이 늦어요. 다시 눌러 주세요'; return undefined; }
+    const r = build(day);
+    if (!r || typeof r === 'string') { err = r || ''; return undefined; }
+    res = r; return applyU(day, r.u, 'days/'+dayId+'/');
+  }).then(ok => { if (ok && res) { if (res.msg) toast(res.msg); return res; } if (err) toast(err); return null; });
+}
 /* 관리자 폰의 자동/방식 설정을 오늘 모임에 적어 두면 참가자가 게임 종료를 눌러도 같은 규칙으로 돌아감 */
 function syncAuto(){ if (!A.dayId || !A.day || !A.day.meta) return; const m = A.day.meta; if (m.auto === A.auto && m.mode === A.mode) return; const u = {}; u[dpath('meta/auto')] = A.auto; u[dpath('meta/mode')] = A.mode; Store.update(u); }
 function placeGame(g, want){
-  const ck = want === 'q' ? null : (want && freeCourts(A.day).includes(want)) ? want : freeCourt(A.day); const gid = Store.key(); const t = now(); const u = {};
-  if (ck) u[dpath('courts/'+ck)] = { a:g.a, b:g.b, at:t, gid };
-  else u[dpath('queue/'+gid)] = { a:g.a, b:g.b, at:t };
-  return Store.update(u).then(() => toast(ck ? ck.slice(1)+'코트 게임 시작!' : '다음 게임으로 올려 두었어요'));
+  const id = A.dayId;
+  return dayTxn(id, day => {
+    const D = derive(day), ids = g.a.concat(g.b);
+    const taken = ids.filter(p => D.busy[p]), gone = ids.filter(p => !D.people[p] || D.people[p].off);
+    if (taken.length) return taken.map(p => nm(D,p)).join(', ')+' 님은 방금 다른 게임에 들어갔어요. 다시 짜 주세요';
+    if (gone.length) return gone.map(p => nm(D,p)).join(', ')+' 님은 지금 쉬는 중이에요. 다시 짜 주세요';
+    const fc = freeCourts(day);
+    const ck = want === 'q' ? null : (want && fc.includes(want)) ? want : freeCourt(day);
+    const gid = Store.key(), t = now(), u = {}, P_ = x => 'days/'+id+'/'+x;
+    if (ck) u[P_('courts/'+ck)] = { a:g.a, b:g.b, at:t, gid }; else u[P_('queue/'+gid)] = { a:g.a, b:g.b, at:t };
+    u[P_('seq')] = (+day.seq||0) + 1;
+    return { u, msg: ck ? (want && want !== 'q' && want !== ck ? '그 코트는 방금 찼어요. '+ck.slice(1)+'코트로 넣었어요' : ck.slice(1)+'코트 게임 시작!') : '다음 게임으로 올려 두었어요' };
+  });
 }
 function teamPreview(D, g){
   return '<div class="card"><div class="tm" style="display:flex;gap:4px;flex-wrap:wrap">'+g.a.map(id=>plTag(D,id,0,'a')).join('')+'</div><div class="vs" style="font-size:11px;color:var(--sub);font-weight:900;margin:6px 0">VS</div><div class="tm" style="display:flex;gap:4px;flex-wrap:wrap">'+g.b.map(id=>plTag(D,id,0,'b')).join('')+'</div></div>';
@@ -583,6 +657,9 @@ function showPending(){
     + '<div class="two"><button class="btn sub" data-act="swapTeams">팀 바꾸기</button><button class="btn sub" data-act="cancelPending">'+(manual?'다시 고르기':'취소')+'</button></div></div>');
 }
 const ACT = {
+  tryTip(){
+    sheet('<h3>체험판 둘러보기</h3><p class="hint" style="margin-top:0">「체험 클럽」에 18명이 와 있고, 코트 2개에서 게임 중이에요. 이 폰에서만 움직이니 마음껏 눌러 보세요.</p><div class="card" style="font-size:14px;line-height:1.75">① 아래 <b>「게임 짜기」</b>를 눌러 보세요. 팀을 보고 코트를 고를 수 있어요.<br>② 코트의 게임을 <b>눌러서 종료</b>하면 4명이 대기로 가고 다음 게임이 들어가요.<br>③ 게임을 <b>꾹 눌러 끌면</b> 다른 코트로 옮겨져요.<br>④ 맨 위 <b>「참가자 화면」</b>은 게스트 폰에 보이는 화면이에요.<br>⑤ 다 해 봤으면 <b>「처음부터」</b>로 되돌려요.</div><button class="btn y" data-act="closeSheetSel">시작하기</button>');
+  },
   unlock(){ const v = ($('#pinIn')||{}).value||''; if (v === pinOf()) { localStorage.setItem(ADM_KEY, v); renderAdmin(); } else toast('번호가 달라요'); },
   tab(d){ A.tab = d.v; renderAdmin(); window.scrollTo(0,0); },
   mode(d){ A.mode = d.v; A.sel = []; localStorage.setItem('wc_mode', d.v); renderAdmin(); syncAuto(); },
@@ -637,9 +714,12 @@ const ACT = {
     if (!d.to || (d.t==='c' && d.k===d.to)) return;
     const cs = A.day.courts || {}, other = cs[d.to];
     if (d.t==='c' && other) {
-      const g = cs[d.k]; if (!g) return; const u = {};
-      u[dpath('courts/'+d.k)] = other; u[dpath('courts/'+d.to)] = g;
-      Store.update(u).then(() => toast(d.k.slice(1)+'코트와 '+d.to.slice(1)+'코트 게임을 바꿨어요'));
+      if (!cs[d.k]) return;
+      dayTxn(A.dayId, day => {
+        const c = day.courts||{}, g = c[d.k], o = c[d.to]; if (!g || !o) return '방금 바뀐 코트예요. 화면을 확인해 주세요';
+        const u = {}; u['days/'+A.dayId+'/courts/'+d.k] = o; u['days/'+A.dayId+'/courts/'+d.to] = g;
+        return { u, msg: d.k.slice(1)+'코트와 '+d.to.slice(1)+'코트 게임을 바꿨어요' };
+      });
       return;
     }
     if (other) { toast(d.to.slice(1)+'코트는 게임 중이에요. 빈 코트에 놓아 주세요'); return; }
@@ -649,22 +729,32 @@ const ACT = {
   moveTo(d){
     const g = d.t==='c' ? (A.day.courts||{})[d.k] : (A.day.queue||{})[d.k]; if (!g) { closeSheet(); return; }
     if (!freeCourts(A.day).includes(d.to)) { toast('그 코트는 지금 차 있어요'); return; }
-    const u = {};
-    if (d.t==='c') { u[dpath('courts/'+d.k)] = null; u[dpath('courts/'+d.to)] = g; }
-    else { u[dpath('queue/'+d.k)] = null; u[dpath('courts/'+d.to)] = { a:g.a, b:g.b, at:now(), gid:d.k }; }
-    closeSheet(); Store.update(u).then(() => toast(d.to.slice(1)+'코트로 '+(d.t==='c'?'옮겼어요':'넣었어요')));
+    closeSheet();
+    dayTxn(A.dayId, day => {
+      const g = d.t==='c' ? (day.courts||{})[d.k] : (day.queue||{})[d.k]; if (!g) return '방금 바뀐 게임이에요. 화면을 확인해 주세요';
+      if (!freeCourts(day).includes(d.to)) return d.to.slice(1)+'코트는 방금 찼어요';
+      const u = {}, P_ = x => 'days/'+A.dayId+'/'+x;
+      if (d.t==='c') { u[P_('courts/'+d.k)] = null; u[P_('courts/'+d.to)] = g; }
+      else { u[P_('queue/'+d.k)] = null; u[P_('courts/'+d.to)] = { a:g.a, b:g.b, at:now(), gid:d.k }; }
+      return { u, msg: d.to.slice(1)+'코트로 '+(d.t==='c'?'옮겼어요':'넣었어요') };
+    });
   },
   endAsk(d){
     const D = derive(A.day); const g = (A.day.courts||{})[d.k]; if (!g) return;
     sheet('<h3>'+d.k.slice(1)+'코트 게임 종료</h3>'+teamPreview(D,g)+'<div style="height:10px"></div><button class="btn" data-act="end" data-k="'+d.k+'" data-w="">게임 종료</button><div class="lab">승패도 남기려면 (선택)</div><div class="two"><button class="btn sub" data-act="end" data-k="'+d.k+'" data-w="a">위 팀 승</button><button class="btn sub" data-act="end" data-k="'+d.k+'" data-w="b">아래 팀 승</button></div>');
   },
   end(d){
-    const r = endUpdate(A.dayId, A.day, d.k, d.w||'', A.auto, A.mode, 'admin'); closeSheet(); if (!r) return;
-    Store.update(r.u).then(() => toast(r.msg));
+    closeSheet();
+    const g = (A.day.courts||{})[d.k]; if (!g) return;
+    dayTxn(A.dayId, day => { const c = (day.courts||{})[d.k]; if (!c || String(c.at) !== String(g.at)) return '이미 끝난 게임이에요'; return endUpdate(A.dayId, day, d.k, d.w||'', A.auto, A.mode, 'admin'); });
   },
   promote(d){
-    const D = derive(A.day); const next = D.qList[0]; if (!next) return; const u = {};
-    u[dpath('courts/'+d.k)] = { a:next.a, b:next.b, at:now(), gid:next.k }; u[dpath('queue/'+next.k)] = null; Store.update(u);
+    dayTxn(A.dayId, day => {
+      if ((day.courts||{})[d.k]) return d.k.slice(1)+'코트는 방금 찼어요';
+      const next = derive(day).qList[0]; if (!next) return ''; const u = {}, P_ = x => 'days/'+A.dayId+'/'+x;
+      u[P_('courts/'+d.k)] = { a:next.a, b:next.b, at:now(), gid:next.k }; u[P_('queue/'+next.k)] = null;
+      return { u, msg: '' };
+    });
   },
   cancelQ(d){ const u = {}; u[dpath('queue/'+d.k)] = null; Store.update(u).then(()=>toast('취소했어요. 4명이 대기로 돌아갔어요')); },
   gameMenu(d){
@@ -1069,9 +1159,11 @@ function myBoot(d, pid){
     const g = (day.courts||{})[x.k];
     /* 다른 사람이 먼저 눌렀거나 관리자가 이미 끝냈으면 아무것도 안 함 */
     if (!g || String(g.at) !== String(x.at) || !g.a.concat(g.b).includes(pid)) { toast('이미 끝난 게임이에요'); return; }
-    const m = day.meta || {};
-    const r = endUpdate(d, day, x.k, x.w, m.auto !== false, m.mode || 'level', pid); if (!r) return;
-    Store.update(r.u).then(() => toast('수고하셨어요! 대기 명단으로 돌아갔어요'));
+    dayTxn(d, cur => {
+      const c = (cur.courts||{})[x.k]; if (!c || String(c.at) !== String(x.at)) return '이미 끝난 게임이에요';
+      const m = cur.meta || {}; const r = endUpdate(d, cur, x.k, x.w, m.auto !== false, m.mode || 'level', pid);
+      if (r) r.msg = '수고하셨어요! 대기 명단으로 돌아갔어요'; return r;
+    });
   };
   G.myRest = () => { const p = day.people[pid]; if (!p) return; const D = derive(day); if (D.busy[pid]) return; const u = {}; if (p.off) reJoin(dp, day.people, pid, u, !!p.mid); else u[dp+pid+'/off'] = true; Store.update(u); };
   G.myLeave = () => { const D = derive(day); if (D.busy[pid]) { toast('게임이 끝난 뒤 퇴실할 수 있어요'); return; } if (!confirm('오늘 모임에서 퇴실할까요?')) return; const u = {}; u[dp+pid+'/off'] = true; u[dp+pid+'/left'] = now(); Store.update(u); };
@@ -1136,6 +1228,7 @@ function landingBoot(){
   document.title = '위너매칭';
   const h = '<div class="top"><div class="logo">'+charImg()+'</div><div><h1>위너매칭</h1><small>어느 배드민턴 동호회나 무료로</small></div></div><main>'
     + '<div class="hero"><div class="char">'+charImg()+'</div><h2>폰 하나로 공정한 게임 배정</h2><p>QR 등록 · 급수 맞춤 · 게임 수 공평하게</p></div>'
+    + '<a class="btn sub" href="'+location.pathname+'?try=1" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px">먼저 체험판으로 눌러 보기</a>'
     + '<div class="card"><div class="lab" style="margin-top:2px">우리 클럽 시작하기</div><input id="lName" class="field" maxlength="16" placeholder="클럽 이름 (예: 하늘클럽)"><div style="height:8px"></div><input id="lPin" class="field" inputmode="numeric" maxlength="8" placeholder="관리자 잠금 번호 (숫자 4자리 이상)"><div style="height:12px"></div><button class="btn y" data-act="mkClub">클럽 만들기</button><p class="hint">만들면 숫자 4자리 클럽 코드가 생겨요. 운영진끼리 코드와 잠금 번호를 나누면 여러 폰에서 같이 관리할 수 있어요.</p></div>'
     + '<div class="card" style="margin-top:10px"><div class="lab" style="margin-top:2px">이미 있는 클럽</div><div style="display:flex;gap:8px"><input id="lCode" class="field" inputmode="numeric" maxlength="4" placeholder="클럽 코드 4자리" style="flex:1"><button class="btn" style="width:auto" data-act="goClub">들어가기</button></div></div>'
     + '<div class="foot">'+COPY+'</div></main>';
