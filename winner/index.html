@@ -393,6 +393,13 @@ function renderAdmin(){
   }
   if (A.dayId && !A.dayLoaded) { app.innerHTML = topBar('불러오는 중…') + '<main><div class="empty-note">서버에서 오늘 명단을 불러오고 있어요</div></main>'; return; }
   if (!A.dayId || !A.day || !A.day.meta) return renderStart();
+  /* 자동 초기화: 모임을 연 지 14시간이 지나면(다음 날) 저절로 마감하고 빈 명단으로 새로 시작해요.
+     자정을 넘겨 치는 날도 끊기지 않게 날짜가 아니라 연 시각 기준으로 봐요. */
+  if (A.day.meta.at && now() - A.day.meta.at > 14*3600*1000 && A.autoClosed !== A.dayId) {
+    A.autoClosed = A.dayId; const u = {}; u[dpath('meta/open')] = false; u['cur'] = null;
+    Store.update(u).then(() => toast('지난 모임은 자동으로 마감했어요. 오늘 모임을 새로 시작하세요'));
+    return renderStart();
+  }
   const D = derive(A.day);
   A.sel = A.sel.filter(id => D.avail.some(p => p.id === id));
   const meta = A.day.meta;
@@ -501,7 +508,7 @@ function viewLog(D){
     const t = new Date(g.e); const team = (k) => g[k].map(id=>esc(nm(D,id))).join('·') + (g.w===k?' <span class="win">승</span>':'');
     h += '<div class="row"><div class="nm lg" style="white-space:normal"><span class="meta">'+pad(t.getHours())+':'+pad(t.getMinutes())+' '+String(g.court||'').slice(1)+'코트</span> '+team('a')+' <span class="meta">vs</span> '+team('b')+'</div><button class="sm red" data-act="delLog" data-id="'+g.id+'">지우기</button></div>';
   });
-  h += '</div><div style="height:14px"></div><button class="btn red" data-act="closeAsk">오늘 모임 마감</button><p class="hint">「지우기」는 잘못 누른 게임 종료를 되돌려요(그 4명의 게임 수가 1씩 줄어듭니다).</p>';
+  h += '</div><div style="height:14px"></div><button class="btn red" data-act="closeAsk">🏁 오늘 모임 마감 (초기화)</button><p class="hint">「지우기」는 잘못 누른 게임 종료를 되돌려요(그 4명의 게임 수가 1씩 줄어듭니다).</p>';
   return h;
 }
 
@@ -529,8 +536,8 @@ const ACT = {
     Store.update(u).then(() => { A.tab='play'; setTimeout(ACT.qr, 400); });
   },
   qr(){
-    const url = link('d='+A.dayId);
-    sheet('<h3>참가 등록 QR</h3><div class="qrbox" id="qrEl"></div><div class="url">'+esc(url)+'</div><div class="two"><button class="btn sub" data-act="copy" data-v="'+esc(url)+'">등록 링크 복사</button><button class="btn sub" data-act="copy" data-v="'+esc(link('d='+A.dayId+'&tv=1'))+'">현황판 링크 복사</button></div><p class="hint">찍으면 매너 약속 → 회원/게스트 버튼 → 이름·급수로 등록해요. 등록 링크는 밴드·단톡방에 올려도 되고, 밴드 안에서 바로 열어도 알림(소리·진동·팝업)이 와요. 「도착해서 눌러 주세요」라고 적어 두면 순서가 공정해요. 등록한 사람은 자기 폰 「내 게임」에서 몇 코트로 갈지와 전체 코트 현황을 봐요.<br>현황판 링크는 단톡방에 올리면 등록 안 한 사람도 코트 배정을 볼 수 있어요.</p>');
+    const url = link('in=1');
+    sheet('<h3>참가 등록 QR</h3><div class="qrbox" id="qrEl"></div><div class="url">'+esc(url)+'</div><div class="two"><button class="btn sub" data-act="copy" data-v="'+esc(url)+'">등록 링크 복사</button><button class="btn sub" data-act="copy" data-v="'+esc(link('board=1'))+'">현황판 링크 복사</button></div><p class="hint"><b>이 QR과 링크는 매번 같아요.</b> 밴드 공지나 체육관 벽에 한 번 붙여 두면, 모임을 시작할 때마다 그날 등록 화면으로 자동 연결돼요. 찍으면 매너 약속 → 회원/게스트 버튼 → 이름·급수로 등록해요. 등록 링크는 밴드·단톡방에 올려도 되고, 밴드 안에서 바로 열어도 알림(소리·진동·팝업)이 와요. 「도착해서 눌러 주세요」라고 적어 두면 순서가 공정해요. 등록한 사람은 자기 폰 「내 게임」에서 몇 코트로 갈지와 전체 코트 현황을 봐요.<br>현황판 링크는 단톡방에 올리면 등록 안 한 사람도 코트 배정을 볼 수 있어요.</p>');
     try { new QRCode($('#qrEl'), { text:url, width:300, height:300, correctLevel: QRCode.CorrectLevel.M }); } catch(e) { $('#qrEl').innerHTML = '<p class="hint">QR 그림을 불러오지 못했어요. 위 링크를 보내 주세요.</p>'; }
   },
   copy(d){ (navigator.clipboard ? navigator.clipboard.writeText(d.v) : Promise.reject()).then(()=>toast('복사했어요')).catch(()=>{ prompt('이 링크를 복사하세요', d.v); }); },
@@ -667,7 +674,7 @@ const ACT = {
     const g = (A.day.log||{})[d.id]; if (!g || !confirm('이 게임 기록을 지울까요? 4명의 게임 수가 1씩 줄어요')) return;
     const u = {}; u[dpath('log/'+d.id)] = null; g.a.concat(g.b).forEach(p => { if ((A.day.people||{})[p]) u[dpath('people/'+p+'/games')] = Store.INC(-1); }); Store.update(u);
   },
-  closeAsk(){ sheet('<h3>오늘 모임을 마감할까요?</h3><p class="hint">마감하면 참가자 폰의 「내 게임」 화면이 닫히고 QR도 더 이상 안 열려요. 오늘 기록은 남습니다.</p><div style="height:8px"></div><button class="btn red" data-act="closeDay">마감하기</button><div style="height:8px"></div><button class="btn sub" data-act="closeSheetSel">취소</button>'); },
+  closeAsk(){ sheet('<h3>오늘 모임을 마감할까요?</h3><p class="hint">마감하면 참가자 폰의 「내 게임」 화면이 닫히고 QR도 더 이상 안 열려요. 다음에 시작하면 빈 명단으로 새로 열려요. 회원 명단·저장한 게스트·오늘 기록은 그대로 남아요.<br>마감을 안 해도 연 지 14시간이 지나면 저절로 마감돼요.</p><div style="height:8px"></div><button class="btn red" data-act="closeDay">마감하기</button><div style="height:8px"></div><button class="btn sub" data-act="closeSheetSel">취소</button>'); },
   closeDay(){ const u = {}; u[dpath('meta/open')] = false; u['cur'] = null; closeSheet(); Store.update(u).then(()=>toast('마감했어요. 수고하셨습니다!')); },
   notice(){
     const n = (A.club && A.club.notice) || {};
@@ -679,11 +686,11 @@ const ACT = {
   mannerGo(){ const t = ($('#nMan').value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8).join('\n'); Store.update({ 'club/manner': t || null }).then(()=>{ toast('매너 약속을 저장했어요'); }); },
   settings(){
     const c = (A.day && A.day.meta && A.day.meta.courts) || (A.club && A.club.courts) || CONFIG.DEFAULT_COURTS;
-    sheet('<h3>설정</h3><button class="btn y" data-act="hand">🔑 관리자 넘기기 (QR)</button><p class="hint" style="margin-bottom:6px">오늘 운동 온 다른 회원에게 관리를 맡길 때 써요. 번호를 몰라도 QR만 찍으면 돼요.</p>'+(A.dayId?'<div class="lab" style="margin-top:0">오늘 코트 수</div><div class="seg">'+[1,2,3,4,5,6].map(i=>'<button class="'+(i==c?'on':'')+'" data-act="setCourts" data-v="'+i+'">'+i+'면</button>').join('')+'</div>':'')
+    sheet('<h3>설정</h3><button class="btn y" data-act="hand">🔑 관리자 넘기기 (QR)</button><p class="hint" style="margin-bottom:6px">오늘 운동 온 다른 회원에게 관리를 맡길 때 써요. 번호를 몰라도 QR만 찍으면 돼요.</p>'+(A.dayId?'<button class="btn red" data-act="closeAsk">🏁 오늘 모임 마감 (초기화)</button><p class="hint" style="margin-bottom:6px">운동이 끝나면 눌러 주세요. 다음 모임은 빈 명단으로 시작해요.</p>':'')+(A.dayId?'<div class="lab" style="margin-top:0">오늘 코트 수</div><div class="seg">'+[1,2,3,4,5,6].map(i=>'<button class="'+(i==c?'on':'')+'" data-act="setCourts" data-v="'+i+'">'+i+'면</button>').join('')+'</div>':'')
       + '<div class="lab">클럽 이름</div><input id="sName" class="field" value="'+esc(clubName())+'" maxlength="16"><div class="lab">우리 클럽으로 볼 다른 이름 (쉼표로)</div><input id="sAlias" class="field" value="'+esc(aliasOf(A.club))+'" maxlength="60" placeholder="예: 위너, winner"><div class="lab">관리자 잠금 번호 (숫자 4자리 이상)</div><input id="sPin" class="field" inputmode="numeric" value="'+esc(pinOf())+'" maxlength="8"><div style="height:12px"></div><button class="btn" data-act="saveSet">저장</button>'
       + '<div class="card" style="margin-top:12px;background:var(--accs);border-color:#dfe3ff"><b>클럽 코드 '+esc(ROOM)+'</b><div class="hint" style="margin-top:2px">다른 운영진 폰에서는 첫 화면 「클럽 코드로 들어가기」에 이 코드와 잠금 번호를 넣으면 같이 관리할 수 있어요.</div></div>'
       + '<div style="height:8px"></div><button class="btn sub" data-act="lock">이 폰에서 관리자 잠그기</button><div style="height:8px"></div><button class="btn sub" data-act="switchClub">다른 클럽으로 가기</button>'
-      + (A.dayId ? '<div style="height:8px"></div><button class="btn sub" data-act="copy" data-v="'+esc(link('d='+A.dayId+'&tv=1'))+'">현황판 링크 복사 (단톡방 공유용)</button>' : ''));
+      + (A.dayId ? '<div style="height:8px"></div><button class="btn sub" data-act="copy" data-v="'+esc(link('board=1'))+'">현황판 링크 복사 (단톡방 공유용)</button>' : ''));
   },
   setCourts(d){ const u = {}; u[dpath('meta/courts')] = +d.v; u['club/courts'] = +d.v; Store.update(u).then(()=>{ ACT.settings(); toast('코트 '+d.v+'면'); }); },
   saveSet(){ const name = ($('#sName').value||'').trim() || clubName(); const pin = ($('#sPin').value||'').trim(); const alias = ($('#sAlias').value||'').trim(); if (!/^\d{4,8}$/.test(pin)) { toast('잠금 번호는 숫자 4~8자리로 써 주세요'); return; } Store.update({ 'club/name': name, 'club/pin': pin, 'club/alias': alias }).then(()=>{ localStorage.setItem(ADM_KEY, pin); closeSheet(); toast('저장했어요'); }); },
@@ -727,7 +734,7 @@ function checkinBoot(d){
     const club = (st.club && st.club.name) || CONFIG.CLUB;
     document.title = club+' 참가 등록';
     let h = '<div class="top"><div class="logo">'+charImg()+'</div><div><h1>'+esc(club)+'</h1><small>참가 등록</small></div></div><main>';
-    if (!st.meta || !st.meta.open) { $('#app').innerHTML = h + '<div class="card"><div class="hero"><div class="char">'+charImg(true)+'</div><h2>등록이 닫혔어요</h2><p>오늘 모임이 끝났거나 지난 QR이에요.</p></div></div></main>'; return; }
+    if (!st.meta || !st.meta.open) { $('#app').innerHTML = h + '<div class="card"><div class="hero"><div class="char">'+charImg(true)+'</div><h2>아직 등록 전이에요</h2><p>운영진이 오늘 모임을 시작하면<br>이 화면이 저절로 등록 화면으로 바뀌어요.</p></div></div><div class="foot">'+COPY+'</div></main>'; return; }
     if (mine && st.people[mine] && !st.people[mine].left) { location.replace(link('d='+d+'&p='+mine)); return; }
     h += '<div class="hero"><div class="char">'+charImg(true)+'</div><h2>반가워요!</h2><p>'+dateLabel(st.meta.date)+' 모임</p></div>';
     h += noticeBox(st.club);
@@ -754,6 +761,8 @@ function checkinBoot(d){
   };
   let first = true; const offs = [];
   offs.push(Store.on('days/'+d+'/meta', v => { st.meta = v; render(); }));
+  // 지난 날의 링크로 들어와도, 지금 열린 모임이 있으면 그쪽으로 옮겨 가요.
+  offs.push(Store.on('cur', c => { if (c && c !== d) location.replace(link('d='+c)); }));
   offs.push(Store.on('days/'+d+'/people', v => { st.people = v || {}; if (first || (mine && st.people[mine])) render(); first = false; }));
   offs.push(Store.on('members', v => { st.members = v || {}; if (!typing()) render(); }));
   offs.push(Store.on('guests', v => { st.guests = v || {}; if (!typing()) render(); }));
@@ -977,6 +986,7 @@ function tvBoot(d){
     $('#app').innerHTML = h;
   };
   Store.on('days/'+d, v => { day = v; render(); });
+  Store.on('cur', c => { if (c && c !== d) location.replace(link('d='+c+'&tv=1')); });
   Store.on('club', v => { club = v || {}; render(); });
   setInterval(render, 30000);
 }
@@ -1019,10 +1029,26 @@ function landingBoot(){
   };
 }
 
+/* ---------- 매번 같은 QR·링크: 지금 열린 모임으로 연결 ---------- */
+function fixedBoot(board){
+  let club = {}, cur;
+  const render = () => {
+    if (cur === undefined) return;
+    if (cur) { location.replace(link('d='+cur+(board?'&tv=1':''))); return; }
+    const name = (club && club.name) || CONFIG.CLUB;
+    $('#app').innerHTML = '<div class="top"><div class="logo">'+charImg()+'</div><div><h1>'+esc(name)+'</h1><small>'+(board?'오늘 현황판':'참가 등록')+'</small></div></div><main>'
+      + '<div class="card"><div class="hero"><div class="char">'+charImg(true)+'</div><h2>아직 '+(board?'모임 전':'등록 전')+'이에요</h2><p>운영진이 오늘 모임을 시작하면<br>이 화면이 저절로 '+(board?'현황판':'등록 화면')+'으로 바뀌어요.</p></div></div>'
+      + noticeBox(club) + '<div class="foot">'+COPY+'</div></main>';
+  };
+  Store.on('club', v => { club = v || {}; render(); });
+  Store.on('cur', v => { cur = v || null; render(); });
+}
+
 /* ---------- 어느 화면을 열지 ---------- */
 function route(){
   const d = (P.get('d')||'').replace(/[^a-z0-9]/gi,'').slice(0,20);
   const p = (P.get('p')||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);
+  if (!d && ROOM && (P.has('in') || P.has('board'))) return fixedBoot(P.has('board'));
   if (d && P.has('tv')) tvBoot(d);
   else if (d && p) myBoot(d, p);
   else if (d) checkinBoot(d);
