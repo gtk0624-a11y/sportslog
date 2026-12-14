@@ -1,7 +1,8 @@
 /* 위너클럽 게스트데이 — 매칭 엔진 (화면과 상관없는 순수 계산만)
    © 김정환 · M.A.D.T (Moral And Digital Teacher)
    - 급수 값: 1=S(자강) 2=A 3=B 4=C 5=D 6=초심 (숫자가 작을수록 잘함)
-   - 사람 객체: { id, lv, games, since }  since = 대기 시작 시각(작을수록 오래 기다림)
+   - 사람 객체: { id, lv, games, since, base }  since = 대기 시작 시각(작을수록 오래 기다림)
+     base = 늦게 왔거나 쉬다 온 사람에게 붙는 출발 게임 수(공정 순서용, 실제 게임 수는 games)
 */
 (function (root) {
   'use strict';
@@ -42,10 +43,13 @@
     return { a: [r.a[0].id, r.a[1].id], b: [r.b[0].id, r.b[1].id], cost: r.cost };
   }
 
-  /* 공정 순서: 게임 수 적은 사람 → 오래 기다린 사람 */
+  /* 순서용 게임 수 = 실제 게임 수 + 출발 게임 수 */
+  function eff(p) { return (p.games || 0) + (p.base || 0); }
+
+  /* 공정 순서: 순서용 게임 수 적은 사람 → 오래 기다린 사람 */
   function fairSort(list) {
     return list.slice().sort(function (x, y) {
-      return (x.games - y.games) || ((x.since || 0) - (y.since || 0));
+      return (eff(x) - eff(y)) || ((x.since || 0) - (y.since || 0));
     });
   }
 
@@ -58,7 +62,7 @@
   /* 랜덤: 게임 수가 가장 적은 층부터 채우고, 넘치는 층 안에서만 무작위 */
   function pickRandom(avail, rng) {
     var byG = {};
-    avail.forEach(function (p) { (byG[p.games] = byG[p.games] || []).push(p); });
+    avail.forEach(function (p) { var e = eff(p); (byG[e] = byG[e] || []).push(p); });
     var tiers = Object.keys(byG).map(Number).sort(function (a, b) { return a - b; });
     var out = [];
     for (var i = 0; i < tiers.length && out.length < 4; i++) {
@@ -72,8 +76,8 @@
   function pickLevel(avail, hist, rng) {
     var order = fairSort(avail);
     var anchor = order[0];
-    var minG = anchor.games;
-    var pool = order.filter(function (p) { return p.id !== anchor.id && p.games <= minG + 1; });
+    var minG = eff(anchor);
+    var pool = order.filter(function (p) { return p.id !== anchor.id && eff(p) <= minG + 1; });
     if (pool.length < 3) pool = order.slice(1);
     if (pool.length > 24) pool = pool.slice(0, 24); // 계산량 제한 (공정 순서 앞쪽 24명)
     var rank = {};
@@ -86,7 +90,7 @@
           var lvs = four.map(function (p) { return p.lv; });
           var range = Math.max.apply(null, lvs) - Math.min.apply(null, lvs);
           var c = range * range * 5;
-          c += ((pool[i].games - minG) + (pool[j].games - minG) + (pool[k].games - minG)) * 6;
+          c += ((eff(pool[i]) - minG) + (eff(pool[j]) - minG) + (eff(pool[k]) - minG)) * 6;
           c += (rank[pool[i].id] + rank[pool[j].id] + rank[pool[k].id]) * 0.15; // 오래 기다린 사람 살짝 우선
           var sp = bestSplit(four, hist);
           c += sp.cost * 0.5 + rng() * 0.8;
@@ -111,6 +115,6 @@
     return { a: sp.a, b: sp.b };
   }
 
-  var api = { LV: LV, lvName: lvName, buildHist: buildHist, bestSplit: bestSplit, fairSort: fairSort, makeGame: makeGame };
+  var api = { LV: LV, lvName: lvName, eff: eff, buildHist: buildHist, bestSplit: bestSplit, fairSort: fairSort, makeGame: makeGame };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WCEngine = api;
 })(this);
