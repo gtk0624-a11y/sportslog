@@ -1,4 +1,4 @@
-/* 배드민턴 팀매칭 — 알림창을 띄우고, 알림을 누르면 「내 게임」 화면으로 돌아가게 하는 작은 파일 */
+/* 위너매칭 — 알림창을 띄우고, 알림을 누르면 「내 게임」 화면으로 돌아가게 하는 작은 파일 */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('notificationclick', e => {
