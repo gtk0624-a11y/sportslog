@@ -142,6 +142,11 @@ textarea.field{height:120px;padding:10px 14px;font-size:15px}
 .alarm span{display:block;font-size:12px;font-weight:500;color:var(--sub);margin-top:2px}
 .alarm.on{border-style:solid;border-color:#d6f0e4;color:#1d7a56;font-size:14px;background:#f6fdf9}
 .alarm a{color:var(--acc);font-weight:700}
+.alarm.big{padding:16px 12px;font-size:18px;border-style:solid;border-color:var(--acc);background:#f3f4ff;animation:wcp 1.6s ease-in-out infinite}
+@keyframes wcp{50%{transform:scale(1.02)}}
+.pop{position:fixed;inset:0;z-index:99;background:rgba(20,28,48,.55);display:grid;place-items:center;padding:24px}
+.popc{background:#fff;border-radius:24px;padding:26px 20px 18px;width:100%;max-width:360px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.popc .popi{font-size:44px}.popc b{display:block;font-size:24px;margin:6px 0}.popc p{color:var(--sub);font-size:16px;margin:0 0 16px;word-break:keep-all}
 .autob{flex:none;width:62px;border-radius:12px;background:#f0edf7;color:var(--sub);font-weight:900;font-size:12px;line-height:1.2}
 .autob.on{background:var(--mint);color:#1a7550}
 .court.mine,.q.mine{border-color:#ffd56b;box-shadow:0 0 0 2px #fff1bd inset;background:#fffdf3}
@@ -525,7 +530,7 @@ const ACT = {
   },
   qr(){
     const url = link('d='+A.dayId);
-    sheet('<h3>참가 등록 QR</h3><div class="qrbox" id="qrEl"></div><div class="url">'+esc(url)+'</div><div class="two"><button class="btn sub" data-act="copy" data-v="'+esc(url)+'">등록 링크 복사</button><button class="btn sub" data-act="copy" data-v="'+esc(link('d='+A.dayId+'&tv=1'))+'">현황판 링크 복사</button></div><p class="hint">찍으면 매너 약속 → 이름·소속 클럽·급수를 쓰고 등록해요. '+esc(clubName())+'이라고 쓰면 자동으로 회원 처리돼요. 등록한 사람은 자기 폰 「내 게임」에서 몇 코트로 갈지와 전체 코트 현황을 봐요.<br>현황판 링크는 단톡방에 올리면 등록 안 한 사람도 코트 배정을 볼 수 있어요.</p>');
+    sheet('<h3>참가 등록 QR</h3><div class="qrbox" id="qrEl"></div><div class="url">'+esc(url)+'</div><div class="two"><button class="btn sub" data-act="copy" data-v="'+esc(url)+'">등록 링크 복사</button><button class="btn sub" data-act="copy" data-v="'+esc(link('d='+A.dayId+'&tv=1'))+'">현황판 링크 복사</button></div><p class="hint">찍으면 매너 약속 → 회원/게스트 버튼 → 이름·급수로 등록해요. 등록 링크는 밴드·단톡방에 올려도 되고, 밴드 안에서 바로 열어도 알림(소리·진동·팝업)이 와요. 「도착해서 눌러 주세요」라고 적어 두면 순서가 공정해요. 등록한 사람은 자기 폰 「내 게임」에서 몇 코트로 갈지와 전체 코트 현황을 봐요.<br>현황판 링크는 단톡방에 올리면 등록 안 한 사람도 코트 배정을 볼 수 있어요.</p>');
     try { new QRCode($('#qrEl'), { text:url, width:300, height:300, correctLevel: QRCode.CorrectLevel.M }); } catch(e) { $('#qrEl').innerHTML = '<p class="hint">QR 그림을 불러오지 못했어요. 위 링크를 보내 주세요.</p>'; }
   },
   copy(d){ (navigator.clipboard ? navigator.clipboard.writeText(d.v) : Promise.reject()).then(()=>toast('복사했어요')).catch(()=>{ prompt('이 링크를 복사하세요', d.v); }); },
@@ -800,17 +805,36 @@ const Alarm = {
   ctx: null, reg: null,
   on(){ return localStorage.getItem('wc_alert') === '1'; },
   inKakao(){ return /KAKAOTALK/i.test(navigator.userAgent); },
-  canNotify(){ return 'Notification' in window && 'serviceWorker' in navigator && !this.inKakao(); },
+  // 밴드·카톡·네이버·인스타 같은 앱 안 브라우저: 알림창은 안 되지만 화면을 띄워 두면 소리·진동·팝업은 돼요
+  inApp(){ return /KAKAOTALK|\bBAND\b|NAVER\(inapp|Instagram|FBA[NV]|\bLine\/|DaumApps|everytimeApp/i.test(navigator.userAgent); },
+  android(){ return /Android/i.test(navigator.userAgent); },
+  canNotify(){ return 'Notification' in window && 'serviceWorker' in navigator && !this.inApp(); },
+  // 화면 꺼짐 막기: 되는 폰은 wakeLock, 안 되면 소리 없는 아주 작은 영상을 반복 재생
+  async keepAwake(){
+    try { if ('wakeLock' in navigator) { if (!this.lock || this.lock.released) this.lock = await navigator.wakeLock.request('screen'); return; } } catch(e) {}
+    try {
+      if (!this.vid) { const v = document.createElement('video'); v.src = 'awake.mp4'; v.muted = true; v.loop = true; v.setAttribute('playsinline',''); v.setAttribute('muted',''); v.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none'; document.body.appendChild(v); this.vid = v; }
+      await this.vid.play();
+    } catch(e) {}
+  },
   async enable(){
     try { const C = window.AudioContext || window.webkitAudioContext; if (C) { this.ctx = this.ctx || new C(); await this.ctx.resume(); this.beep(1); } } catch(e) {}
     if (navigator.vibrate) navigator.vibrate(80);
+    this.keepAwake();
     if (this.canNotify()) {
       try { this.reg = await navigator.serviceWorker.register('sw.js'); } catch(e) {}
       try { if (Notification.permission === 'default') await Notification.requestPermission(); } catch(e) {}
     }
     localStorage.setItem('wc_alert', '1');
   },
-  async boot(){ if (this.canNotify() && this.on()) { try { this.reg = await navigator.serviceWorker.register('sw.js'); } catch(e) {} } },
+  async boot(){
+    if (this.on()) this.keepAwake();
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && this.on()) this.keepAwake(); });
+    // 앱 안 브라우저는 소리를 켜려면 화면을 한 번 눌러야 해서, 처음 누를 때 소리를 깨워 둬요
+    const wake = () => { if (!this.on()) return; try { const C = window.AudioContext || window.webkitAudioContext; if (C) { this.ctx = this.ctx || new C(); this.ctx.resume(); } } catch(e) {} this.keepAwake(); };
+    document.addEventListener('touchstart', wake, { passive:true }); document.addEventListener('click', wake);
+    if (this.canNotify() && this.on()) { try { this.reg = await navigator.serviceWorker.register('sw.js'); } catch(e) {} }
+  },
   beep(n){
     const c = this.ctx; if (!c) return; try { c.resume(); } catch(e) {}
     for (let i = 0; i < (n||3); i++) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = i%2 ? 988 : 784; const t = c.currentTime + i*0.28; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+0.24); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+0.26); }
@@ -818,11 +842,24 @@ const Alarm = {
   fire(title, body){
     if (navigator.vibrate) navigator.vibrate([300,120,300,120,300]);
     this.beep(3);
+    this.pop(title, body);
     const base = document.title; let k = 0; clearInterval(this.ft); this.ft = setInterval(() => { document.title = (k++%2) ? base : '🏸 '+title; if (k > 12) { clearInterval(this.ft); document.title = base; } }, 800);
     if (this.canNotify() && Notification.permission === 'granted' && this.reg) {
       try { this.reg.showNotification(title, { body, tag:'wc-game', renotify:true, vibrate:[300,120,300], icon:CONFIG.LOGO, badge:CONFIG.LOGO, data:{ url: location.href } }); } catch(e) {}
     }
   }
+};
+
+// 화면 가운데 큰 팝업: 확인을 누를 때까지 4초마다 소리·진동을 다시 울려요 (최대 1분)
+Alarm.pop = function(title, body){
+  const old = document.getElementById('wcPop'); if (old) old.remove();
+  clearInterval(this.rt); let n = 0;
+  const el = document.createElement('div'); el.id = 'wcPop'; el.className = 'pop';
+  el.innerHTML = '<div class="popc"><div class="popi">🏸</div><b>'+esc(title)+'</b><p>'+esc(body||'')+'</p><button class="btn y" type="button">확인했어요</button></div>';
+  const close = () => { clearInterval(this.rt); el.remove(); if (navigator.vibrate) navigator.vibrate(0); };
+  el.querySelector('button').onclick = close;
+  document.body.appendChild(el);
+  this.rt = setInterval(() => { if (++n > 15 || !document.getElementById('wcPop')) { clearInterval(this.rt); return; } if (navigator.vibrate) navigator.vibrate([300,120,300]); this.beep(2); }, 4000);
 };
 
 function myBoot(d, pid){
@@ -865,7 +902,9 @@ function myBoot(d, pid){
     lastNotice = nt || 0;
     const myGames = D.logList.filter(g => g.a.includes(pid) || g.b.includes(pid));
     let alarmCard = '';
-    if (!Alarm.on()) alarmCard = '<button class="alarm" data-act="myAlarm">🔔 게임 잡히면 알림 받기<span>누르면 진동·소리로 알려 드려요</span></button>';
+    const chromeUrl = 'intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;end';
+    if (!Alarm.on()) alarmCard = '<button class="alarm'+(Alarm.inApp()?' big':'')+'" data-act="myAlarm">🔔 게임 잡히면 알림 받기<span>'+(Alarm.inApp()?'꼭 눌러 주세요! 이 화면을 띄워 두면 소리·진동·팝업으로 알려 드려요':'누르면 진동·소리로 알려 드려요')+'</span></button>';
+    else if (Alarm.inApp() && !Alarm.inKakao()) alarmCard = '<div class="alarm on">🔔 알림 켜짐 · 화면 꺼짐 방지 중<span>밴드 안에서도 이 화면만 띄워 두면 소리·진동·팝업으로 알려 드려요. 폰을 잠그거나 다른 앱으로 가면 못 받아요.'+(Alarm.android()?' 폰을 잠가도 받으려면 <a href="'+esc(chromeUrl)+'">크롬으로 열기</a>':'')+'</span></div>';
     else if (Alarm.inKakao()) alarmCard = '<div class="alarm on">🔔 알림 켜짐 (진동·소리)<span>카카오톡 안에서는 화면을 켜 둬야 해요. 화면이 꺼져도 알림창을 받으려면 <a href="kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)+'">크롬으로 열기</a></span></div>';
     else alarmCard = '<div class="alarm on">🔔 알림 켜짐<span>이 화면을 닫지 말고 두세요. 화면이 꺼진 지 오래되면 조금 늦을 수 있어요.</span></div>';
     h += noticeBox(club, true);
