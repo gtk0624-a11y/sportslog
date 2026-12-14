@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cut">
+<meta name="theme-color" content="#14306b">
+<title>위너클럽 게스트데이</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#17202f;--sub:#6b7484;--line:#e4e8ef;--acc:#14306b;--acc2:#f5b400;--ok:#0e9f6e;--warn:#e8590c;--bad:#d9363e;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,-apple-system,sans-serif;font-size:15px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select,textarea{font:inherit}
+#app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:5;background:var(--acc);color:#fff;padding:10px 14px calc(10px);display:flex;align-items:center;gap:10px}
+.top .logo{width:34px;height:34px;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none}
+.top .logo img{width:100%;height:100%;object-fit:contain}
+.top h1{font-size:17px;margin:0;font-weight:900;letter-spacing:-.3px;line-height:1.1}
+.top small{display:block;font-size:12px;opacity:.8;font-weight:500}
+.top .sp{flex:1}
+.ib{height:36px;min-width:36px;padding:0 10px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:4px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#9aa3b2}
+.dot.on{background:#3ee08f}.dot.off{background:#ff6b6b}
+main{flex:1;padding:12px 12px 150px}
+.stat{display:flex;gap:6px;margin-bottom:10px}
+.stat div{flex:1;background:var(--card);border-radius:12px;padding:7px 4px;text-align:center;border:1px solid var(--line)}
+.stat b{display:block;font-size:18px;font-weight:900}
+.stat span{font-size:11px;color:var(--sub)}
+h2{font-size:13px;color:var(--sub);margin:14px 2px 6px;font-weight:700;display:flex;align-items:center;gap:6px}
+h2 .cnt{background:var(--line);color:var(--ink);border-radius:20px;padding:0 8px;font-size:12px}
+h2 .r{margin-left:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.court{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.court .no{width:42px;flex:none;text-align:center}
+.court .no b{display:block;font-size:22px;font-weight:900;color:var(--acc);line-height:1}
+.court .no span{font-size:11px;color:var(--sub)}
+.court .teams{flex:1;min-width:0}
+.court .tm{display:flex;gap:4px;flex-wrap:wrap;align-items:center;min-height:26px}
+.court .vs{font-size:10px;color:var(--sub);font-weight:900;margin:1px 0 1px 2px;letter-spacing:1px}
+.court .end{flex:none;height:48px;padding:0 12px;border-radius:12px;background:var(--acc);color:#fff;font-weight:900;font-size:14px}
+.court.empty{border-style:dashed;justify-content:space-between}
+.court.empty .msg{color:var(--sub);flex:1}
+.court .mk{height:44px;padding:0 14px;border-radius:12px;background:#eaf0ff;color:var(--acc);font-weight:900}
+.el{font-size:11px;color:var(--sub);text-align:center;margin-top:3px}
+.pl{display:inline-flex;align-items:center;gap:3px;background:#f2f4f8;border-radius:8px;padding:2px 7px 2px 8px;font-weight:700;font-size:14px;white-space:nowrap;max-width:100%}
+.pl.me{background:#fff3c4}
+.lv{font-style:normal;font-size:11px;font-weight:900;color:#fff;border-radius:6px;padding:0 5px;line-height:17px}
+.l1{background:#7b3fe4}.l2{background:#d9363e}.l3{background:#e8590c}.l4{background:#0e9f6e}.l5{background:#2563eb}.l6{background:#8a94a6}
+.gt{font-style:normal;font-size:10px;font-weight:900;color:var(--warn);border:1px solid var(--warn);border-radius:5px;padding:0 3px;line-height:14px}
+.q{display:flex;align-items:center;gap:8px;margin-bottom:6px;padding:8px 10px}
+.q .n{font-weight:900;color:var(--sub);width:18px;text-align:center}
+.q .teams{flex:1;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.q .x{color:var(--sub);font-size:20px;width:32px;height:32px}
+.wait{display:flex;flex-wrap:wrap;gap:6px}
+.wc{display:flex;align-items:center;gap:5px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:6px 9px;font-weight:700;min-height:40px}
+.wc .g{font-size:12px;color:var(--sub);font-weight:700;background:#f2f4f8;border-radius:6px;padding:0 5px}
+.wc .o{font-size:11px;color:var(--sub);font-weight:500}
+.wc.sel{border-color:var(--acc);background:#eaf0ff;box-shadow:0 0 0 2px #c7d6ff inset}
+.wc.off{opacity:.45}
+.wc.low .g{background:#fff3c4;color:#8a5a00}
+.empty-note{color:var(--sub);font-size:13px;padding:14px;text-align:center;background:var(--card);border-radius:12px;border:1px dashed var(--line)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(6px)}
+.dock .in{max-width:520px;margin:0 auto}
+.seg{display:flex;background:#eef1f6;border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;height:36px;border-radius:9px;font-weight:700;color:var(--sub);font-size:14px}
+.seg button.on{background:#fff;color:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.go{width:100%;height:50px;border-radius:14px;background:var(--acc2);color:#2a1f00;font-weight:900;font-size:17px;margin-top:7px}
+.go:disabled{opacity:.45}
+.tabs{display:flex;margin-top:7px;border-top:1px solid var(--line);padding-top:6px}
+.tabs button{flex:1;height:34px;font-size:13px;font-weight:700;color:var(--sub);border-radius:8px}
+.tabs button.on{color:var(--acc);background:#eef2fb}
+.row{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .nm{flex:1;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .meta{font-size:12px;color:var(--sub)}
+.sm{height:32px;padding:0 10px;border-radius:9px;background:#eef1f6;font-weight:700;font-size:13px}
+.sm.on{background:var(--acc);color:#fff}
+.sm.red{color:var(--bad)}
+.lvsel{height:32px;border-radius:9px;border:1px solid var(--line);padding:0 4px;background:#fff;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:38px;padding:0 12px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.chip.on{border-color:var(--ok);background:#e7f8f0;color:#075e41}
+.btn{height:48px;border-radius:14px;padding:0 16px;font-weight:900;font-size:16px;background:var(--acc);color:#fff;width:100%}
+.btn.sub{background:#eef1f6;color:var(--ink)}
+.btn.y{background:var(--acc2);color:#2a1f00}
+.btn.red{background:#fdecec;color:var(--bad)}
+.field{width:100%;height:50px;border-radius:12px;border:1.5px solid var(--line);padding:0 14px;font-size:17px;background:#fff}
+textarea.field{height:120px;padding:10px 14px;font-size:15px}
+.lvgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.lvgrid button{height:50px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:900;font-size:16px}
+.lvgrid button.on{color:#fff;border-color:transparent}
+.lab{font-size:13px;color:var(--sub);font-weight:700;margin:14px 2px 6px}
+.hint{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.5}
+.foot{text-align:center;color:#a1a8b5;font-size:11px;padding:18px 0 6px}
+#sheetBg{position:fixed;inset:0;background:rgba(10,18,35,.45);z-index:20;display:none}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;display:none;background:#fff;border-radius:20px 20px 0 0;max-height:88vh;overflow:auto;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+#sheet h3{margin:0 0 12px;font-size:18px;font-weight:900}
+#sheet .grab{width:40px;height:4px;border-radius:4px;background:#d6dbe4;margin:-6px auto 12px}
+.stack>*+*{margin-top:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#toast{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);background:#17202f;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:700;z-index:30;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+.qrbox{display:grid;place-items:center;padding:8px}
+.qrbox canvas,.qrbox img{width:100%!important;max-width:300px;height:auto!important}
+.url{font-size:12px;color:var(--sub);word-break:break-all;text-align:center;margin:6px 0}
+.hero{text-align:center;padding:18px 12px 8px}
+.hero .char{width:120px;height:120px;margin:0 auto 6px;display:grid;place-items:center}
+.hero .char img{max-width:100%;max-height:100%;object-fit:contain}
+.hero h2{justify-content:center;font-size:22px;color:var(--ink);margin:4px 0}
+.hero p{margin:0;color:var(--sub)}
+.big{border-radius:20px;padding:22px 16px;text-align:center;color:#fff;background:var(--acc)}
+.big .k{font-size:15px;font-weight:700;opacity:.9}
+.big .v{font-size:44px;font-weight:900;line-height:1.15;margin:4px 0}
+.big.play{background:linear-gradient(150deg,#0e9f6e,#0a7a55)}
+.big.next{background:linear-gradient(150deg,#f5b400,#e09400);color:#2a1f00}
+.big.idle{background:linear-gradient(150deg,#14306b,#22468f)}
+.big.rest{background:#8a94a6}
+.mt{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mt .pl{font-size:16px;background:rgba(255,255,255,.92);color:var(--ink)}
+.mlab{font-size:12px;font-weight:700;opacity:.85;margin-top:10px}
+.pin{max-width:320px;margin:40px auto;text-align:center}
+.pin input{text-align:center;letter-spacing:10px;font-size:26px;font-weight:900}
+.lg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.win{color:var(--ok);font-weight:900;font-size:12px}
+/* TV */
+body.tv #app{max-width:none}
+.tvw{display:grid;grid-template-columns:2.2fr 1fr;gap:16px;padding:16px;min-height:100vh}
+.tvw .court{padding:16px 18px}
+.tvw .court .no b{font-size:40px}.tvw .court .no{width:70px}
+.tvw .pl{font-size:24px;padding:4px 12px}.tvw .lv{font-size:15px;line-height:22px}
+.tvw .wc{font-size:18px}
+.tvw h2{font-size:18px}
+.tvqr{background:#fff;border-radius:16px;padding:12px;text-align:center}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="engine.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheetBg"></div><div id="sheet"></div>
+<div id="toast"></div>
+<script>
+/* =====================================================================
+   위너클럽 게스트데이 게임 배정 — © 김정환 · M.A.D.T (Moral And Digital Teacher)
+   ※ 자주 고치는 설정은 바로 아래 CONFIG 입니다.
+   ===================================================================== */
+const CONFIG = {
+  CLUB: '위너클럽',                 // 처음 이름 (관리자 ⚙ 설정에서 바꿀 수 있음)
+  DEFAULT_PIN: '0624',             // 관리자 화면 잠금 번호 처음값 (⚙ 설정에서 바꿀 수 있음)
+  DEFAULT_COURTS: 3,               // 처음 코트 수
+  ROOM: '7979',                    // 서버 안 클럽 방 번호(숫자 4자리, 바꾸면 명단이 새로 시작됨)
+  CHAR: 'char.png',                // 위너 캐릭터 그림 파일 (없으면 셔틀콕 그림)
+  FB: {apiKey:"AIzaSyDY9Qzg2ltj8MZ-KSP51sHy0Rs1EksM1aU",authDomain:"saenggak-dogu.firebaseapp.com",databaseURL:"https://saenggak-dogu-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"saenggak-dogu",storageBucket:"saenggak-dogu.firebasestorage.app",messagingSenderId:"498172351104",appId:"1:498172351104:web:d2b2c66a81ea9d2f610c65"}
+};
+const COPY = '© 김정환 · M.A.D.T (Moral And Digital Teacher)';
+const E = window.WCEngine;
+const LVN = E.LV;                          // ['', 'S','A','B','C','D','초심']
+const P = new URLSearchParams(location.search);
+const DEMO = P.has('demo');
+
+/* ---------- 작은 도구 ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const now = () => Date.now();
+function todayStr(){ const d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function dateLabel(s){ if(!s) return ''; const d = new Date(s+'T00:00:00'); return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+'일월화수목금토'[d.getDay()]+')'; }
+function rid(n){ const c='abcdefghijkmnpqrstuvwxyz23456789'; const a=crypto.getRandomValues(new Uint8Array(n)); let s=''; a.forEach(x=>s+=c[x%c.length]); return s; }
+function link(q){ return location.origin + location.pathname + '?' + (DEMO ? 'demo=1&' : '') + q; }
+function mins(t){ return Math.max(0, Math.floor((now()-t)/60000)); }
+let toastT; function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2200); }
+function sheet(html){ $('#sheet').innerHTML='<div class="grab"></div>'+html; $('#sheet').style.display='block'; $('#sheetBg').style.display='block'; }
+function closeSheet(){ $('#sheet').style.display='none'; $('#sheetBg').style.display='none'; }
+$('#sheetBg').onclick = closeSheet;
+let CHAR_OK = false;
+function charImg(){ return CHAR_OK ? '<img src="'+CONFIG.CHAR+'" alt="" style="width:100%;height:100%;object-fit:contain">' : SHUTTLE; }
+const SHUTTLE = '<svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="48" r="10" fill="#f5b400"/><path d="M22 44 L14 8 L50 8 L42 44 Z" fill="#fff" stroke="#14306b" stroke-width="3" stroke-linejoin="round"/><path d="M26 44 L24 8 M32 44 L32 8 M38 44 L40 8 M18 26 H46" stroke="#14306b" stroke-width="2"/></svg>';
+function lvBadge(v){ v=+v||4; return '<i class="lv l'+v+'">'+LVN[v]+'</i>'; }
+
+/* ---------- 저장소: 파이어베이스(실시간) 또는 체험판(이 브라우저) ---------- */
+const Store = (function(){
+  let mode = 'local', base = null;
+  if (!DEMO && window.firebase) {
+    try { firebase.initializeApp(CONFIG.FB); base = firebase.database().ref('rooms/'+CONFIG.ROOM+'/wc'); mode = 'fb'; } catch(e) { console.warn(e); }
+  }
+  const LK = 'wc_demo_tree';
+  let tree = {}; try { tree = JSON.parse(localStorage.getItem(LK) || '{}'); } catch(e) {}
+  const subs = [];
+  const segs = p => String(p).split('/').filter(Boolean);
+  function getAt(p){ let o = tree; for (const s of segs(p)) { if (o == null || typeof o !== 'object') return null; o = o[s]; } return o === undefined ? null : o; }
+  function setAt(p, v){ const ss = segs(p); let o = tree; for (let i=0;i<ss.length-1;i++){ if (o[ss[i]]==null || typeof o[ss[i]]!=='object') o[ss[i]]={}; o=o[ss[i]]; } const k=ss[ss.length-1]; if (v===null||v===undefined) delete o[k]; else o[k]=JSON.parse(JSON.stringify(v)); }
+  function notify(){ subs.forEach(s => s.cb(JSON.parse(JSON.stringify(getAt(s.path))))); }
+  window.addEventListener('storage', e => { if (e.key===LK) { try{ tree=JSON.parse(e.newValue||'{}'); }catch(_){} notify(); } });
+  let onErr = () => {};
+  return {
+    mode: () => mode,
+    setErr(f){ onErr = f; },
+    INC: n => mode==='fb' ? firebase.database.ServerValue.increment(n) : { __inc: n },
+    key(){ return mode==='fb' ? base.push().key : ('k'+Date.now().toString(36)+rid(6)); },
+    on(path, cb){
+      if (mode==='fb') { const r = base.child(path), h = s => cb(s.val()); r.on('value', h, err => onErr(err)); return () => r.off('value', h); }
+      const s = { path, cb }; subs.push(s); setTimeout(()=>cb(JSON.parse(JSON.stringify(getAt(path)))),0); return () => subs.splice(subs.indexOf(s),1);
+    },
+    update(obj){
+      if (mode==='fb') return base.update(obj).catch(err => { onErr(err); throw err; });
+      for (const k in obj) { const v = obj[k]; if (v && typeof v==='object' && v.__inc!==undefined) setAt(k, (getAt(k)||0)+v.__inc); else setAt(k, v); }
+      localStorage.setItem(LK, JSON.stringify(tree)); notify(); return Promise.resolve();
+    },
+    conn(cb){ if (mode==='fb') firebase.database().ref('.info/connected').on('value', s => cb(!!s.val())); else cb(null); }
+  };
+})();
+Store.setErr(err => { const m = String(err && (err.message||err.code) || err); toast(/permission/i.test(m) ? '서버 권한 문제로 저장이 안 됐어요' : '저장 오류: '+m.slice(0,60)); });
+
+/* ---------- 오늘 데이터 계산 ---------- */
+function derive(day){
+  day = day || {};
+  const people = day.people || {}, courts = day.courts || {}, queue = day.queue || {}, log = day.log || {};
+  const busy = {};
+  Object.keys(courts).forEach(k => { const g = courts[k]; if (g) g.a.concat(g.b).forEach(p => busy[p] = { t:'c', k }); });
+  const qList = Object.keys(queue).map(k => Object.assign({ k }, queue[k])).sort((a,b) => a.at - b.at);
+  qList.forEach((g,i) => g.a.concat(g.b).forEach(p => busy[p] = { t:'q', k:g.k, i }));
+  const logList = Object.keys(log).map(k => Object.assign({ id:k }, log[k])).sort((a,b) => (a.e||0) - (b.e||0));
+  const wins = {};
+  logList.forEach(g => { if (g.w && g[g.w]) g[g.w].forEach(p => wins[p] = (wins[p]||0)+1); });
+  const list = Object.keys(people).map(id => Object.assign({ id }, people[id], { games: people[id].games||0, lv: +people[id].lv||4 }));
+  const avail = E.fairSort(list.filter(p => !p.off && !busy[p.id]).map(p => Object.assign({}, p, { since: p.since||0 })));
+  const active = list.filter(p => !p.off);
+  const gs = active.map(p => p.games);
+  return { people, courts, queue, qList, logList, busy, list, avail, wins,
+    gmin: gs.length ? Math.min(...gs) : 0, gmax: gs.length ? Math.max(...gs) : 0 };
+}
+function nm(D, id){ const p = D.people[id]; return p ? p.n : '(나감)'; }
+function plTag(D, id, meId){
+  const p = D.people[id]; if (!p) return '<span class="pl">(나감)</span>';
+  return '<span class="pl'+(id===meId?' me':'')+'">'+esc(p.n)+lvBadge(p.lv)+(p.g?'<i class="gt">게</i>':'')+'</span>';
+}
+function courtKeys(day){
+  const n = (day && day.meta && day.meta.courts) || CONFIG.DEFAULT_COURTS;
+  const ks = []; for (let i=1;i<=n;i++) ks.push('c'+i);
+  Object.keys((day && day.courts) || {}).forEach(k => { if (!ks.includes(k) && day.courts[k]) ks.push(k); });
+  return ks;
+}
+
+/* =====================================================================
+   관리자 화면 (주소에 아무것도 없을 때)
+   ===================================================================== */
+const A = { club:null, members:{}, cur:null, dayId:null, day:null, offDay:null, tab:'play', mode:localStorage.getItem('wc_mode')||'level', sel:[], conn:null, swap:0 };
+
+function adminBoot(){
+  Store.on('club', v => { A.club = v || {}; renderAdmin(); });
+  Store.on('members', v => { A.members = v || {}; renderAdmin(); });
+  Store.on('cur', v => {
+    A.cur = v || null;
+    if (A.dayId !== A.cur) {
+      if (A.offDay) A.offDay();
+      A.dayId = A.cur; A.day = null; A.dayLoaded = false; A.sel = [];
+      if (A.dayId) A.offDay = Store.on('days/'+A.dayId, d => { A.day = d; A.dayLoaded = true; renderAdmin(); });
+    }
+    renderAdmin();
+  });
+  Store.conn(c => { A.conn = c; renderAdmin(); });
+  setInterval(() => { if (A.tab==='play' && A.day) renderAdmin(); }, 30000);
+}
+const clubName = () => (A.club && A.club.name) || CONFIG.CLUB;
+const pinOf = () => (A.club && A.club.pin) || CONFIG.DEFAULT_PIN;
+
+function topBar(sub, right){
+  const dot = A.conn===null ? '' : '<span class="dot '+(A.conn?'on':'off')+'" title="서버 연결"></span>';
+  return '<div class="top"><div class="logo">'+charImg()+'</div><div><h1>'+esc(clubName())+' 게스트데이</h1><small>'+sub+' '+dot+'</small></div><div class="sp"></div>'+(right||'')+'</div>';
+}
+
+function renderAdmin(){
+  if (A.club === null) return;
+  const app = $('#app');
+  if (localStorage.getItem('wc_admin') !== pinOf()) {
+    app.innerHTML = topBar('관리자') + '<main><div class="pin card"><div class="hero"><div class="char">'+charImg()+'</div><h2>관리자 화면</h2><p>잠금 번호를 넣어 주세요</p></div><input id="pinIn" class="field" type="password" inputmode="numeric" maxlength="8" placeholder="····"><div style="height:10px"></div><button class="btn" data-act="unlock">들어가기</button><p class="hint">게스트는 이 화면이 아니라 관리자가 띄운 QR로 들어옵니다.</p></div></main>';
+    const i = $('#pinIn'); if (i) { i.focus(); i.onkeydown = e => { if (e.key==='Enter') ACT.unlock(); }; }
+    return;
+  }
+  if (A.dayId && !A.dayLoaded) { app.innerHTML = topBar('불러오는 중…') + '<main><div class="empty-note">서버에서 오늘 명단을 불러오고 있어요</div></main>'; return; }
+  if (!A.dayId || !A.day || !A.day.meta) return renderStart();
+  const D = derive(A.day);
+  A.sel = A.sel.filter(id => D.avail.some(p => p.id === id));
+  const meta = A.day.meta;
+  const right = '<button class="ib" data-act="qr">QR</button><button class="ib" data-act="settings">⚙</button>';
+  let body = '';
+  if (A.tab==='play') body = viewPlay(D);
+  else if (A.tab==='people') body = viewPeople(D);
+  else body = viewLog(D);
+  const n = D.avail.length;
+  let dock = '';
+  if (A.tab==='play') {
+    const manual = A.mode==='manual';
+    const label = manual ? (A.sel.length===4 ? '선택한 4명으로 게임 만들기' : '대기 명단에서 4명 고르기 ('+A.sel.length+'/4)') : (n>=4 ? (freeCourt(A.day) ? '게임 짜기 → '+freeCourt(A.day).slice(1)+'코트' : '게임 짜기 → 다음 게임 대기') : '대기 4명 이상 필요 (지금 '+n+'명)');
+    const dis = manual ? A.sel.length!==4 : n<4;
+    dock = '<div class="seg">'+[['level','수준별'],['random','랜덤'],['manual','수동']].map(([k,t]) => '<button class="'+(A.mode===k?'on':'')+'" data-act="mode" data-v="'+k+'">'+t+'</button>').join('')+'</div>'
+      + '<button class="go" data-act="make" '+(dis?'disabled':'')+'>'+label+'</button>';
+  }
+  dock += '<div class="tabs">'+[['play','🏸 진행'],['people','👥 명단'],['log','📋 기록']].map(([k,t]) => '<button class="'+(A.tab===k?'on':'')+'" data-act="tab" data-v="'+k+'">'+t+'</button>').join('')+'</div>';
+  app.innerHTML = topBar(dateLabel(meta.date)+' · 코트 '+(meta.courts||CONFIG.DEFAULT_COURTS)+'면', right)
+    + '<main>'+body+'<div class="foot">'+COPY+(Store.mode()==='fb'?'':' · 체험판(이 기기에만 저장)')+'</div></main>'
+    + '<div class="dock"><div class="in">'+dock+'</div></div>';
+}
+
+function renderStart(){
+  const right = '<button class="ib" data-act="settings">⚙</button>';
+  const c = (A.club && A.club.courts) || CONFIG.DEFAULT_COURTS;
+  const mc = Object.keys(A.members||{}).length;
+  $('#app').innerHTML = topBar('관리자', right) + '<main><div class="card"><div class="hero"><div class="char">'+charImg()+'</div><h2>오늘 게스트데이 열기</h2><p>'+dateLabel(todayStr())+'</p></div>'
+    + '<div class="lab">오늘 코트 수</div><div class="seg" id="ccSeg">'+[1,2,3,4,5,6].map(i=>'<button class="'+(i==c?'on':'')+'" data-act="startCourts" data-v="'+i+'">'+i+'면</button>').join('')+'</div>'
+    + '<div style="height:14px"></div><button class="btn y" data-act="openDay" data-v="'+c+'">시작하고 QR 띄우기</button>'
+    + '<p class="hint">정회원 명단 '+mc+'명 · 정회원 명단은 시작 뒤 「👥 명단」에서 넣고 고칠 수 있어요.</p></div>'
+    + '<div class="foot">'+COPY+(Store.mode()==='fb'?'':' · 체험판(이 기기에만 저장)')+'</div></main>';
+}
+
+function freeCourt(day){ const cs = (day && day.courts) || {}; return courtKeys(day).find(k => !cs[k] && +k.slice(1) <= ((day.meta && day.meta.courts) || CONFIG.DEFAULT_COURTS)) || null; }
+
+function viewPlay(D){
+  const day = A.day;
+  let h = '';
+  if (day.meta.date !== todayStr()) h += '<div class="card" style="background:#fff7e0;border-color:#f5d27a;margin-bottom:10px"><b>'+dateLabel(day.meta.date)+'에 연 게스트데이가 아직 열려 있어요.</b><div style="height:8px"></div><button class="btn sub" data-act="closeAsk">마감하고 오늘 새로 열기</button></div>';
+  h += '<div class="stat"><div><b>'+D.list.filter(p=>!p.off).length+'</b><span>참가</span></div><div><b>'+Object.keys(D.busy).filter(k=>D.busy[k].t==='c').length+'</b><span>게임 중</span></div><div><b>'+D.avail.length+'</b><span>대기</span></div><div><b>'+(D.list.length? D.gmin+'~'+D.gmax : '-')+'</b><span>게임 수</span></div></div>';
+  h += '<h2>코트</h2>';
+  courtKeys(day).forEach(k => {
+    const g = (day.courts||{})[k];
+    if (g) h += '<div class="card court"><div class="no"><b>'+k.slice(1)+'</b><span>코트</span><div class="el">'+mins(g.at)+'분</div></div><div class="teams" data-act="gameMenu" data-k="'+k+'" data-t="c"><div class="tm">'+g.a.map(id=>plTag(D,id)).join('')+'</div><div class="vs">VS</div><div class="tm">'+g.b.map(id=>plTag(D,id)).join('')+'</div></div><button class="end" data-act="endAsk" data-k="'+k+'">게임<br>종료</button></div>';
+    else h += '<div class="card court empty"><div class="no"><b>'+k.slice(1)+'</b><span>코트</span></div><div class="msg">비어 있음</div>'+(D.qList.length?'<button class="mk" data-act="promote" data-k="'+k+'">다음 게임 넣기</button>':'')+'</div>';
+  });
+  if (D.qList.length) {
+    h += '<h2>다음 게임 <span class="cnt">'+D.qList.length+'</span><span class="r" style="font-weight:500">코트가 비면 순서대로 들어가요</span></h2>';
+    D.qList.forEach((g,i) => { h += '<div class="card q"><span class="n">'+(i+1)+'</span><div class="teams" data-act="gameMenu" data-k="'+g.k+'" data-t="q">'+g.a.map(id=>plTag(D,id)).join('')+'<span class="vs" style="font-size:10px;color:var(--sub);font-weight:900">VS</span>'+g.b.map(id=>plTag(D,id)).join('')+'</div><button class="x" data-act="cancelQ" data-k="'+g.k+'">✕</button></div>'; });
+  }
+  h += '<h2>대기 명단 <span class="cnt">'+D.avail.length+'</span><span class="r" style="font-weight:500">게임 수 적은 순</span></h2>';
+  if (!D.avail.length) h += '<div class="empty-note">'+(D.list.length ? '모두 게임 중이에요' : 'QR을 띄워 게스트를 받고, 「👥 명단」에서 정회원 출석을 눌러 주세요')+'</div>';
+  else {
+    h += '<div class="wait">';
+    D.avail.forEach(p => {
+      const s = A.sel.indexOf(p.id);
+      h += '<button class="wc'+(s>=0?' sel':'')+(p.games===D.gmin?' low':'')+'" data-act="pick" data-id="'+p.id+'">'+(s>=0?'<b style="color:var(--acc)">'+(s+1)+'</b>':'')+esc(p.n)+lvBadge(p.lv)+(p.g?'<i class="gt">게</i>':'')+'<span class="g">'+p.games+'</span></button>';
+    });
+    h += '</div>';
+    if (A.mode==='manual') h += '<p class="hint">수동: 대기 명단에서 4명을 누르면 급수 합이 비슷하게 팀이 나뉘어요. 다시 누르면 빠집니다.</p>';
+  }
+  return h;
+}
+
+function viewPeople(D){
+  let h = '<h2>오늘 참가 <span class="cnt">'+D.list.length+'</span></h2><div class="card">';
+  if (!D.list.length) h += '<div class="hint" style="padding:8px 0">아직 아무도 없어요</div>';
+  E.fairSort(D.list).sort((a,b)=>(a.off?1:0)-(b.off?1:0)).forEach(p => {
+    const st = D.busy[p.id] ? (D.busy[p.id].t==='c' ? '게임 중' : '다음 게임') : (p.off ? '빠짐' : '대기');
+    h += '<div class="row"><div class="nm">'+esc(p.n)+' '+(p.g?'<i class="gt">게스트</i>':'')+'<div class="meta">'+p.games+'게임 · '+st+(p.by?' · 소개 '+esc(p.by):'')+'</div></div>'
+      + '<select class="lvsel" data-chg="lv" data-id="'+p.id+'">'+[1,2,3,4,5,6].map(v=>'<option value="'+v+'"'+(v===p.lv?' selected':'')+'>'+LVN[v]+'</option>').join('')+'</select>'
+      + '<button class="sm'+(p.off?' on':'')+'" data-act="off" data-id="'+p.id+'">'+(p.off?'복귀':'쉼')+'</button>'
+      + '<button class="sm red" data-act="kick" data-id="'+p.id+'">✕</button></div>';
+  });
+  h += '</div>';
+  const mem = Object.keys(A.members||{}).map(id => Object.assign({id}, A.members[id])).sort((a,b)=>a.n.localeCompare(b.n,'ko'));
+  const inMid = {}; D.list.forEach(p => { if (p.mid) inMid[p.mid] = p; });
+  h += '<h2>정회원 출석 <span class="cnt">'+mem.filter(m=>inMid[m.id]&&!inMid[m.id].off).length+'/'+mem.length+'</span><button class="r sm" data-act="members">정회원 관리</button></h2>';
+  if (!mem.length) h += '<div class="empty-note">「정회원 관리」에서 명단을 한 번만 넣어 두면, 다음부터는 이름만 누르면 출석돼요</div>';
+  else h += '<div class="chips">'+mem.map(m => '<button class="chip'+(inMid[m.id]&&!inMid[m.id].off?' on':'')+'" data-act="memTog" data-id="'+m.id+'">'+(inMid[m.id]&&!inMid[m.id].off?'✓ ':'')+esc(m.n)+lvBadge(m.lv)+'</button>').join('')+'</div>';
+  h += '<div style="height:12px"></div><button class="btn sub" data-act="addGuest">＋ 게스트 직접 넣기</button>';
+  return h;
+}
+
+function viewLog(D){
+  let h = '<h2>오늘 게임 수 <span class="r" style="font-weight:500">적은 사람이 위</span></h2><div class="card">';
+  if (!D.list.length) h += '<div class="hint" style="padding:8px 0">아직 기록이 없어요</div>';
+  E.fairSort(D.list).forEach(p => { h += '<div class="row"><div class="nm">'+esc(p.n)+' '+lvBadge(p.lv)+(p.g?' <i class="gt">게</i>':'')+(p.off?' <span class="meta">빠짐</span>':'')+'</div><div class="meta">'+(D.wins[p.id]||0)+'승</div><b style="width:52px;text-align:right">'+p.games+'게임</b></div>'; });
+  h += '</div><h2>끝난 게임 <span class="cnt">'+D.logList.length+'</span></h2><div class="card">';
+  if (!D.logList.length) h += '<div class="hint" style="padding:8px 0">아직 끝난 게임이 없어요</div>';
+  D.logList.slice().reverse().forEach(g => {
+    const t = new Date(g.e); const team = (k) => g[k].map(id=>esc(nm(D,id))).join('·') + (g.w===k?' <span class="win">승</span>':'');
+    h += '<div class="row"><div class="nm lg" style="white-space:normal"><span class="meta">'+pad(t.getHours())+':'+pad(t.getMinutes())+' '+String(g.court||'').slice(1)+'코트</span> '+team('a')+' <span class="meta">vs</span> '+team('b')+'</div><button class="sm red" data-act="delLog" data-id="'+g.id+'">지우기</button></div>';
+  });
+  h += '</div><div style="height:14px"></div><button class="btn red" data-act="closeAsk">오늘 게스트데이 마감</button><p class="hint">「지우기」는 잘못 누른 게임 종료를 되돌려요(그 4명의 게임 수가 1씩 줄어듭니다).</p>';
+  return h;
+}
+
+/* ---------- 관리자 동작 ---------- */
+function dpath(p){ return 'days/'+A.dayId+'/'+p; }
+function placeGame(g){
+  const ck = freeCourt(A.day); const gid = Store.key(); const t = now(); const u = {};
+  if (ck) u[dpath('courts/'+ck)] = { a:g.a, b:g.b, at:t, gid };
+  else u[dpath('queue/'+gid)] = { a:g.a, b:g.b, at:t };
+  return Store.update(u).then(() => toast(ck ? ck.slice(1)+'코트 게임 시작!' : '다음 게임으로 올려 두었어요'));
+}
+function teamPreview(D, g){
+  return '<div class="card"><div class="tm" style="display:flex;gap:4px;flex-wrap:wrap">'+g.a.map(id=>plTag(D,id)).join('')+'</div><div class="vs" style="font-size:11px;color:var(--sub);font-weight:900;margin:6px 0">VS</div><div class="tm" style="display:flex;gap:4px;flex-wrap:wrap">'+g.b.map(id=>plTag(D,id)).join('')+'</div></div>';
+}
+const ACT = {
+  unlock(){ const v = ($('#pinIn')||{}).value||''; if (v === pinOf()) { localStorage.setItem('wc_admin', v); renderAdmin(); } else toast('번호가 달라요'); },
+  tab(d){ A.tab = d.v; renderAdmin(); window.scrollTo(0,0); },
+  mode(d){ A.mode = d.v; A.sel = []; localStorage.setItem('wc_mode', d.v); renderAdmin(); },
+  startCourts(d){ A.club = Object.assign({}, A.club, { courts:+d.v }); Store.update({ 'club/courts': +d.v }); },
+  openDay(d){
+    const id = rid(10); const u = {};
+    u['days/'+id+'/meta'] = { date: todayStr(), open: true, at: now(), courts: +d.v || CONFIG.DEFAULT_COURTS };
+    u['cur'] = id;
+    Store.update(u).then(() => { A.tab='play'; setTimeout(ACT.qr, 400); });
+  },
+  qr(){
+    const url = link('d='+A.dayId);
+    sheet('<h3>게스트 입장 QR</h3><div class="qrbox" id="qrEl"></div><div class="url">'+esc(url)+'</div><div class="two"><button class="btn sub" data-act="copy" data-v="'+esc(url)+'">링크 복사</button><a class="btn sub" style="display:grid;place-items:center;text-decoration:none" href="'+esc(link('d='+A.dayId+'&tv=1'))+'" target="_blank">TV 화면</a></div><p class="hint">게스트는 찍고 이름·급수를 쓰면 끝. 체크인하면 자기 폰에 「내 게임」 화면이 떠서 몇 코트로 갈지 바로 보여요. 정회원도 찍어서 이름만 누르면 출석됩니다.</p>');
+    try { new QRCode($('#qrEl'), { text:url, width:300, height:300, correctLevel: QRCode.CorrectLevel.M }); } catch(e) { $('#qrEl').innerHTML = '<p class="hint">QR 그림을 불러오지 못했어요. 위 링크를 보내 주세요.</p>'; }
+  },
+  copy(d){ (navigator.clipboard ? navigator.clipboard.writeText(d.v) : Promise.reject()).then(()=>toast('복사했어요')).catch(()=>{ prompt('이 링크를 복사하세요', d.v); }); },
+  pick(d){
+    if (A.mode !== 'manual') { toast('수동으로 짜려면 아래 「수동」을 눌러 주세요'); return; }
+    const i = A.sel.indexOf(d.id);
+    if (i>=0) A.sel.splice(i,1); else if (A.sel.length<4) A.sel.push(d.id); else { toast('4명까지 고를 수 있어요'); return; }
+    renderAdmin();
+    if (A.sel.length===4) { A.swap = 0; ACT.make(); }
+  },
+  make(){
+    const D = derive(A.day);
+    if (A.mode==='manual') {
+      if (A.sel.length!==4) return;
+      const four = A.sel.map(id => Object.assign({ id }, D.people[id], { lv:+D.people[id].lv||4 }));
+      const hist = E.buildHist(D.logList);
+      const g = E.bestSplit(four, hist, A.swap);
+      A.pending = g;
+      sheet('<h3>이렇게 짤까요?</h3>'+teamPreview(D,g)+'<div style="height:10px"></div><div class="stack"><button class="btn y" data-act="confirmManual">'+(freeCourt(A.day)?freeCourt(A.day).slice(1)+'코트에 넣기':'다음 게임으로 올리기')+'</button><div class="two"><button class="btn sub" data-act="swapTeams">팀 바꾸기</button><button class="btn sub" data-act="closeSheetSel">다시 고르기</button></div></div>');
+      return;
+    }
+    const av = D.avail.map(p => ({ id:p.id, lv:p.lv, games:p.games, since:p.since||0 }));
+    const g = E.makeGame(av, A.mode, D.logList);
+    if (!g) { toast('대기 명단에 4명 이상 있어야 해요'); return; }
+    placeGame(g);
+  },
+  swapTeams(){ A.swap = (A.swap+1)%3; ACT.make(); },
+  closeSheetSel(){ closeSheet(); },
+  confirmManual(){ const g = A.pending; A.sel = []; A.pending = null; closeSheet(); if (g) placeGame(g); },
+  endAsk(d){
+    const D = derive(A.day); const g = (A.day.courts||{})[d.k]; if (!g) return;
+    sheet('<h3>'+d.k.slice(1)+'코트 게임 종료</h3>'+teamPreview(D,g)+'<div style="height:10px"></div><div class="lab" style="margin-top:0">이긴 팀을 누르면 승리도 기록돼요 (안 눌러도 됨)</div><div class="two"><button class="btn sub" data-act="end" data-k="'+d.k+'" data-w="a">위 팀 승</button><button class="btn sub" data-act="end" data-k="'+d.k+'" data-w="b">아래 팀 승</button></div><div style="height:8px"></div><button class="btn" data-act="end" data-k="'+d.k+'" data-w="">그냥 종료</button>');
+  },
+  end(d){
+    const g = (A.day.courts||{})[d.k]; if (!g) { closeSheet(); return; }
+    const D = derive(A.day); const t = now(); const u = {};
+    u[dpath('log/'+(g.gid||Store.key()))] = { a:g.a, b:g.b, w:d.w||'', court:d.k, s:g.at, e:t };
+    g.a.concat(g.b).forEach(p => { if (D.people[p]) { u[dpath('people/'+p+'/games')] = Store.INC(1); u[dpath('people/'+p+'/since')] = t; } });
+    const next = D.qList[0];
+    if (next) { u[dpath('courts/'+d.k)] = { a:next.a, b:next.b, at:t, gid:next.k }; u[dpath('queue/'+next.k)] = null; }
+    else u[dpath('courts/'+d.k)] = null;
+    closeSheet();
+    Store.update(u).then(() => toast(next ? '종료! 다음 게임이 '+d.k.slice(1)+'코트로 들어갔어요' : '종료! 4명이 대기 명단으로 돌아갔어요'));
+  },
+  promote(d){
+    const D = derive(A.day); const next = D.qList[0]; if (!next) return; const u = {};
+    u[dpath('courts/'+d.k)] = { a:next.a, b:next.b, at:now(), gid:next.k }; u[dpath('queue/'+next.k)] = null; Store.update(u);
+  },
+  cancelQ(d){ const u = {}; u[dpath('queue/'+d.k)] = null; Store.update(u).then(()=>toast('취소했어요. 4명이 대기로 돌아갔어요')); },
+  gameMenu(d){
+    const D = derive(A.day); const g = d.t==='c' ? (A.day.courts||{})[d.k] : (A.day.queue||{})[d.k]; if (!g) return;
+    sheet('<h3>'+(d.t==='c'? d.k.slice(1)+'코트 게임' : '다음 게임')+'</h3>'+teamPreview(D,g)+'<div style="height:10px"></div><div class="stack">'+(d.t==='c'?'<button class="btn" data-act="endAsk" data-k="'+d.k+'">게임 종료</button>':'')+'<button class="btn red" data-act="cancelGame" data-k="'+d.k+'" data-t="'+d.t+'">이 게임 취소 (게임 수 안 셈)</button><button class="btn sub" data-act="closeSheetSel">닫기</button></div>');
+  },
+  cancelGame(d){
+    const u = {}; u[dpath((d.t==='c'?'courts/':'queue/')+d.k)] = null;
+    if (d.t==='c') { const D = derive(A.day); const next = D.qList[0]; if (next) { u[dpath('courts/'+d.k)] = { a:next.a, b:next.b, at:now(), gid:next.k }; u[dpath('queue/'+next.k)] = null; } }
+    closeSheet(); Store.update(u).then(()=>toast('취소했어요'));
+  },
+  off(d){ const p = (A.day.people||{})[d.id]; if (!p) return; const D = derive(A.day); if (!p.off && D.busy[d.id]) { toast('게임 중이거나 다음 게임에 있어요'); return; } const u = {}; u[dpath('people/'+d.id+'/off')] = p.off ? null : true; if (p.off) u[dpath('people/'+d.id+'/since')] = now(); Store.update(u); },
+  kick(d){
+    const p = (A.day.people||{})[d.id]; if (!p) return; const D = derive(A.day);
+    if (D.busy[d.id]) { toast('게임 중이거나 다음 게임에 있어서 뺄 수 없어요'); return; }
+    if (!confirm(p.n+' 님을 오늘 명단에서 뺄까요?')) return;
+    const u = {}; if ((p.games||0) > 0) u[dpath('people/'+d.id+'/off')] = true; else u[dpath('people/'+d.id)] = null; Store.update(u);
+  },
+  memTog(d){
+    const m = A.members[d.id]; if (!m) return; const D = derive(A.day);
+    const p = D.list.find(x => x.mid === d.id); const u = {};
+    if (!p) { u[dpath('people/'+Store.key())] = { n:m.n, lv:+m.lv||4, mid:d.id, games:0, since:now(), at:now() }; }
+    else if (p.off) { u[dpath('people/'+p.id+'/off')] = null; u[dpath('people/'+p.id+'/since')] = now(); }
+    else { if (D.busy[p.id]) { toast('게임 중이라 뺄 수 없어요'); return; } if (p.games>0) u[dpath('people/'+p.id+'/off')] = true; else u[dpath('people/'+p.id)] = null; }
+    Store.update(u);
+  },
+  addGuest(){ sheet('<h3>게스트 직접 넣기</h3><input id="gName" class="field" placeholder="이름" maxlength="12"><div class="lab">급수</div>'+lvGrid('gLv',4)+'<div style="height:14px"></div><button class="btn y" data-act="addGuestGo">넣기</button>'); },
+  addGuestGo(){ const n = ($('#gName').value||'').trim(); const lv = +($('#gLv').dataset.v||4); if (!n) { toast('이름을 써 주세요'); return; } const u = {}; u[dpath('people/'+Store.key())] = { n, lv, g:1, games:0, since:now(), at:now() }; closeSheet(); Store.update(u); },
+  lvPick(d, el){ const box = el.closest('.lvgrid'); box.dataset.v = d.v; box.querySelectorAll('button').forEach(b => { b.className = b.dataset.v===d.v ? 'l'+b.dataset.v+' on' : ''; }); },
+  members(){
+    const mem = Object.keys(A.members||{}).map(id => Object.assign({id}, A.members[id])).sort((a,b)=>a.n.localeCompare(b.n,'ko'));
+    sheet('<h3>정회원 관리 ('+mem.length+'명)</h3><div class="lab" style="margin-top:0">한 줄에 한 명씩 「이름 급수」로 붙여넣기</div><textarea id="memBulk" class="field" placeholder="홍길동 A&#10;김민지 C&#10;박철수 초심"></textarea><div style="height:8px"></div><button class="btn" data-act="memAdd">명단에 넣기</button><p class="hint">급수: S(자강) · A · B · C · D · 초심. 급수를 안 쓰면 C로 들어가요.</p><div class="card" style="margin-top:10px">'
+      + (mem.length ? mem.map(m => '<div class="row"><div class="nm">'+esc(m.n)+'</div><select class="lvsel" data-chg="mlv" data-id="'+m.id+'">'+[1,2,3,4,5,6].map(v=>'<option value="'+v+'"'+(v===(+m.lv||4)?' selected':'')+'>'+LVN[v]+'</option>').join('')+'</select><button class="sm red" data-act="memDel" data-id="'+m.id+'">삭제</button></div>').join('') : '<div class="hint">아직 정회원이 없어요</div>')
+      + '</div>');
+  },
+  memAdd(){
+    const lines = ($('#memBulk').value||'').split(/\n|,/).map(s=>s.trim()).filter(Boolean);
+    if (!lines.length) { toast('이름을 넣어 주세요'); return; }
+    const have = {}; Object.values(A.members||{}).forEach(m => have[m.n] = 1);
+    const u = {}; let n = 0;
+    lines.forEach(l => { const m = l.match(/^(.+?)\s*(자강|S|A|B|C|D|초심|E)?$/i); if (!m) return; const name = m[1].trim(); if (!name || have[name]) return; have[name]=1; u['members/'+Store.key()] = { n:name, lv: parseLv(m[2]) }; n++; });
+    Store.update(u).then(() => { toast(n+'명 넣었어요'); ACT.members(); });
+  },
+  memDel(d){ const m = A.members[d.id]; if (!m || !confirm(m.n+' 님을 정회원 명단에서 지울까요?')) return; Store.update({ ['members/'+d.id]: null }).then(ACT.members); },
+  delLog(d){
+    const g = (A.day.log||{})[d.id]; if (!g || !confirm('이 게임 기록을 지울까요? 4명의 게임 수가 1씩 줄어요')) return;
+    const u = {}; u[dpath('log/'+d.id)] = null; g.a.concat(g.b).forEach(p => { if ((A.day.people||{})[p]) u[dpath('people/'+p+'/games')] = Store.INC(-1); }); Store.update(u);
+  },
+  closeAsk(){ sheet('<h3>오늘 게스트데이를 마감할까요?</h3><p class="hint">마감하면 게스트 폰의 「내 게임」 화면이 닫히고 QR도 더 이상 안 열려요. 오늘 기록은 남습니다.</p><div style="height:8px"></div><button class="btn red" data-act="closeDay">마감하기</button><div style="height:8px"></div><button class="btn sub" data-act="closeSheetSel">취소</button>'); },
+  closeDay(){ const u = {}; u[dpath('meta/open')] = false; u['cur'] = null; closeSheet(); Store.update(u).then(()=>toast('마감했어요. 수고하셨습니다!')); },
+  settings(){
+    const c = (A.day && A.day.meta && A.day.meta.courts) || (A.club && A.club.courts) || CONFIG.DEFAULT_COURTS;
+    sheet('<h3>설정</h3>'+(A.dayId?'<div class="lab" style="margin-top:0">오늘 코트 수</div><div class="seg">'+[1,2,3,4,5,6].map(i=>'<button class="'+(i==c?'on':'')+'" data-act="setCourts" data-v="'+i+'">'+i+'면</button>').join('')+'</div>':'')
+      + '<div class="lab">클럽 이름</div><input id="sName" class="field" value="'+esc(clubName())+'" maxlength="16"><div class="lab">관리자 잠금 번호</div><input id="sPin" class="field" inputmode="numeric" value="'+esc(pinOf())+'" maxlength="8"><div style="height:12px"></div><button class="btn" data-act="saveSet">저장</button><div style="height:8px"></div><button class="btn sub" data-act="lock">이 폰에서 관리자 잠그기</button>'
+      + (A.dayId ? '<div style="height:8px"></div><a class="btn sub" style="display:grid;place-items:center;text-decoration:none" target="_blank" href="'+esc(link('d='+A.dayId+'&tv=1'))+'">TV 배정표 열기</a>' : ''));
+  },
+  setCourts(d){ const u = {}; u[dpath('meta/courts')] = +d.v; u['club/courts'] = +d.v; Store.update(u).then(()=>{ ACT.settings(); toast('코트 '+d.v+'면'); }); },
+  saveSet(){ const name = ($('#sName').value||'').trim() || CONFIG.CLUB; const pin = ($('#sPin').value||'').trim() || CONFIG.DEFAULT_PIN; Store.update({ 'club/name': name, 'club/pin': pin }).then(()=>{ localStorage.setItem('wc_admin', pin); closeSheet(); toast('저장했어요'); }); },
+  lock(){ localStorage.removeItem('wc_admin'); closeSheet(); renderAdmin(); }
+};
+function parseLv(s){ if (!s) return 4; s = s.toUpperCase(); if (s==='S'||s==='자강') return 1; if (s==='초심'||s==='E') return 6; const i = ['A','B','C','D'].indexOf(s); return i>=0 ? i+2 : 4; }
+function lvGrid(id, v){ return '<div class="lvgrid" id="'+id+'" data-v="'+v+'">'+[1,2,3,4,5,6].map(i=>'<button class="'+(i===v?'l'+i+' on':'')+'" data-v="'+i+'" data-act="lvPick">'+LVN[i]+'</button>').join('')+'</div>'; }
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const f = G[el.dataset.act] || ACT[el.dataset.act]; if (f) { e.preventDefault(); f(el.dataset, el); }
+});
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-chg]'); if (!el) return;
+  const v = +el.value; const u = {};
+  if (el.dataset.chg==='lv') { u[dpath('people/'+el.dataset.id+'/lv')] = v; const p = (A.day.people||{})[el.dataset.id]; if (p && p.mid && A.members[p.mid]) u['members/'+p.mid+'/lv'] = v; }
+  if (el.dataset.chg==='mlv') u['members/'+el.dataset.id+'/lv'] = v;
+  Store.update(u).then(()=>toast(LVN[v]+'(으)로 바꿨어요'));
+});
+
+/* =====================================================================
+   게스트·회원 체크인 화면 (?d=오늘코드)   → QR로 들어오는 곳
+   ===================================================================== */
+const G = {};
+function checkinBoot(d){
+  const st = { meta:undefined, people:{}, members:{}, club:{}, tab:'guest' };
+  const mine = localStorage.getItem('wc_me_'+d);
+  const render = () => {
+    if (st.meta === undefined) return;
+    const club = (st.club && st.club.name) || CONFIG.CLUB;
+    document.title = club+' 체크인';
+    let h = '<div class="top"><div class="logo">'+charImg()+'</div><div><h1>'+esc(club)+'</h1><small>게스트데이 체크인</small></div></div><main>';
+    if (!st.meta || !st.meta.open) { $('#app').innerHTML = h + '<div class="card"><div class="hero"><div class="char">'+charImg()+'</div><h2>체크인이 닫혔어요</h2><p>오늘 게스트데이가 끝났거나 지난 QR이에요.</p></div></div></main>'; return; }
+    if (mine && st.people[mine]) { location.replace(link('d='+d+'&p='+mine)); return; }
+    h += '<div class="hero"><div class="char">'+charImg()+'</div><h2>반가워요!</h2><p>'+dateLabel(st.meta.date)+' 게스트데이</p></div>';
+    h += '<div class="seg"><button class="'+(st.tab==='guest'?'on':'')+'" data-act="ciTab" data-v="guest">게스트예요</button><button class="'+(st.tab==='member'?'on':'')+'" data-act="ciTab" data-v="member">정회원이에요</button></div>';
+    if (st.tab==='guest') {
+      const mem = Object.values(st.members||{}).map(m=>m.n).sort((a,b)=>a.localeCompare(b,'ko'));
+      h += '<div class="lab">이름</div><input id="ciName" class="field" maxlength="12" placeholder="이름을 써 주세요" value="'+esc(G.nameDraft||'')+'">'
+        + '<div class="lab">급수</div>'+lvGrid('ciLv', G.lvDraft||0)
+        + '<div class="lab">소개해 준 회원 (없으면 비워 두기)</div><select id="ciBy" class="field"><option value="">선택 안 함</option>'+mem.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select>'
+        + '<div style="height:16px"></div><button class="btn y" data-act="ciGuest">체크인</button><p class="hint">이름과 급수만 받아요. 연락처는 받지 않습니다. 급수는 관리자가 나중에 고칠 수 있어요.</p>';
+    } else {
+      const inMid = {}; Object.values(st.people||{}).forEach(p => { if (p.mid && !p.off) inMid[p.mid] = 1; });
+      const mem = Object.keys(st.members||{}).map(id=>Object.assign({id},st.members[id])).sort((a,b)=>a.n.localeCompare(b.n,'ko'));
+      h += '<div class="lab">내 이름을 눌러 주세요</div>' + (mem.length ? '<div class="chips">'+mem.map(m=>'<button class="chip'+(inMid[m.id]?' on':'')+'" data-act="ciMem" data-id="'+m.id+'">'+(inMid[m.id]?'✓ ':'')+esc(m.n)+'</button>').join('')+'</div>' : '<div class="empty-note">정회원 명단이 아직 없어요. 관리자에게 말씀해 주세요.</div>');
+    }
+    $('#app').innerHTML = h + '<div class="foot">'+COPY+'</div></main>';
+    const ni = $('#ciName'); if (ni) ni.oninput = () => G.nameDraft = ni.value;
+  };
+  Store.on('days/'+d+'/meta', v => { st.meta = v; render(); });
+  let firstPeople = true;
+  Store.on('days/'+d+'/people', v => { st.people = v || {}; if (firstPeople || st.tab==='member' || (mine && st.people[mine])) render(); firstPeople = false; });
+  Store.on('members', v => { st.members = v || {}; render(); });
+  Store.on('club', v => { st.club = v || {}; render(); });
+  G.ciTab = x => { st.tab = x.v; render(); };
+  G.lvPick = (x, el) => { G.lvDraft = +x.v; ACT.lvPick(x, el); };
+  const go = pid => { localStorage.setItem('wc_me_'+d, pid); location.replace(link('d='+d+'&p='+pid)); };
+  G.ciGuest = () => {
+    const n = ($('#ciName').value||'').trim(); const lv = +($('#ciLv').dataset.v||0);
+    if (!n) { toast('이름을 써 주세요'); return; }
+    if (!lv) { toast('급수를 골라 주세요'); return; }
+    if (Object.values(st.people).some(p => p.n === n && !p.off)) { toast('같은 이름이 이미 있어요. 이름 뒤에 숫자나 글자를 붙여 주세요'); return; }
+    const pid = Store.key(); const u = {}; const by = $('#ciBy').value;
+    u['days/'+d+'/people/'+pid] = Object.assign({ n, lv, g:1, games:0, since:now(), at:now() }, by ? { by } : {});
+    Store.update(u).then(() => go(pid));
+  };
+  G.ciMem = x => {
+    const m = st.members[x.id]; if (!m) return;
+    const ex = Object.keys(st.people).find(k => st.people[k].mid === x.id);
+    if (ex) { const u = {}; if (st.people[ex].off) { u['days/'+d+'/people/'+ex+'/off'] = null; u['days/'+d+'/people/'+ex+'/since'] = now(); } Store.update(u).then(() => go(ex)); return; }
+    if (!confirm(m.n+' 님으로 출석할까요?')) return;
+    const pid = Store.key(); const u = {}; u['days/'+d+'/people/'+pid] = { n:m.n, lv:+m.lv||4, mid:x.id, games:0, since:now(), at:now() };
+    Store.update(u).then(() => go(pid));
+  };
+}
+
+/* =====================================================================
+   내 게임 화면 (?d=오늘코드&p=내번호)
+   ===================================================================== */
+function myBoot(d, pid){
+  let day, club = {}, lastState = '';
+  const render = () => {
+    if (day === undefined) return;
+    const name = (club && club.name) || CONFIG.CLUB;
+    let h = '<div class="top"><div class="logo">'+charImg()+'</div><div><h1>'+esc(name)+'</h1><small>내 게임</small></div></div><main>';
+    if (!day || !day.meta || !day.meta.open) {
+      const me0 = day && day.people && day.people[pid];
+      $('#app').innerHTML = h + '<div class="card"><div class="hero"><div class="char">'+charImg()+'</div><h2>오늘 게임이 끝났어요</h2><p>'+(me0 ? esc(me0.n)+' 님, 오늘 '+(me0.games||0)+'게임 수고하셨어요!' : '수고하셨습니다!')+'</p></div></div></main>';
+      return;
+    }
+    const D = derive(day); const me = D.people[pid];
+    if (!me) { localStorage.removeItem('wc_me_'+d); $('#app').innerHTML = h + '<div class="card"><div class="hero"><h2>명단에 없어요</h2><p>관리자가 명단에서 뺐거나 다른 폰에서 체크인했어요.</p></div><div style="height:10px"></div><a class="btn y" style="display:grid;place-items:center;text-decoration:none" href="'+esc(link('d='+d))+'">다시 체크인하기</a></div></main>'; return; }
+    const b = D.busy[pid]; let box = '', state = '';
+    if (b && b.t==='c') {
+      const g = day.courts[b.k]; const mine = g.a.includes(pid) ? 'a' : 'b'; const other = mine==='a' ? 'b' : 'a';
+      state = 'c'+b.k+g.at;
+      box = '<div class="big play"><div class="k">지금 바로!</div><div class="v">'+b.k.slice(1)+'코트로 가세요</div><div class="mlab">우리 팀</div><div class="mt">'+g[mine].map(id=>plTag(D,id,pid)).join('')+'</div><div class="mlab">상대 팀</div><div class="mt">'+g[other].map(id=>plTag(D,id,pid)).join('')+'</div></div>';
+    } else if (b && b.t==='q') {
+      const g = day.queue[b.k]; const mine = g.a.includes(pid) ? 'a' : 'b'; const other = mine==='a' ? 'b' : 'a';
+      state = 'q'+b.k;
+      box = '<div class="big next"><div class="k">다음 게임 '+(b.i+1)+'번째</div><div class="v">곧 들어가요</div><div class="mlab">코트가 비면 순서대로 들어갑니다</div><div class="mlab">우리 팀</div><div class="mt">'+g[mine].map(id=>plTag(D,id,pid)).join('')+'</div><div class="mlab">상대 팀</div><div class="mt">'+g[other].map(id=>plTag(D,id,pid)).join('')+'</div></div>';
+    } else if (me.off) {
+      state = 'off'; box = '<div class="big rest"><div class="k">잠시 쉬는 중</div><div class="v">휴식</div><div class="mlab">다시 칠 때는 관리자에게 말씀해 주세요</div></div>';
+    } else {
+      const rank = D.avail.findIndex(p => p.id===pid) + 1;
+      state = 'w'; box = '<div class="big idle"><div class="k">대기 중</div><div class="v">대기 '+rank+'번째</div><div class="mlab">게임이 잡히면 이 화면이 바로 바뀌어요</div></div>';
+    }
+    if (lastState && state !== lastState && state[0]==='c' && navigator.vibrate) navigator.vibrate([200,100,200]);
+    lastState = state;
+    const myGames = D.logList.filter(g => g.a.includes(pid) || g.b.includes(pid));
+    h += '<div class="card" style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="width:54px;height:54px">'+charImg()+'</div><div style="flex:1"><b style="font-size:19px">'+esc(me.n)+'</b> '+lvBadge(me.lv)+(me.g?' <i class="gt">게스트</i>':'')+'<div class="meta" style="font-size:13px;color:var(--sub)">'+dateLabel(day.meta.date)+'</div></div><div style="text-align:center"><b style="font-size:26px;color:var(--acc)">'+(me.games||0)+'</b><div style="font-size:11px;color:var(--sub)">게임</div></div></div>' + box;
+    h += '<h2>오늘 내 게임</h2><div class="card">' + (myGames.length ? myGames.slice().reverse().map(g => { const mine = g.a.includes(pid)?'a':'b'; const other = mine==='a'?'b':'a'; const res = g.w ? (g.w===mine?'<span class="win">승</span>':'<span class="meta" style="color:var(--bad);font-weight:900;font-size:12px">패</span>') : ''; return '<div class="row"><div class="nm lg" style="white-space:normal">'+g[mine].filter(x=>x!==pid).map(id=>esc(nm(D,id))).join('')+'와 한 팀 <span class="meta">vs</span> '+g[other].map(id=>esc(nm(D,id))).join('·')+'</div>'+res+'</div>'; }).join('') : '<div class="hint" style="padding:6px 0">아직 끝난 게임이 없어요</div>') + '</div>';
+    h += '<p class="hint" style="text-align:center">이 화면은 오늘만 쓰는 내 전용 주소예요. 창을 닫았다면 QR을 다시 찍으면 돌아와요.</p><div class="foot">'+COPY+'</div></main>';
+    $('#app').innerHTML = h;
+  };
+  Store.on('days/'+d, v => { day = v; render(); });
+  Store.on('club', v => { club = v || {}; render(); });
+}
+
+/* =====================================================================
+   TV 배정표 (?d=오늘코드&tv=1)
+   ===================================================================== */
+function tvBoot(d){
+  document.body.classList.add('tv');
+  let day, club = {};
+  const render = () => {
+    if (day === undefined) return;
+    if (!day || !day.meta || !day.meta.open) { $('#app').innerHTML = '<div class="hero" style="padding-top:20vh"><div class="char">'+charImg()+'</div><h2>오늘 게스트데이가 끝났어요</h2></div>'; return; }
+    const D = derive(day);
+    let L = '<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><div style="width:56px;height:56px">'+charImg()+'</div><div><b style="font-size:28px;font-weight:900">'+esc((club&&club.name)||CONFIG.CLUB)+' 게스트데이</b><div style="color:var(--sub)">'+dateLabel(day.meta.date)+' · 참가 '+D.list.filter(p=>!p.off).length+'명</div></div></div>';
+    courtKeys(day).forEach(k => { const g = (day.courts||{})[k]; L += g ? '<div class="card court"><div class="no"><b>'+k.slice(1)+'</b><span>코트</span></div><div class="teams"><div class="tm">'+g.a.map(id=>plTag(D,id)).join('')+'</div><div class="vs">VS</div><div class="tm">'+g.b.map(id=>plTag(D,id)).join('')+'</div></div><div class="el" style="font-size:16px">'+mins(g.at)+'분</div></div>' : '<div class="card court empty"><div class="no"><b>'+k.slice(1)+'</b><span>코트</span></div><div class="msg" style="font-size:20px">비어 있음</div></div>'; });
+    if (D.qList.length) { L += '<h2>다음 게임</h2>'; D.qList.forEach((g,i) => L += '<div class="card q"><span class="n">'+(i+1)+'</span><div class="teams">'+g.a.map(id=>plTag(D,id)).join('')+'<b style="color:var(--sub);margin:0 6px">VS</b>'+g.b.map(id=>plTag(D,id)).join('')+'</div></div>'); }
+    let R = '<div class="tvqr"><div style="font-weight:900;font-size:18px">게스트 체크인</div><div class="qrbox" id="tvQr"></div><div style="color:var(--sub);font-size:13px">찍고 이름·급수 쓰기</div></div>';
+    R += '<h2>대기 명단 <span class="cnt">'+D.avail.length+'</span></h2><div class="wait">'+D.avail.map(p => '<span class="wc">'+esc(p.n)+lvBadge(p.lv)+'<span class="g">'+p.games+'</span></span>').join('')+'</div>';
+    $('#app').innerHTML = '<div class="tvw"><div>'+L+'</div><div>'+R+'</div></div>';
+    try { new QRCode($('#tvQr'), { text: link('d='+d), width:240, height:240, correctLevel: QRCode.CorrectLevel.M }); } catch(e) {}
+  };
+  Store.on('days/'+d, v => { day = v; render(); });
+  Store.on('club', v => { club = v || {}; render(); });
+  setInterval(render, 30000);
+}
+
+/* ---------- 어느 화면을 열지 ---------- */
+function route(){
+  const d = (P.get('d')||'').replace(/[^a-z0-9]/gi,'').slice(0,20);
+  const p = (P.get('p')||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);
+  if (d && P.has('tv')) tvBoot(d);
+  else if (d && p) myBoot(d, p);
+  else if (d) checkinBoot(d);
+  else adminBoot();
+}
+(function(){ const im = new Image(); let done = false; const go = ok => { if (done) return; done = true; CHAR_OK = ok; route(); }; im.onload = () => go(true); im.onerror = () => go(false); setTimeout(() => go(false), 2500); im.src = CONFIG.CHAR; })();
+</script>
+</body>
+</html>
