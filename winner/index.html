@@ -46,6 +46,11 @@ h2 .r{margin-left:auto}
 .el{font-size:11px;color:var(--sub);text-align:center;margin-top:3px}
 .pl{display:inline-flex;align-items:center;gap:3px;background:#f4f2f9;border-radius:8px;padding:2px 7px 2px 8px;font-weight:700;font-size:14px;white-space:nowrap;max-width:100%}
 .pl.me{background:#fff1bd}
+.dragging{opacity:.35}
+.dghost{position:fixed;z-index:60;pointer-events:none;background:#fff;border:2px solid var(--acc);border-radius:14px;padding:8px 10px;box-shadow:0 10px 28px rgba(80,60,160,.28);display:flex;flex-wrap:wrap;gap:4px;max-width:78vw;transform:translate(-50%,-110%) rotate(-2deg)}
+.court.drop{outline:3px dashed var(--acc);outline-offset:2px;background:#f3f0ff}
+.court.drop.no-drop{outline-color:#e58a9a;background:#fff2f4}
+[data-act=gameMenu]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .pl.ta{background:#ffdbe6;color:#9c2448}.pl.tb{background:#d6ecff;color:#1c5590}
 .pl.ta.me,.pl.tb.me{box-shadow:0 0 0 2.5px #ffc83d}
 .pl.ta .pg{color:#b8577a}.pl.tb .pg{color:#4f7fb0}
@@ -458,14 +463,14 @@ function viewPlay(D){
   let h = (A.club && A.club.notice && A.club.notice.t) ? '<div data-act="notice">'+noticeBox(A.club, true)+'</div>' : '';
   if (day.meta.date !== todayStr()) h += '<div class="card" style="background:#fff7e0;border-color:#f5d27a;margin-bottom:10px"><b>'+dateLabel(day.meta.date)+'에 연 모임이 아직 열려 있어요.</b><div style="height:8px"></div><button class="btn sub" data-act="closeAsk">마감하고 오늘 새로 열기</button></div>';
   h += '<div class="stat"><div><b>'+D.list.filter(p=>!p.off).length+'</b><span>참가</span></div><div><b>'+Object.keys(D.busy).filter(k=>D.busy[k].t==='c').length+'</b><span>게임 중</span></div><div><b>'+D.avail.length+'</b><span>대기</span></div><div><b>'+(D.list.length? D.gmin+'~'+D.gmax : '-')+'</b><span>게임 수</span></div></div>';
-  h += '<h2>코트<span class="r" style="font-weight:500">이름을 누르면 코트 옮기기</span></h2>';
+  h += '<h2>코트<span class="r" style="font-weight:500">게임을 꾹 눌러 끌면 코트 이동</span></h2>';
   courtKeys(day).forEach(k => {
     const g = (day.courts||{})[k];
-    if (g) h += '<div class="card court"><div class="no"><b>'+k.slice(1)+'</b><span>코트</span><div class="el">'+mins(g.at)+'분</div></div><div class="teams" data-act="gameMenu" data-k="'+k+'" data-t="c"><div class="tm">'+g.a.map(id=>plTag(D,id,0,'a')).join('')+'</div><div class="vs">VS</div><div class="tm">'+g.b.map(id=>plTag(D,id,0,'b')).join('')+'</div></div><button class="end" data-act="endAsk" data-k="'+k+'">게임<br>종료</button></div>';
-    else h += '<div class="card court empty"><div class="no"><b>'+k.slice(1)+'</b><span>코트</span></div><div class="msg">비어 있음</div>'+(D.qList.length?'<button class="mk" data-act="promote" data-k="'+k+'">다음 게임 넣기</button>':'')+'</div>';
+    if (g) h += '<div class="card court" data-ck="'+k+'"><div class="no"><b>'+k.slice(1)+'</b><span>코트</span><div class="el">'+mins(g.at)+'분</div></div><div class="teams" data-act="gameMenu" data-k="'+k+'" data-t="c"><div class="tm">'+g.a.map(id=>plTag(D,id,0,'a')).join('')+'</div><div class="vs">VS</div><div class="tm">'+g.b.map(id=>plTag(D,id,0,'b')).join('')+'</div></div><button class="end" data-act="endAsk" data-k="'+k+'">게임<br>종료</button></div>';
+    else h += '<div class="card court empty" data-ck="'+k+'"><div class="no"><b>'+k.slice(1)+'</b><span>코트</span></div><div class="msg">비어 있음</div>'+(D.qList.length?'<button class="mk" data-act="promote" data-k="'+k+'">다음 게임 넣기</button>':'')+'</div>';
   });
   if (D.qList.length) {
-    h += '<h2>다음 게임 <span class="cnt">'+D.qList.length+'</span><span class="r" style="font-weight:500">코트가 비면 순서대로 들어가요</span></h2>';
+    h += '<h2>다음 게임 <span class="cnt">'+D.qList.length+'</span><span class="r" style="font-weight:500">꾹 눌러 빈 코트로 끌어도 돼요</span></h2>';
     D.qList.forEach((g,i) => { h += '<div class="card q"><span class="n">'+(i+1)+'</span><div class="teams" data-act="gameMenu" data-k="'+g.k+'" data-t="q">'+g.a.map(id=>plTag(D,id,0,'a')).join('')+'<span class="vs" style="font-size:10px;color:var(--sub);font-weight:900">VS</span>'+g.b.map(id=>plTag(D,id,0,'b')).join('')+'</div><button class="x" data-act="cancelQ" data-k="'+g.k+'">✕</button></div>'; });
   }
   h += '<h2>대기 명단 <span class="cnt">'+D.avail.length+'</span><span class="r" style="font-weight:500">치는 순서대로</span></h2>';
@@ -528,13 +533,22 @@ function viewLog(D){
 /* ---------- 관리자 동작 ---------- */
 function dpath(p){ return 'days/'+A.dayId+'/'+p; }
 function placeGame(g, want){
-  const ck = (want && freeCourts(A.day).includes(want)) ? want : freeCourt(A.day); const gid = Store.key(); const t = now(); const u = {};
+  const ck = want === 'q' ? null : (want && freeCourts(A.day).includes(want)) ? want : freeCourt(A.day); const gid = Store.key(); const t = now(); const u = {};
   if (ck) u[dpath('courts/'+ck)] = { a:g.a, b:g.b, at:t, gid };
   else u[dpath('queue/'+gid)] = { a:g.a, b:g.b, at:t };
   return Store.update(u).then(() => toast(ck ? ck.slice(1)+'코트 게임 시작!' : '다음 게임으로 올려 두었어요'));
 }
 function teamPreview(D, g){
   return '<div class="card"><div class="tm" style="display:flex;gap:4px;flex-wrap:wrap">'+g.a.map(id=>plTag(D,id,0,'a')).join('')+'</div><div class="vs" style="font-size:11px;color:var(--sub);font-weight:900;margin:6px 0">VS</div><div class="tm" style="display:flex;gap:4px;flex-wrap:wrap">'+g.b.map(id=>plTag(D,id,0,'b')).join('')+'</div></div>';
+}
+/* 짜 둔 게임 미리보기: 팀 확인 + 코트 고르기 (모든 방식 공통) */
+function showPending(){
+  const D = derive(A.day), g = A.pending; if (!g) return;
+  const manual = A.mode === 'manual', ck = A.pendCourt && A.pendCourt !== 'q' ? A.pendCourt : null;
+  sheet('<h3>이렇게 짤까요?</h3>'+teamPreview(D,g)+courtPick('pendCourt','',ck)
+    + '<div style="height:10px"></div><div class="stack"><button class="btn y" data-act="confirmManual">'+(ck?ck.slice(1)+'코트에 넣기':'다음 게임으로 올리기')+'</button>'
+    + (ck ? '<button class="btn sub" data-act="queuePending">코트에 안 넣고 다음 게임으로 올리기</button>' : '')
+    + '<div class="two"><button class="btn sub" data-act="swapTeams">팀 바꾸기</button><button class="btn sub" data-act="cancelPending">'+(manual?'다시 고르기':'취소')+'</button></div></div>');
 }
 const ACT = {
   unlock(){ const v = ($('#pinIn')||{}).value||''; if (v === pinOf()) { localStorage.setItem(ADM_KEY, v); renderAdmin(); } else toast('번호가 달라요'); },
@@ -563,25 +577,42 @@ const ACT = {
   },
   make(){
     const D = derive(A.day);
+    let four;
     if (A.mode==='manual') {
       if (A.sel.length!==4) return;
-      const four = A.sel.map(id => Object.assign({ id }, D.people[id], { lv:+D.people[id].lv||4 }));
-      const hist = E.buildHist(D.logList);
-      const g = E.bestSplit(four, hist, A.swap);
-      A.pending = g;
-      if (!A.pendCourt || !freeCourts(A.day).includes(A.pendCourt)) A.pendCourt = freeCourt(A.day);
-      sheet('<h3>이렇게 짤까요?</h3>'+teamPreview(D,g)+courtPick('pendCourt','',A.pendCourt)+'<div style="height:10px"></div><div class="stack"><button class="btn y" data-act="confirmManual">'+(A.pendCourt?A.pendCourt.slice(1)+'코트에 넣기':'다음 게임으로 올리기')+'</button><div class="two"><button class="btn sub" data-act="swapTeams">팀 바꾸기</button><button class="btn sub" data-act="closeSheetSel">다시 고르기</button></div></div>');
+      four = A.sel.map(id => Object.assign({ id }, D.people[id], { lv:+D.people[id].lv||4 }));
+    } else {
+      const av = D.avail.map(p => ({ id:p.id, lv:p.lv, games:p.games, base:p.base||0, since:p.since||0 }));
+      const g0 = E.makeGame(av, A.mode, D.logList);
+      if (!g0) { toast('대기 명단에 4명 이상 있어야 해요'); return; }
+      /* 빈 코트가 없으면 고를 것도 없으니 바로 다음 게임으로 */
+      if (!freeCourt(A.day)) { placeGame(g0); return; }
+      A.pending = g0; A.pendFour = g0.a.concat(g0.b).map(id => Object.assign({ id }, D.people[id], { lv:+D.people[id].lv||4 })); A.swap = 0; A.pendCourt = freeCourt(A.day);
+      return showPending();
+    }
+    A.pendFour = four;
+    A.pending = E.bestSplit(four, E.buildHist(D.logList), A.swap);
+    if (!A.pendCourt || !freeCourts(A.day).includes(A.pendCourt)) A.pendCourt = freeCourt(A.day);
+    showPending();
+  },
+  swapTeams(){ A.swap = (A.swap+1)%3; const D = derive(A.day); if (A.pendFour) { A.pending = E.bestSplit(A.pendFour, E.buildHist(D.logList), A.swap); showPending(); } },
+  closeSheetSel(){ closeSheet(); },
+  cancelPending(){ A.pending = null; A.pendFour = null; A.pendCourt = null; closeSheet(); if (A.mode !== 'manual') renderAdmin(); },
+  confirmManual(){ const g = A.pending, ck = A.pendCourt; A.sel = []; A.pending = null; A.pendFour = null; A.pendCourt = null; closeSheet(); if (g) placeGame(g, ck); },
+  pendCourt(d){ A.pendCourt = d.to; showPending(); },
+  queuePending(){ A.pendCourt = 'q'; ACT.confirmManual(); },
+  dropTo(d){
+    if (!d.to || (d.t==='c' && d.k===d.to)) return;
+    const cs = A.day.courts || {}, other = cs[d.to];
+    if (d.t==='c' && other) {
+      const g = cs[d.k]; if (!g) return; const u = {};
+      u[dpath('courts/'+d.k)] = other; u[dpath('courts/'+d.to)] = g;
+      Store.update(u).then(() => toast(d.k.slice(1)+'코트와 '+d.to.slice(1)+'코트 게임을 바꿨어요'));
       return;
     }
-    const av = D.avail.map(p => ({ id:p.id, lv:p.lv, games:p.games, base:p.base||0, since:p.since||0 }));
-    const g = E.makeGame(av, A.mode, D.logList);
-    if (!g) { toast('대기 명단에 4명 이상 있어야 해요'); return; }
-    placeGame(g);
+    if (other) { toast(d.to.slice(1)+'코트는 게임 중이에요. 빈 코트에 놓아 주세요'); return; }
+    ACT.moveTo(d);
   },
-  swapTeams(){ A.swap = (A.swap+1)%3; ACT.make(); },
-  closeSheetSel(){ closeSheet(); },
-  confirmManual(){ const g = A.pending, ck = A.pendCourt; A.sel = []; A.pending = null; A.pendCourt = null; closeSheet(); if (g) placeGame(g, ck); },
-  pendCourt(d){ A.pendCourt = d.to; ACT.make(); },
   /* 게임을 다른 빈 코트로 옮기거나, 다음 게임을 골라 둔 코트에 바로 넣기 */
   moveTo(d){
     const g = d.t==='c' ? (A.day.courts||{})[d.k] : (A.day.queue||{})[d.k]; if (!g) { closeSheet(); return; }
@@ -724,7 +755,56 @@ const ACT = {
 function parseLv(s){ if (!s) return 4; s = s.toUpperCase(); if (s==='S'||s==='자강') return 1; if (s==='초심'||s==='E') return 6; const i = ['A','B','C','D'].indexOf(s); return i>=0 ? i+2 : 4; }
 function lvGrid(id, v){ return '<div class="lvgrid" id="'+id+'" data-v="'+v+'">'+[1,2,3,4,5,6].map(i=>'<button class="'+(i===v?'l'+i+' on':'')+'" data-v="'+i+'" data-act="lvPick">'+LVN[i]+'</button>').join('')+'</div>'; }
 
+/* ---------- 꾹 눌러 끌어서 코트 옮기기 (관리자) ---------- */
+const DRAG = { t:null, src:null, ghost:null, on:false, sx:0, sy:0, over:null, justDropped:0 };
+function dragTarget(x, y){ const el = document.elementFromPoint(x, y); return el && el.closest ? el.closest('[data-ck]') : null; }
+function dropOk(t, k, to){
+  if (!to || (t==='c' && k===to)) return false;
+  const busy = !!((A.day.courts||{})[to]);
+  return t==='c' ? true : !busy;   // 코트 게임끼리는 자리 바꾸기, 다음 게임은 빈 코트로만
+}
+function dragEnd(drop){
+  clearTimeout(DRAG.t);
+  if (DRAG.on) {
+    const src = DRAG.src, over = DRAG.over;
+    if (DRAG.ghost) DRAG.ghost.remove();
+    document.querySelectorAll('.dragging').forEach(e => e.classList.remove('dragging'));
+    document.querySelectorAll('.court.drop').forEach(e => e.classList.remove('drop','no-drop'));
+    DRAG.justDropped = Date.now();
+    if (drop && over && src) ACT.dropTo({ t:src.dataset.t, k:src.dataset.k, to:over.dataset.ck });
+  }
+  DRAG.on = false; DRAG.src = null; DRAG.ghost = null; DRAG.over = null;
+}
+document.addEventListener('pointerdown', e => {
+  if (!A.day) return;
+  const src = e.target.closest && e.target.closest('[data-act=gameMenu]'); if (!src) return;
+  DRAG.src = src; DRAG.sx = e.clientX; DRAG.sy = e.clientY; DRAG.on = false;
+  clearTimeout(DRAG.t);
+  DRAG.t = setTimeout(() => {
+    if (!DRAG.src) return;
+    DRAG.on = true; try { navigator.vibrate && navigator.vibrate(30); } catch(x) {}
+    const g = document.createElement('div'); g.className = 'dghost'; g.innerHTML = src.innerHTML; document.body.appendChild(g); DRAG.ghost = g;
+    g.style.left = DRAG.sx+'px'; g.style.top = DRAG.sy+'px';
+    (src.closest('.card') || src).classList.add('dragging');
+  }, 260);
+});
+document.addEventListener('pointermove', e => {
+  if (!DRAG.src) return;
+  if (!DRAG.on) { if (Math.abs(e.clientX-DRAG.sx) + Math.abs(e.clientY-DRAG.sy) > 10) { clearTimeout(DRAG.t); DRAG.src = null; } return; }
+  DRAG.ghost.style.left = e.clientX+'px'; DRAG.ghost.style.top = e.clientY+'px';
+  const over = dragTarget(e.clientX, e.clientY);
+  if (over !== DRAG.over) {
+    if (DRAG.over) DRAG.over.classList.remove('drop','no-drop');
+    DRAG.over = over;
+    if (over) { over.classList.add('drop'); if (!dropOk(DRAG.src.dataset.t, DRAG.src.dataset.k, over.dataset.ck)) over.classList.add('no-drop'); }
+  }
+});
+document.addEventListener('pointerup', () => dragEnd(true));
+document.addEventListener('pointercancel', () => dragEnd(false));
+document.addEventListener('touchmove', e => { if (DRAG.on) e.preventDefault(); }, { passive:false });
+document.addEventListener('contextmenu', e => { if (DRAG.src || DRAG.on) e.preventDefault(); });
 document.addEventListener('click', e => {
+  if (DRAG.justDropped && Date.now() - DRAG.justDropped < 400) { e.preventDefault(); e.stopPropagation(); return; }
   const el = e.target.closest('[data-act]'); if (!el) return;
   const f = G[el.dataset.act] || ACT[el.dataset.act]; if (f) { e.preventDefault(); f(el.dataset, el); }
 });
