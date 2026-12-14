@@ -293,7 +293,7 @@ const Store = (function(){
     },
     /* 한 번에 한 사람만: 값을 보고 바꾸는 사이에 다른 폰이 먼저 바꿨으면 취소(false) */
     txn(path, fn){
-      if (mode==='fb') return base.child(path).transaction(fn).then(r => r.committed).catch(err => { onErr(err); return false; });
+      if (mode==='fb') return base.child(path).transaction(fn).then(r => r.committed).catch(err => { console.warn(err); return 'err'; });
       const v = fn(getAt(path)); if (v === undefined) return Promise.resolve(false);
       setAt(path, v); localStorage.setItem(LK, JSON.stringify(tree)); notify(); return Promise.resolve(true);
     },
@@ -617,7 +617,7 @@ function applyU(day, u, pre){
   });
   return d;
 }
-function dayTxn(dayId, build){
+function dayTxn(dayId, build, local){
   let res = null, err = '';
   return Store.txn('days/'+dayId, day => {
     res = null; err = '';
@@ -625,7 +625,11 @@ function dayTxn(dayId, build){
     const r = build(day);
     if (!r || typeof r === 'string') { err = r || ''; return undefined; }
     res = r; return applyU(day, r.u, 'days/'+dayId+'/');
-  }).then(ok => { if (ok && res) { if (res.msg) toast(res.msg); return res; } if (err) toast(err); return null; });
+  }).then(ok => {
+    /* 서버가 한 번에 바꾸기를 거절하면(권한 설정 등) 이 폰이 본 화면 기준으로 바로 적용 */
+    if (ok === 'err') { const l = local && local(); const r = l && l.meta ? build(l) : null; if (!r || typeof r === 'string') { toast(r || '저장이 안 됐어요. 다시 눌러 주세요'); return null; } return Store.update(r.u).then(() => { if (r.msg) toast(r.msg); return r; }); }
+    if (ok && res) { if (res.msg) toast(res.msg); return res; } if (err) toast(err); return null;
+  });
 }
 /* 관리자 폰의 자동/방식 설정을 오늘 모임에 적어 두면 참가자가 게임 종료를 눌러도 같은 규칙으로 돌아감 */
 function syncAuto(){ if (!A.dayId || !A.day || !A.day.meta) return; const m = A.day.meta; if (m.auto === A.auto && m.mode === A.mode) return; const u = {}; u[dpath('meta/auto')] = A.auto; u[dpath('meta/mode')] = A.mode; Store.update(u); }
@@ -642,7 +646,7 @@ function placeGame(g, want){
     if (ck) u[P_('courts/'+ck)] = { a:g.a, b:g.b, at:t, gid }; else u[P_('queue/'+gid)] = { a:g.a, b:g.b, at:t };
     u[P_('seq')] = (+day.seq||0) + 1;
     return { u, msg: ck ? (want && want !== 'q' && want !== ck ? '그 코트는 방금 찼어요. '+ck.slice(1)+'코트로 넣었어요' : ck.slice(1)+'코트 게임 시작!') : '다음 게임으로 올려 두었어요' };
-  });
+  }, () => A.day);
 }
 function teamPreview(D, g){
   return '<div class="card"><div class="tm" style="display:flex;gap:4px;flex-wrap:wrap">'+g.a.map(id=>plTag(D,id,0,'a')).join('')+'</div><div class="vs" style="font-size:11px;color:var(--sub);font-weight:900;margin:6px 0">VS</div><div class="tm" style="display:flex;gap:4px;flex-wrap:wrap">'+g.b.map(id=>plTag(D,id,0,'b')).join('')+'</div></div>';
@@ -719,7 +723,7 @@ const ACT = {
         const c = day.courts||{}, g = c[d.k], o = c[d.to]; if (!g || !o) return '방금 바뀐 코트예요. 화면을 확인해 주세요';
         const u = {}; u['days/'+A.dayId+'/courts/'+d.k] = o; u['days/'+A.dayId+'/courts/'+d.to] = g;
         return { u, msg: d.k.slice(1)+'코트와 '+d.to.slice(1)+'코트 게임을 바꿨어요' };
-      });
+      }, () => A.day);
       return;
     }
     if (other) { toast(d.to.slice(1)+'코트는 게임 중이에요. 빈 코트에 놓아 주세요'); return; }
@@ -737,7 +741,7 @@ const ACT = {
       if (d.t==='c') { u[P_('courts/'+d.k)] = null; u[P_('courts/'+d.to)] = g; }
       else { u[P_('queue/'+d.k)] = null; u[P_('courts/'+d.to)] = { a:g.a, b:g.b, at:now(), gid:d.k }; }
       return { u, msg: d.to.slice(1)+'코트로 '+(d.t==='c'?'옮겼어요':'넣었어요') };
-    });
+    }, () => A.day);
   },
   endAsk(d){
     const D = derive(A.day); const g = (A.day.courts||{})[d.k]; if (!g) return;
@@ -746,7 +750,7 @@ const ACT = {
   end(d){
     closeSheet();
     const g = (A.day.courts||{})[d.k]; if (!g) return;
-    dayTxn(A.dayId, day => { const c = (day.courts||{})[d.k]; if (!c || String(c.at) !== String(g.at)) return '이미 끝난 게임이에요'; return endUpdate(A.dayId, day, d.k, d.w||'', A.auto, A.mode, 'admin'); });
+    dayTxn(A.dayId, day => { const c = (day.courts||{})[d.k]; if (!c || String(c.at) !== String(g.at)) return '이미 끝난 게임이에요'; return endUpdate(A.dayId, day, d.k, d.w||'', A.auto, A.mode, 'admin'); }, () => A.day);
   },
   promote(d){
     dayTxn(A.dayId, day => {
@@ -754,7 +758,7 @@ const ACT = {
       const next = derive(day).qList[0]; if (!next) return ''; const u = {}, P_ = x => 'days/'+A.dayId+'/'+x;
       u[P_('courts/'+d.k)] = { a:next.a, b:next.b, at:now(), gid:next.k }; u[P_('queue/'+next.k)] = null;
       return { u, msg: '' };
-    });
+    }, () => A.day);
   },
   cancelQ(d){ const u = {}; u[dpath('queue/'+d.k)] = null; Store.update(u).then(()=>toast('취소했어요. 4명이 대기로 돌아갔어요')); },
   gameMenu(d){
@@ -1163,7 +1167,7 @@ function myBoot(d, pid){
       const c = (cur.courts||{})[x.k]; if (!c || String(c.at) !== String(x.at)) return '이미 끝난 게임이에요';
       const m = cur.meta || {}; const r = endUpdate(d, cur, x.k, x.w, m.auto !== false, m.mode || 'level', pid);
       if (r) r.msg = '수고하셨어요! 대기 명단으로 돌아갔어요'; return r;
-    });
+    }, () => day);
   };
   G.myRest = () => { const p = day.people[pid]; if (!p) return; const D = derive(day); if (D.busy[pid]) return; const u = {}; if (p.off) reJoin(dp, day.people, pid, u, !!p.mid); else u[dp+pid+'/off'] = true; Store.update(u); };
   G.myLeave = () => { const D = derive(day); if (D.busy[pid]) { toast('게임이 끝난 뒤 퇴실할 수 있어요'); return; } if (!confirm('오늘 모임에서 퇴실할까요?')) return; const u = {}; u[dp+pid+'/off'] = true; u[dp+pid+'/left'] = now(); Store.update(u); };
