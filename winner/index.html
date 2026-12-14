@@ -18,7 +18,7 @@ input,select,textarea{font:inherit}
 .top .logo{width:62px;height:36px;display:grid;place-items:center;overflow:hidden;flex:none}
 .top .logo img{width:100%;height:100%;object-fit:contain}
 .top h1{font-size:17px;margin:0;font-weight:900;letter-spacing:-.3px;line-height:1.1}
-.top small{display:block;font-size:12px;color:var(--sub);font-weight:500}
+.top small{display:block;font-size:12px;color:var(--sub);font-weight:500;white-space:nowrap}
 .top .sp{flex:1}
 .ib{height:36px;min-width:36px;padding:0 10px;border-radius:10px;background:rgba(255,255,255,.75);color:var(--acc);font-weight:700;font-size:13px;box-shadow:0 1px 2px rgba(98,118,214,.12);display:inline-flex;align-items:center;gap:4px}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#9aa3b2}
@@ -138,7 +138,7 @@ textarea.field{height:120px;padding:10px 14px;font-size:15px}
 .win{color:var(--ok);font-weight:900;font-size:12px}
 .notice{background:linear-gradient(120deg,#fff4cf,#ffe6ef);border:1px solid #ffe0a6;border-radius:16px;padding:10px 12px;margin-bottom:10px;font-size:14px;line-height:1.5;cursor:pointer}
 .notice b{display:block;font-size:13px;color:#a0671a;margin-bottom:2px}
-.notice.sm{font-size:13.5px}
+.notice.nsm{font-size:13.5px}
 .manner{background:linear-gradient(140deg,#e9f9f1,#eef0ff);border:1.5px solid #bfe9d5;border-radius:20px;padding:14px 14px 12px;margin-bottom:12px}
 .manner .mh{font-size:19px;font-weight:900;color:#1d7a56;text-align:center;margin-bottom:6px}
 .manner ol{margin:0;padding-left:22px;line-height:1.75;font-size:14.5px;font-weight:500}
@@ -254,10 +254,10 @@ if (TRY && (P.has('reset') || !localStorage.getItem('wc_demo_0000'))) seedTry();
 if (TRY) {
   const b = document.createElement('div');
   const go = q => location.pathname + '?try=1' + q;
-  b.style.cssText = 'background:#3b3f63;color:#fff;font-size:12.5px;padding:7px 10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center';
-  const a = (h, t) => '<a href="'+h+'" style="color:#3b3f63;background:#ffe9a8;border-radius:999px;padding:3px 9px;font-weight:800;text-decoration:none">'+t+'</a>';
-  b.innerHTML = '<b style="margin-right:2px">체험판</b><span style="opacity:.85">이 폰에만 저장돼요</span>'
-    + a(go('&c=0000'),'관리자 화면') + a(go('&c=0000&d='+TRY_DAY+'&p=p1'),'참가자 화면') + a(go('&c=0000&board=1'),'현황판') + a(go('&reset=1&c=0000'),'처음부터');
+  b.style.cssText = 'background:#3b3f63;color:#fff;font-size:12px;padding:6px 8px;display:flex;gap:5px;align-items:center;white-space:nowrap;overflow-x:auto';
+  const a = (h, t) => '<a href="'+h+'" style="flex:none;color:#3b3f63;background:#ffe9a8;border-radius:999px;padding:3px 8px;font-weight:800;text-decoration:none">'+t+'</a>';
+  b.innerHTML = '<b style="flex:none;margin-right:auto">체험판</b>'
+    + a(go('&c=0000'),'관리자') + a(go('&c=0000&d='+TRY_DAY+'&p=p1'),'참가자') + a(go('&c=0000&board=1'),'현황판') + a(go('&reset=1&c=0000'),'처음부터');
   document.body.insertBefore(b, document.getElementById('app'));
   if (P.has('reset')) { P.delete('reset'); try { history.replaceState(null, '', location.pathname + '?' + P.toString()); } catch(e) {} }
 }
@@ -936,7 +936,7 @@ const DEFAULT_MANNER = ['게임 앞뒤로 서로 인사하기', '인·아웃 판
 function mannerList(club){ const t = club && club.manner; const a = t ? String(t).split('\n').map(x=>x.trim()).filter(Boolean) : []; return a.length ? a : DEFAULT_MANNER; }
 function noticeBox(club, small){
   const n = club && club.notice; if (!n || !n.t) return '';
-  return '<div class="notice'+(small?' sm':'')+'"><b>📢 공지</b><div>'+esc(n.t).replace(/\n/g,'<br>')+'</div></div>';
+  return '<div class="notice'+(small?' nsm':'')+'"><b>📢 공지</b><div>'+esc(n.t).replace(/\n/g,'<br>')+'</div></div>';
 }
 const BYE = '<div class="bye"><b>🎒 두고 가는 물건 없나요?</b><div>라켓 · 셔틀콕 · 물병 · 신발 · 겉옷 한 번 더 확인해 주세요.</div><b style="margin-top:8px">🧹 주변 정리도 부탁드려요</b><div>쓴 셔틀콕과 쓰레기는 정리하고, 앉았던 자리를 한 번 둘러봐 주세요.</div></div>';
 
