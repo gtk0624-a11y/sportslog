@@ -416,8 +416,9 @@ function adminBoot(){
         /* 호출 방송: 코트에 새 게임이 들어가면 관리자 폰이 이름과 코트를 읽어 줌 (화면 꺼진 사람도 들음) */
         const cs = (d && d.courts) || {}, sc = {}, calls = [];
         Object.keys(cs).sort().forEach(k => { const g = cs[k]; if (!g || !g.a) return; const id = String(g.gid || g.at); sc[id] = k;
-          if (A.seenCourt && A.seenCourt[id] !== k) { const ns = g.a.concat(g.b).map(x => ((d.people||{})[x]||{}).n).filter(Boolean).join(', '); calls.push((A.seenCourt[id] ? '코트가 바뀌었어요. ' : '게임 시작합니다. ')+ns+' 님, '+k.slice(1)+'번 코트로 가 주세요.'); } });
-        if (A.seenCourt && A.call && calls.length) Alarm.say(calls.join(' '));
+          if (A.seenCourt && A.seenCourt[id] !== k) { const ns = g.a.concat(g.b).map(x => ((d.people||{})[x]||{}).n).filter(Boolean).join(', '); calls.push((A.seenCourt[id] ? '코트가 바뀌었어요. ' : '')+voiceText(voiceCfg(A.club), ns, k.slice(1))); } });
+        const vc = voiceCfg(A.club); Alarm.rate = VOICE_RATE[vc.rate] || 0.95;
+        if (A.seenCourt && A.call && vc.on && calls.length) Alarm.say(calls.join(' '), vc.rep);
         A.seenCourt = sc;
         renderAdmin(); syncAuto();
       });
@@ -857,9 +858,28 @@ const ACT = {
   noticeGo(){ const t = ($('#nTxt').value||'').trim(); if (!t) { toast('공지 내용을 써 주세요'); return; } Store.update({ 'club/notice': { t, at: now() } }).then(()=>{ closeSheet(); toast('공지를 올렸어요'); }); },
   noticeDel(){ Store.update({ 'club/notice': null }).then(()=>{ closeSheet(); toast('공지를 내렸어요'); }); },
   mannerGo(){ const t = ($('#nMan').value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8).join('\n'); Store.update({ 'club/manner': t || null }).then(()=>{ toast('매너 약속을 저장했어요'); }); },
+  voiceSet(){
+    const v = voiceCfg(A.club); A.vDraft = Object.assign({}, v);
+    const seg = (k, opts) => '<div class="seg">'+opts.map(([val,t]) => '<button class="'+(String(A.vDraft[k])===String(val)?'on':'')+'" data-act="vPick" data-k="'+k+'" data-v="'+val+'">'+t+'</button>').join('')+'</div>';
+    sheet('<h3>🔊 음성 안내 설정</h3><p class="hint" style="margin-top:0">게임이 잡히면 참가자 폰과 관리자 폰(📣 켠 폰)이 읽어 주는 말이에요. 저장하면 클럽 모두에게 적용돼요.</p>'
+      + '<label class="chk" style="display:flex;gap:8px;align-items:center;font-weight:800"><input type="checkbox" id="vOn"'+(v.on?' checked':'')+'> 음성 안내 사용</label>'
+      + '<div class="lab">읽어 줄 문구 <span style="font-weight:500;color:var(--sub)">{이름} {코트} 자리에 바뀌어 들어가요</span></div><textarea id="vTpl" class="field" rows="2" maxlength="80" style="height:auto;padding:10px;line-height:1.4">'+esc(v.tpl)+'</textarea>'
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'+['게임 시작합니다. {이름} 님, {코트}번 코트로 가 주세요.','{이름} 님, {코트}번 코트 입장해 주세요.','{코트}번 코트 게임 시작! {이름} 님 나와 주세요.'].map(t=>'<button class="sm" data-act="vTplPick" data-v="'+esc(t)+'">'+esc(t.slice(0,14))+'…</button>').join('')+'</div>'
+      + '<label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="vTeam"'+(v.team?' checked':'')+'> 참가자 폰에서 「같은 팀은 ○○ 님이에요」도 말하기</label>'
+      + '<div class="lab">말 빠르기</div>'+seg('rate', [['s','천천히'],['n','보통'],['f','빠르게']])
+      + '<div class="lab">관리자 폰 호출 반복</div>'+seg('rep', [[1,'1번'],[2,'2번'],[3,'3번']])
+      + '<div style="height:12px"></div><div class="two"><button class="btn sub" data-act="vTest">▶ 들어 보기</button><button class="btn" data-act="vSave">저장</button></div>'
+      + '<p class="hint">참가자 각자 폰에서도 「🔊 목소리 안내」 버튼으로 자기 폰만 끌 수 있어요. 소리는 폰의 미디어 음량을 따라가요. 화면이 꺼진 폰은 소리를 못 내니, 체육관에서는 관리자 폰 📣 호출 방송을 켜 두세요.</p>');
+  },
+  vPick(d){ A.vDraft = A.vDraft || voiceCfg(A.club); const tpl = ($('#vTpl')||{}).value, on = ($('#vOn')||{}).checked, team = ($('#vTeam')||{}).checked; A.vDraft[d.k] = d.k==='rep' ? +d.v : d.v; document.querySelectorAll('#sheet [data-act=vPick][data-k='+d.k+']').forEach(b => b.classList.toggle('on', b.dataset.v === String(d.v))); if (tpl!=null) A.vDraft.tpl = tpl; A.vDraft.on = on; A.vDraft.team = team; },
+  vTplPick(d){ const t = $('#vTpl'); if (t) t.value = d.v; },
+  vRead(){ const v = Object.assign({}, A.vDraft || voiceCfg(A.club)); v.tpl = (($('#vTpl')||{}).value||'').trim(); v.on = !!($('#vOn')||{}).checked; v.team = !!($('#vTeam')||{}).checked; return v; },
+  vTest(){ const v = ACT.vRead(); if (!/\{이름\}|\{코트\}/.test(v.tpl)) { toast('문구에 {이름}이나 {코트}를 넣어 주세요'); return; } Alarm.rate = VOICE_RATE[v.rate] || 0.95; Alarm.say(voiceText(v, '김민욱, 박서준, 최유나, 임건우', '1'), 1); },
+  vSave(){ const v = ACT.vRead(); if (!/\{이름\}|\{코트\}/.test(v.tpl)) { toast('문구에 {이름}이나 {코트}를 넣어 주세요'); return; } Store.update({ 'club/voice': { on:v.on, tpl:v.tpl.slice(0,80), team:v.team, rate:v.rate, rep:+v.rep } }).then(() => { closeSheet(); toast('음성 안내를 저장했어요'); }); },
   settings(){
     const c = (A.day && A.day.meta && A.day.meta.courts) || (A.club && A.club.courts) || CONFIG.DEFAULT_COURTS;
     sheet('<h3>설정</h3><button class="btn y" data-act="hand">🔑 관리자 넘기기 (QR)</button><p class="hint" style="margin-bottom:6px">오늘 운동 온 다른 회원에게 관리를 맡길 때 써요. 번호를 몰라도 QR만 찍으면 돼요.</p>'+(A.dayId?'<button class="btn red" data-act="closeAsk">🏁 오늘 모임 마감 (초기화)</button><p class="hint" style="margin-bottom:6px">운동이 끝나면 눌러 주세요. 다음 모임은 빈 명단으로 시작해요.</p>':'')+(A.dayId?'<div class="lab" style="margin-top:0">오늘 코트 수</div><div class="seg">'+[1,2,3,4,5,6].map(i=>'<button class="'+(i==c?'on':'')+'" data-act="setCourts" data-v="'+i+'">'+i+'면</button>').join('')+'</div>':'')
+      + '<button class="btn sub" data-act="voiceSet" style="margin-top:4px">🔊 음성 안내 설정</button>'
       + '<div class="lab">클럽 이름</div><input id="sName" class="field" value="'+esc(clubName())+'" maxlength="16"><div class="lab">우리 클럽으로 볼 다른 이름 (쉼표로)</div><input id="sAlias" class="field" value="'+esc(aliasOf(A.club))+'" maxlength="60" placeholder="예: 위너, winner"><div class="lab">관리자 잠금 번호 (숫자 4자리 이상)</div><input id="sPin" class="field" inputmode="numeric" value="'+esc(pinOf())+'" maxlength="8"><div style="height:12px"></div><button class="btn" data-act="saveSet">저장</button>'
       + '<div class="card" style="margin-top:12px;background:var(--accs);border-color:#dfe3ff"><b>클럽 코드 '+esc(ROOM)+'</b><div class="hint" style="margin-top:2px">다른 운영진 폰에서는 첫 화면 「클럽 코드로 들어가기」에 이 코드와 잠금 번호를 넣으면 같이 관리할 수 있어요.</div></div>'
       + '<div style="height:8px"></div><button class="btn sub" data-act="lock">이 폰에서 관리자 잠그기</button><div style="height:8px"></div><button class="btn sub" data-act="switchClub">다른 클럽으로 가기</button>'
@@ -941,6 +961,11 @@ document.addEventListener('change', e => {
 const G = {};
 const DEFAULT_MANNER = ['게임 앞뒤로 서로 인사하기', '인·아웃 판정은 정직하게, 애매하면 상대에게 양보', '셔틀콕은 네트 위로 상대에게 건네기', '파트너 실수는 탓하지 말고 격려하기', '게임이 끝나면 다음 사람에게 바로 코트 비워 주기'];
 function mannerList(club){ const t = club && club.manner; const a = t ? String(t).split('\n').map(x=>x.trim()).filter(Boolean) : []; return a.length ? a : DEFAULT_MANNER; }
+/* ---------- 음성 안내 설정 (관리자 ⚙ → 🔊 음성 안내, 클럽 전체에 적용) ---------- */
+const VOICE_DEF = { on:true, tpl:'게임 시작합니다. {이름} 님, {코트}번 코트로 가 주세요.', team:true, rate:'n', rep:2 };
+const VOICE_RATE = { s:0.8, n:0.95, f:1.15 };
+function voiceCfg(club){ const v = Object.assign({}, VOICE_DEF, (club && club.voice) || {}); if (!/\{이름\}|\{코트\}/.test(v.tpl||'')) v.tpl = VOICE_DEF.tpl; v.rep = Math.min(3, Math.max(1, +v.rep||1)); return v; }
+function voiceText(v, names, court){ return String(v.tpl).replace(/\{이름\}/g, names).replace(/\{코트\}/g, court); }
 function noticeBox(club, small){
   const n = club && club.notice; if (!n || !n.t) return '';
   return '<div class="notice'+(small?' nsm':'')+'"><b>📢 공지</b><div>'+esc(n.t).replace(/\n/g,'<br>')+'</div></div>';
@@ -1058,7 +1083,7 @@ const Alarm = {
     localStorage.setItem('wc_alert', '1');
     try { const C = window.AudioContext || window.webkitAudioContext; if (C) { this.ctx = this.ctx || new C(); await this.ctx.resume(); this.beep(1); } } catch(e) {}
     if (navigator.vibrate) navigator.vibrate(80);
-    this.say('알림을 켰어요. 게임이 잡히면 목소리로 알려 드릴게요');
+    if (this.voiceOn()) this.say('알림을 켰어요. 게임이 잡히면 목소리로 알려 드릴게요');
     this.keepAwake();
     if (this.canNotify()) {
       try { this.reg = await navigator.serviceWorker.register('sw.js'); } catch(e) {}
@@ -1079,19 +1104,20 @@ const Alarm = {
     for (let i = 0; i < (n||3); i++) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = i%2 ? 988 : 784; const t = c.currentTime + i*0.28; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+0.24); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+0.26); }
   },
   /* 목소리 안내: 폰에 들어 있는 한국어 읽어 주기 기능 사용 (안 되는 폰은 띠링 소리만) */
-  say(text){
+  rate: 0.95,
+  say(text, times){
     try {
       if (!text || !('speechSynthesis' in window)) return;
       const S = window.speechSynthesis; S.cancel();
-      const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = 0.95; u.pitch = 1.05; u.volume = 1;
-      const v = (S.getVoices()||[]).find(x => /^ko/i.test(x.lang)); if (v) u.voice = v;
-      S.speak(u);
+      const v = (S.getVoices()||[]).find(x => /^ko/i.test(x.lang));
+      for (let i = 0; i < (times||1); i++) { const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = this.rate; u.pitch = 1.05; u.volume = 1; if (v) u.voice = v; S.speak(u); }
     } catch(e) {}
   },
+  voiceOn(){ return localStorage.getItem('wc_voice') !== '0'; },
   fire(title, body, voice){
     if (navigator.vibrate) navigator.vibrate([300,120,300,120,300]);
     this.beep(3);
-    this.voice = voice || title; setTimeout(() => this.say(this.voice), 900);
+    this.voice = this.voiceOn() ? (voice || '') : ''; if (this.voice) setTimeout(() => this.say(this.voice), 900);
     this.pop(title, body);
     const base = document.title; let k = 0; clearInterval(this.ft); this.ft = setInterval(() => { document.title = (k++%2) ? base : '🏸 '+title; if (k > 12) { clearInterval(this.ft); document.title = base; } }, 800);
     if (this.canNotify() && Notification.permission === 'granted' && this.reg) {
@@ -1109,7 +1135,7 @@ Alarm.pop = function(title, body){
   const close = () => { clearInterval(this.rt); el.remove(); if (navigator.vibrate) navigator.vibrate(0); try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch(e) {} };
   el.querySelector('button').onclick = close;
   document.body.appendChild(el);
-  this.rt = setInterval(() => { if (++n > 15 || !document.getElementById('wcPop')) { clearInterval(this.rt); return; } if (navigator.vibrate) navigator.vibrate([300,120,300]); this.beep(2); if (n % 3 === 0) setTimeout(() => this.say(this.voice), 700); }, 4000);
+  this.rt = setInterval(() => { if (++n > 15 || !document.getElementById('wcPop')) { clearInterval(this.rt); return; } if (navigator.vibrate) navigator.vibrate([300,120,300]); this.beep(2); if (n % 3 === 0 && this.voice) setTimeout(() => this.say(this.voice), 700); }, 4000);
 };
 
 function myBoot(d, pid){
@@ -1130,14 +1156,14 @@ function myBoot(d, pid){
       $('#app').innerHTML = h + '<div class="card"><div class="hero"><div class="char">'+charImg(true)+'</div><h2>퇴실했어요</h2><p>'+esc(me.n)+' 님, 오늘 '+(me.games||0)+'게임 수고하셨어요!</p></div>'+BYE+'<div style="height:12px"></div><button class="btn sub" data-act="myBack">잘못 눌렀어요, 다시 들어가기</button></div><div class="foot">'+COPY+'</div></main>';
       lastState = 'left'; return;
     }
-    const b = D.busy[pid]; let box = '', state = '', msg = null;
+    const b = D.busy[pid]; let box = '', state = '', msg = null; const vc = voiceCfg(club); Alarm.rate = VOICE_RATE[vc.rate] || 0.95;
     if (b && b.t==='c') {
       const g = day.courts[b.k]; const mine = g.a.includes(pid) ? 'a' : 'b'; const other = mine==='a' ? 'b' : 'a';
-      state = 'c'+b.k+g.at; msg = [b.k.slice(1)+'코트로 가세요!', '같은 팀 '+g[mine].filter(x=>x!==pid).map(id=>nm(D,id)).join('')+' · 상대 '+g[other].map(id=>nm(D,id)).join(', '), '게임 시작합니다. '+me.n+' 님, '+b.k.slice(1)+'번 코트로 가 주세요. 같은 팀은 '+g[mine].filter(x=>x!==pid).map(id=>nm(D,id)).join(', ')+' 님이에요.'];
+      state = 'c'+b.k+g.at; msg = [b.k.slice(1)+'코트로 가세요!', '같은 팀 '+g[mine].filter(x=>x!==pid).map(id=>nm(D,id)).join('')+' · 상대 '+g[other].map(id=>nm(D,id)).join(', '), vc.on ? voiceText(vc, me.n, b.k.slice(1))+(vc.team ? ' 같은 팀은 '+g[mine].filter(x=>x!==pid).map(id=>nm(D,id)).join(', ')+' 님이에요.' : '') : ''];
       box = '<div class="big play"><div class="k">지금 바로!</div><div class="v">'+b.k.slice(1)+'코트로 가세요</div><div class="mlab">우리 팀</div><div class="mt">'+g[mine].map(id=>plTag(D,id,pid,mine)).join('')+'</div><div class="mlab">상대 팀</div><div class="mt">'+g[other].map(id=>plTag(D,id,pid,other)).join('')+'</div><button class="myend" data-act="myEndAsk">🏁 우리 게임 끝났어요</button></div>';
     } else if (b && b.t==='q') {
       const g = day.queue[b.k]; const mine = g.a.includes(pid) ? 'a' : 'b'; const other = mine==='a' ? 'b' : 'a';
-      state = 'q'+b.k; msg = ['다음 게임에 잡혔어요', '코트가 비면 바로 들어가요. 몸 풀고 기다려 주세요', me.n+' 님, 다음 게임에 잡혔어요. 몸 풀고 기다려 주세요.'];
+      state = 'q'+b.k; msg = ['다음 게임에 잡혔어요', '코트가 비면 바로 들어가요. 몸 풀고 기다려 주세요', vc.on ? me.n+' 님, 다음 게임에 잡혔어요. 몸 풀고 기다려 주세요.' : ''];
       box = '<div class="big next"><div class="k">다음 게임 '+(b.i+1)+'번째</div><div class="v">곧 들어가요</div><div class="mlab">코트가 비면 순서대로 들어갑니다</div><div class="mlab">우리 팀</div><div class="mt">'+g[mine].map(id=>plTag(D,id,pid,mine)).join('')+'</div><div class="mlab">상대 팀</div><div class="mt">'+g[other].map(id=>plTag(D,id,pid,other)).join('')+'</div></div>';
     } else if (me.off) {
       state = 'off'; box = '<div class="big rest"><div class="k">잠시 쉬는 중</div><div class="v">휴식</div><div class="mlab">다시 칠 준비가 되면 아래 「다시 치기」를 눌러 주세요</div></div>';
@@ -1148,7 +1174,7 @@ function myBoot(d, pid){
     if (lastState && state !== lastState && msg && (state[0]==='c' || (state[0]==='q' && lastState[0]!=='c'))) Alarm.fire(msg[0], msg[1], msg[2]);
     lastState = state;
     const nt = club && club.notice && club.notice.at;
-    if (lastNotice !== null && nt && nt !== lastNotice) Alarm.fire('관리자 공지', club.notice.t, '관리자 공지가 왔어요. 화면을 확인해 주세요.');
+    if (lastNotice !== null && nt && nt !== lastNotice) Alarm.fire('관리자 공지', club.notice.t, voiceCfg(club).on ? '관리자 공지가 왔어요. 화면을 확인해 주세요.' : '');
     lastNotice = nt || 0;
     const myGames = D.logList.filter(g => g.a.includes(pid) || g.b.includes(pid));
     let alarmCard = '';
@@ -1158,7 +1184,7 @@ function myBoot(d, pid){
     else if (Alarm.inKakao()) alarmCard = '<div class="alarm on">🔔 알림 켜짐 (목소리·진동·소리)<span>카카오톡 안에서는 화면을 켜 둬야 해요. 화면이 꺼져도 알림창을 받으려면 <a href="kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)+'">크롬으로 열기</a></span></div>';
     else alarmCard = '<div class="alarm on">🔔 알림 켜짐<span>이 화면을 닫지 말고 두세요. 화면이 꺼진 지 오래되면 조금 늦을 수 있어요.</span></div>';
     h += noticeBox(club, true);
-    h += '<div class="card" style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="width:86px;height:48px;flex:none">'+charImg(true)+'</div><div style="flex:1;min-width:0"><b style="font-size:19px">'+esc(me.n)+'</b> '+lvBadge(me.lv)+' '+(me.g?clubTag(me):'<i class="gt mem">회원</i>')+'<div class="meta" style="font-size:13px;color:var(--sub)">'+dateLabel(day.meta.date)+'</div></div><div style="text-align:center"><b style="font-size:26px;color:var(--acc)">'+(me.games||0)+'</b><div style="font-size:11px;color:var(--sub)">게임</div></div></div>' + box + alarmCard;
+    h += '<div class="card" style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="width:86px;height:48px;flex:none">'+charImg(true)+'</div><div style="flex:1;min-width:0"><b style="font-size:19px">'+esc(me.n)+'</b> '+lvBadge(me.lv)+' '+(me.g?clubTag(me):'<i class="gt mem">회원</i>')+'<div class="meta" style="font-size:13px;color:var(--sub)">'+dateLabel(day.meta.date)+'</div></div><div style="text-align:center"><b style="font-size:26px;color:var(--acc)">'+(me.games||0)+'</b><div style="font-size:11px;color:var(--sub)">게임</div></div></div>' + box + alarmCard + (Alarm.on() && voiceCfg(club).on ? '<div style="text-align:right;margin:-4px 0 10px"><button class="sm" data-act="myVoice">'+(Alarm.voiceOn()?'🔊 목소리 안내 켜짐':'🔇 목소리 안내 꺼짐')+'</button></div>' : '');
     h += boardHTML(day, D, pid);
     h += '<h2>오늘 내 게임</h2><div class="card">' + (myGames.length ? myGames.slice().reverse().map(g => { const mine = g.a.includes(pid)?'a':'b'; const other = mine==='a'?'b':'a'; const res = g.w ? (g.w===mine?'<span class="win">승</span>':'<span class="meta" style="color:var(--bad);font-weight:900;font-size:12px">패</span>') : ''; return '<div class="row"><div class="nm lg" style="white-space:normal">'+(n => esc(n)+josa(n,'과','와'))(g[mine].filter(x=>x!==pid).map(id=>nm(D,id)).join(''))+' 한 팀 <span class="meta">vs '+g[other].map(id=>esc(nm(D,id))).join('·')+'</span></div>'+res+'</div>'; }).join('') : '<div class="hint" style="padding:6px 0">아직 친 게임이 없어요</div>') + '</div>';
     const busy = !!b;
@@ -1168,6 +1194,7 @@ function myBoot(d, pid){
     $('#app').innerHTML = h;
   };
   const dp = 'days/'+d+'/people/';
+  G.myVoice = () => { const on = !Alarm.voiceOn(); localStorage.setItem('wc_voice', on?'1':'0'); if (on) Alarm.say('목소리 안내를 켰어요'); else { try { speechSynthesis.cancel(); } catch(e) {} } render(); toast(on ? '🔊 목소리 안내 켬' : '🔇 목소리 안내 끔 (소리·진동은 그대로)'); };
   G.myAlarm = async () => { await Alarm.enable(); render(); toast('알림을 켰어요'); };
   G.myEndAsk = () => {
     const D = derive(day); const b = D.busy[pid]; if (!b || b.t!=='c') return;
