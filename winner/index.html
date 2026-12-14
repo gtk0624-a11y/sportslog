@@ -738,7 +738,7 @@ function checkinBoot(d){
       + (isMem ? '' : '<input id="ciClub" class="field" style="margin-top:8px" maxlength="16" placeholder="소속 클럽 이름 (예: 하늘클럽)" value="'+esc(G.clubDraft||'')+'"><div class="chips" style="margin-top:8px"><button class="chip" data-act="ciClubSet" data-v="개인">클럽 없음</button></div>')
       + '<div class="lab">이름</div><input id="ciName" class="field" maxlength="12" placeholder="이름" value="'+esc(G.nameDraft||'')+'">'
       + '<div class="lab">급수</div>'+lvGrid('ciLv', G.lvDraft||0)
-      + '<div style="height:16px"></div><button class="btn y" data-act="ciJoin">참가 등록</button>'
+      + '<div style="height:16px"></div><button class="btn y" data-act="ciJoin">참가 등록</button><p class="hint" style="text-align:center;color:var(--acc);font-weight:700">🔔 등록하면 게임 알림이 자동으로 켜져요. 화면을 켜 둔 채로 기다려 주세요.</p>'
       + '<p class="hint">'+(isMem ? esc(club)+' 회원으로 등록돼요. 다른 클럽에서 왔으면 「게스트」를 눌러 주세요.' : '다른 클럽 이름을 쓰면 게스트로 들어가요. '+esc(club)+' 회원이면 위에서 「회원」을 눌러 주세요.')+' 연락처는 받지 않아요.</p></div>';
     const inMid = {}; Object.values(st.people||{}).forEach(p => { if (p.mid && !p.off) inMid[p.mid] = 1; });
     const mem = Object.keys(st.members||{}).map(id=>Object.assign({id},st.members[id])).sort((a,b)=>a.n.localeCompare(b.n,'ko'));
@@ -752,16 +752,19 @@ function checkinBoot(d){
     const ci = $('#ciClub'); if (ci) ci.oninput = () => G.clubDraft = ci.value;
     const ok = $('#ciOk'); if (ok) ok.onchange = () => G.ok = ok.checked;
   };
-  let first = true;
-  Store.on('days/'+d+'/meta', v => { st.meta = v; render(); });
-  Store.on('days/'+d+'/people', v => { st.people = v || {}; if (first || (mine && st.people[mine])) render(); first = false; });
-  Store.on('members', v => { st.members = v || {}; if (!typing()) render(); });
-  Store.on('guests', v => { st.guests = v || {}; if (!typing()) render(); });
-  Store.on('club', v => { st.club = v || {}; if (!typing()) render(); });
+  let first = true; const offs = [];
+  offs.push(Store.on('days/'+d+'/meta', v => { st.meta = v; render(); }));
+  offs.push(Store.on('days/'+d+'/people', v => { st.people = v || {}; if (first || (mine && st.people[mine])) render(); first = false; }));
+  offs.push(Store.on('members', v => { st.members = v || {}; if (!typing()) render(); }));
+  offs.push(Store.on('guests', v => { st.guests = v || {}; if (!typing()) render(); }));
+  offs.push(Store.on('club', v => { st.club = v || {}; if (!typing()) render(); }));
   G.lvPick = (x, el) => { G.lvDraft = +x.v; ACT.lvPick(x, el); };
   G.ciClubSet = x => { G.clubDraft = x.v; const c = $('#ciClub'); if (c) c.value = x.v; };
   G.ciWho = x => { const ni = $('#ciName'); if (ni) G.nameDraft = ni.value; const ci = $('#ciClub'); if (ci) G.clubDraft = ci.value; G.who = x.v; render(); };
-  const go = pid => { localStorage.setItem('wc_me_'+d, pid); location.replace(link('d='+d+'&p='+pid)); };
+  // 등록 버튼을 누른 순간 알림(소리·진동·화면 켜짐)을 같이 켜고, 페이지를 새로 열지 않고 내 게임 화면으로 바꿔요.
+  // (새로 열면 앱 안 브라우저에서 소리가 다시 잠겨요)
+  const go = pid => { localStorage.setItem('wc_me_'+d, pid); offs.forEach(f => { try { f && f(); } catch(e) {} }); try { history.replaceState(null, '', link('d='+d+'&p='+pid)); myBoot(d, pid); window.scrollTo(0, 0); } catch(e) { location.replace(link('d='+d+'&p='+pid)); } };
+  const alarmOn = () => { try { Alarm.enable(); } catch(e) {} };
   const needOk = () => { if ($('#ciOk') && $('#ciOk').checked) return true; toast('매너 게임 약속에 체크해 주세요'); const m = $('.manner'); if (m) { m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake'); m.scrollIntoView({ behavior:'smooth', block:'center' }); } return false; };
   G.ciJoin = () => {
     const club = (st.club && st.club.name) || CONFIG.CLUB;
@@ -770,6 +773,7 @@ function checkinBoot(d){
     if (!cl) { toast('소속 클럽을 써 주세요 (없으면 「클럽 없음」)'); return; }
     if (!lv) { toast('급수를 골라 주세요'); return; }
     if (!needOk()) return;
+    alarmOn();
     const r = planJoin('days/'+d+'/people/', st.people, st.members, st.club, n, lv, cl, st.guests);
     if (r.err) { toast(r.err); return; }
     Store.update(r.u).then(() => go(r.pid));
@@ -777,6 +781,7 @@ function checkinBoot(d){
   G.ciGs = x => {
     const g = st.guests[x.id]; if (!g) return;
     if (!needOk()) return;
+    alarmOn();
     const dp = 'days/'+d+'/people/';
     const ex = Object.keys(st.people).find(k => st.people[k].gs === x.id || (st.people[k].g && st.people[k].n === g.n && normClub(st.people[k].cl) === normClub(g.cl)));
     if (ex) { const u = {}; reJoin(dp, st.people, ex, u, false); Store.update(u).then(() => go(ex)); return; }
@@ -788,6 +793,7 @@ function checkinBoot(d){
   G.ciMem = x => {
     const m = st.members[x.id]; if (!m) return;
     if (!needOk()) return;
+    alarmOn();
     const dp = 'days/'+d+'/people/';
     const ex = Object.keys(st.people).find(k => st.people[k].mid === x.id);
     if (ex) { const u = {}; reJoin(dp, st.people, ex, u, true); Store.update(u).then(() => go(ex)); return; }
@@ -818,6 +824,7 @@ const Alarm = {
     } catch(e) {}
   },
   async enable(){
+    localStorage.setItem('wc_alert', '1');
     try { const C = window.AudioContext || window.webkitAudioContext; if (C) { this.ctx = this.ctx || new C(); await this.ctx.resume(); this.beep(1); } } catch(e) {}
     if (navigator.vibrate) navigator.vibrate(80);
     this.keepAwake();
@@ -904,7 +911,7 @@ function myBoot(d, pid){
     let alarmCard = '';
     const chromeUrl = 'intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;end';
     if (!Alarm.on()) alarmCard = '<button class="alarm'+(Alarm.inApp()?' big':'')+'" data-act="myAlarm">🔔 게임 잡히면 알림 받기<span>'+(Alarm.inApp()?'꼭 눌러 주세요! 이 화면을 띄워 두면 소리·진동·팝업으로 알려 드려요':'누르면 진동·소리로 알려 드려요')+'</span></button>';
-    else if (Alarm.inApp() && !Alarm.inKakao()) alarmCard = '<div class="alarm on">🔔 알림 켜짐 · 화면 꺼짐 방지 중<span>밴드 안에서도 이 화면만 띄워 두면 소리·진동·팝업으로 알려 드려요. 폰을 잠그거나 다른 앱으로 가면 못 받아요.'+(Alarm.android()?' 폰을 잠가도 받으려면 <a href="'+esc(chromeUrl)+'">크롬으로 열기</a>':'')+'</span></div>';
+    else if (Alarm.inApp() && !Alarm.inKakao()) alarmCard = '<div class="alarm on">🔔 알림 켜짐 · 화면 꺼짐 방지 중<span>밴드 안에서도 이 화면만 띄워 두면 소리·진동·팝업으로 알려 드려요. 폰을 잠그거나 다른 앱으로 가면 못 받아요. 다시 들어왔다면 화면을 한 번 눌러 주세요.'+(Alarm.android()?' 폰을 잠가도 받으려면 <a href="'+esc(chromeUrl)+'">크롬으로 열기</a>':'')+'</span></div>';
     else if (Alarm.inKakao()) alarmCard = '<div class="alarm on">🔔 알림 켜짐 (진동·소리)<span>카카오톡 안에서는 화면을 켜 둬야 해요. 화면이 꺼져도 알림창을 받으려면 <a href="kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)+'">크롬으로 열기</a></span></div>';
     else alarmCard = '<div class="alarm on">🔔 알림 켜짐<span>이 화면을 닫지 말고 두세요. 화면이 꺼진 지 오래되면 조금 늦을 수 있어요.</span></div>';
     h += noticeBox(club, true);
