@@ -55,6 +55,7 @@ h2 .r{margin-left:auto}
 .q .x{color:var(--sub);font-size:20px;width:32px;height:32px}
 .wait{display:flex;flex-wrap:wrap;gap:6px}
 .wc{display:flex;align-items:center;gap:5px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:6px 9px;font-weight:700;min-height:40px}
+.pl .pg{font-size:11px;color:var(--sub);font-weight:700;margin-left:1px}
 .wc .g{font-size:12px;color:var(--sub);font-weight:700;background:#f4f2f9;border-radius:6px;padding:0 5px}
 .wc .o{font-size:11px;color:var(--sub);font-weight:500}
 .wc.sel{border-color:var(--acc);background:var(--accs);box-shadow:0 0 0 2px #cfd6ff inset}
@@ -94,7 +95,7 @@ textarea.field{height:120px;padding:10px 14px;font-size:15px}
 .lvgrid button.on{border-color:currentColor;box-shadow:0 0 0 1.5px currentColor inset}
 .lab{font-size:13px;color:var(--sub);font-weight:700;margin:14px 2px 6px}
 .hint{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.5}
-.foot{text-align:center;color:#a1a8b5;font-size:11px;padding:18px 0 6px}
+.foot{text-align:center;color:#a1a8b5;font-size:12px;padding:18px 0 6px;white-space:normal;word-break:keep-all;line-height:1.5}
 #sheetBg{position:fixed;inset:0;background:rgba(46,49,80,.35);z-index:20;display:none}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;display:none;background:#fff;border-radius:22px 22px 0 0;max-height:88vh;overflow:auto;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
 #sheet h3{margin:0 0 12px;font-size:18px;font-weight:900}
@@ -266,13 +267,13 @@ function derive(day){
   const qList = Object.keys(queue).map(k => Object.assign({ k }, queue[k])).sort((a,b) => a.at - b.at);
   qList.forEach((g,i) => g.a.concat(g.b).forEach(p => busy[p] = { t:'q', k:g.k, i }));
   const logList = Object.keys(log).map(k => Object.assign({ id:k }, log[k])).sort((a,b) => (a.e||0) - (b.e||0));
-  const wins = {};
-  logList.forEach(g => { if (g.w && g[g.w]) g[g.w].forEach(p => wins[p] = (wins[p]||0)+1); });
+  const wins = {}, losses = {};
+  logList.forEach(g => { if (g.w && g[g.w]) { g[g.w].forEach(p => wins[p] = (wins[p]||0)+1); const lo = g.w === 'a' ? 'b' : 'a'; (g[lo]||[]).forEach(p => losses[p] = (losses[p]||0)+1); } });
   const list = Object.keys(people).map(id => Object.assign({ id }, people[id], { games: people[id].games||0, lv: +people[id].lv||4 }));
   const avail = E.fairSort(list.filter(p => !p.off && !busy[p.id]).map(p => Object.assign({}, p, { since: p.since||0 })));
   const active = list.filter(p => !p.off);
   const gs = active.map(p => p.games);
-  return { people, courts, queue, qList, logList, busy, list, avail, wins,
+  return { people, courts, queue, qList, logList, busy, list, avail, wins, losses,
     gmin: gs.length ? Math.min(...gs) : 0, gmax: gs.length ? Math.max(...gs) : 0 };
 }
 function nm(D, id){ const p = D.people[id]; return p ? p.n : '(나감)'; }
@@ -326,7 +327,7 @@ function guestList(guests){ return Object.keys(guests||{}).map(id => Object.assi
 function clubTag(p){ return p.g ? '<i class="gt">'+esc(p.cl && p.cl!=='개인' ? p.cl : '게스트')+'</i>' : ''; }
 function plTag(D, id, meId){
   const p = D.people[id]; if (!p) return '<span class="pl">(나감)</span>';
-  return '<span class="pl'+(id===meId?' me':'')+'">'+esc(p.n)+lvBadge(p.lv)+(p.g?'<i class="gt">게</i>':'')+'</span>';
+  return '<span class="pl'+(id===meId?' me':'')+'">'+esc(p.n)+lvBadge(p.lv)+(p.g?'<i class="gt">게</i>':'')+'<span class="pg">'+(p.games||0)+'</span></span>';
 }
 function courtKeys(day){
   const n = (day && day.meta && day.meta.courts) || CONFIG.DEFAULT_COURTS;
@@ -408,7 +409,11 @@ function renderAdmin(){
   app.innerHTML = topBar(dateLabel(meta.date)+' · 코트 '+(meta.courts||CONFIG.DEFAULT_COURTS)+'면', right)
     + '<main>'+body+'<div class="foot">'+COPY+(Store.mode()==='fb'?'':' · 체험판(이 기기에만 저장)')+'</div></main>'
     + '<div class="dock"><div class="in">'+dock+'</div></div>';
+  padDock();
 }
+/* 아래 고정 버튼(독) 높이만큼 본문 아래를 비워서 맨 아래 글이 가려지지 않게 함 */
+function padDock(){ const dk = $('.dock'), m = $('main'); if (dk && m) m.style.paddingBottom = (dk.offsetHeight + 24) + 'px'; }
+window.addEventListener('resize', padDock);
 
 function renderStart(){
   const right = '<button class="ib" data-act="settings">⚙</button>';
@@ -444,7 +449,7 @@ function viewPlay(D){
     h += '<div class="wait">';
     D.avail.forEach(p => {
       const s = A.sel.indexOf(p.id);
-      h += '<button class="wc'+(s>=0?' sel':'')+(p.games===D.gmin?' low':'')+'" data-act="pick" data-id="'+p.id+'">'+(s>=0?'<b style="color:var(--acc)">'+(s+1)+'</b>':'')+esc(p.n)+lvBadge(p.lv)+(p.g?'<i class="gt">게</i>':'')+'<span class="g">'+p.games+'</span></button>';
+      h += '<button class="wc'+(s>=0?' sel':'')+(p.games===D.gmin?' low':'')+'" data-act="pick" data-id="'+p.id+'">'+(s>=0?'<b style="color:var(--acc)">'+(s+1)+'</b>':'')+esc(p.n)+lvBadge(p.lv)+(p.g?'<i class="gt">게</i>':'')+'<span class="g">'+p.games+'게임</span></button>';
     });
     h += '</div>';
     if (A.mode==='manual') h += '<p class="hint">수동: 대기 명단에서 4명을 누르면 급수 합이 비슷하게 팀이 나뉘어요. 다시 누르면 빠집니다.</p>';
@@ -481,10 +486,11 @@ function viewPeople(D){
 }
 
 function viewLog(D){
-  let h = '<h2>오늘 게임 수 <span class="r" style="font-weight:500">적은 사람이 위</span></h2><div class="card">';
+  let h = '<h2>사람별 게임 수 <span class="r" style="font-weight:500">적은 사람이 위</span></h2><div class="card">';
   if (!D.list.length) h += '<div class="hint" style="padding:8px 0">아직 기록이 없어요</div>';
-  E.fairSort(D.list).forEach(p => { h += '<div class="row"><div class="nm">'+esc(p.n)+' '+lvBadge(p.lv)+(p.g?' <i class="gt">게</i>':'')+(p.off?' <span class="meta">빠짐</span>':'')+'</div><div class="meta">'+(D.wins[p.id]||0)+'승</div><b style="width:52px;text-align:right">'+p.games+'게임</b></div>'; });
-  h += '</div><h2>끝난 게임 <span class="cnt">'+D.logList.length+'</span></h2><div class="card">';
+  E.fairSort(D.list).forEach(p => { const w = D.wins[p.id]||0, l = D.losses[p.id]||0; h += '<div class="row"><div class="nm">'+esc(p.n)+' '+lvBadge(p.lv)+(p.g?' <i class="gt">게</i>':'')+(p.off?' <span class="meta">'+(p.left?'퇴실':'쉼')+'</span>':'')+'</div><div class="meta">'+(w||l ? w+'승 '+l+'패' : '')+'</div><b style="width:56px;text-align:right">'+p.games+'게임</b></div>'; });
+  h += '</div><p class="hint">승패는 게임 종료 때 이긴 팀을 누른 게임만 세요. 안 눌러도 게임 수는 그대로 올라가요.</p>';
+  h += '<h2>끝난 게임 <span class="cnt">'+D.logList.length+'</span></h2><div class="card">';
   if (!D.logList.length) h += '<div class="hint" style="padding:8px 0">아직 끝난 게임이 없어요</div>';
   D.logList.slice().reverse().forEach(g => {
     const t = new Date(g.e); const team = (k) => g[k].map(id=>esc(nm(D,id))).join('·') + (g.w===k?' <span class="win">승</span>':'');
@@ -551,7 +557,7 @@ const ACT = {
   confirmManual(){ const g = A.pending; A.sel = []; A.pending = null; closeSheet(); if (g) placeGame(g); },
   endAsk(d){
     const D = derive(A.day); const g = (A.day.courts||{})[d.k]; if (!g) return;
-    sheet('<h3>'+d.k.slice(1)+'코트 게임 종료</h3>'+teamPreview(D,g)+'<div style="height:10px"></div><div class="lab" style="margin-top:0">이긴 팀을 누르면 승리도 기록돼요 (안 눌러도 됨)</div><div class="two"><button class="btn sub" data-act="end" data-k="'+d.k+'" data-w="a">위 팀 승</button><button class="btn sub" data-act="end" data-k="'+d.k+'" data-w="b">아래 팀 승</button></div><div style="height:8px"></div><button class="btn" data-act="end" data-k="'+d.k+'" data-w="">그냥 종료</button>');
+    sheet('<h3>'+d.k.slice(1)+'코트 게임 종료</h3>'+teamPreview(D,g)+'<div style="height:10px"></div><button class="btn" data-act="end" data-k="'+d.k+'" data-w="">게임 종료</button><div class="lab">승패도 남기려면 (선택)</div><div class="two"><button class="btn sub" data-act="end" data-k="'+d.k+'" data-w="a">위 팀 승</button><button class="btn sub" data-act="end" data-k="'+d.k+'" data-w="b">아래 팀 승</button></div>');
   },
   end(d){
     const g = (A.day.courts||{})[d.k]; if (!g) { closeSheet(); return; }
@@ -896,7 +902,7 @@ function boardHTML(day, D, meId){
   });
   if (D.qList.length) { h += '<h2>다음 게임 <span class="cnt">'+D.qList.length+'</span></h2>'; D.qList.forEach((g,i) => h += '<div class="card q'+(meId && g.a.concat(g.b).includes(meId)?' mine':'')+'"><span class="n">'+(i+1)+'</span><div class="teams">'+g.a.map(id=>plTag(D,id,meId)).join('')+'<b style="color:var(--sub);margin:0 4px;font-size:11px">VS</b>'+g.b.map(id=>plTag(D,id,meId)).join('')+'</div></div>'); }
   h += '<h2>대기 순서 <span class="cnt">'+D.avail.length+'</span><span class="r" style="font-weight:500">앞사람부터 들어가요</span></h2>';
-  h += D.avail.length ? '<div class="wait">'+D.avail.map((p,i) => '<span class="wc'+(p.id===meId?' sel':'')+'"><span class="o">'+(i+1)+'</span>'+esc(p.n)+lvBadge(p.lv)+'<span class="g">'+p.games+'</span></span>').join('')+'</div>' : '<div class="empty-note">대기 중인 사람이 없어요</div>';
+  h += D.avail.length ? '<div class="wait">'+D.avail.map((p,i) => '<span class="wc'+(p.id===meId?' sel':'')+'"><span class="o">'+(i+1)+'</span>'+esc(p.n)+lvBadge(p.lv)+'<span class="g">'+p.games+'게임</span></span>').join('')+'</div>' : '<div class="empty-note">대기 중인 사람이 없어요</div>';
   return h;
 }
 /* 대기 예상: 끝난 게임 평균 시간과 코트 수로 대충 계산 */
