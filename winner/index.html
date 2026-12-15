@@ -607,6 +607,12 @@ function viewPlay(D){
   let h = (A.club && A.club.notice && A.club.notice.t) ? '<div data-act="notice">'+noticeBox(A.club, true)+'</div>' : '';
   if (day.meta.date !== todayStr()) h += '<div class="card" style="background:#fff7e0;border-color:#f5d27a;margin-bottom:10px"><b>'+dateLabel(day.meta.date)+'에 연 모임이 아직 열려 있어요.</b><div style="height:8px"></div><button class="btn sub" data-act="closeAsk">마감하고 오늘 새로 열기</button></div>';
   if (A.lastEnd && now() - A.lastEnd.t < 5*60*1000) h += '<div class="card" style="background:#eafaf2;border-color:#bfe9d3;margin-bottom:10px;padding:10px 12px;font-weight:700;color:#125c3f">🏁 '+esc(A.lastEnd.n)+' 님이 '+A.lastEnd.c+'코트 게임 종료를 눌렀어요 <span class="meta" style="font-weight:500">'+mins(A.lastEnd.t)+'분 전</span></div>';
+  /* 관리자도 운동하러 온 사람: 내 상태를 맨 위에 보여 주고, 아직 등록 전이면 바로 등록 버튼 */
+  { const me = localStorage.getItem('wc_me_'+A.dayId), mp = me && D.people[me];
+    if (!mp) h += '<button class="btn y" data-act="meJoin" style="margin-bottom:10px">🏸 나도 운동하기 (이름만 등록하면 같이 게임에 들어가요)</button>';
+    else { const b = D.busy[me]; const rank = D.avail.findIndex(p => p.id === me) + 1;
+      const txt = b ? (b.t==='c' ? '<b style="color:var(--acc)">'+b.k.slice(1)+'코트</b>에서 게임 중' : '<b style="color:var(--acc)">다음 게임</b>에 잡혔어요 ('+(b.i+1)+'번째)') : mp.off ? '쉬는 중' : '대기 <b style="color:var(--acc)">'+rank+'번째</b>';
+      h += '<div class="card" style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:8px 12px"><div style="flex:1;min-width:0"><b>'+esc(mp.n)+'</b> '+lvBadge(mp.lv)+sxBadge(mp.sx)+' <span class="meta" style="font-size:13px">내 상태: '+txt+' · '+(mp.games||0)+'게임</span></div><a class="sm" style="display:grid;place-items:center;text-decoration:none;color:var(--acc)" href="'+esc(link('d='+A.dayId+'&p='+me))+'">내 게임 화면</a></div>'; } }
   h += '<div class="stat"><div><b>'+D.list.filter(p=>!p.off).length+'</b><span>참가</span></div><div><b>'+Object.keys(D.busy).filter(k=>D.busy[k].t==='c').length+'</b><span>게임 중</span></div><div><b>'+D.avail.length+'</b><span>대기</span></div><div><b>'+(D.list.length? D.gmin+'~'+D.gmax : '-')+'</b><span>게임 수</span></div></div>';
   h += '<h2>코트<span class="r" style="font-weight:500">게임을 꾹 눌러 끌면 코트 이동</span></h2>';
   courtKeys(day).forEach(k => {
@@ -632,7 +638,8 @@ function viewPlay(D){
 }
 
 function viewPeople(D){
-  let h = '<h2>오늘 참가 <span class="cnt">'+D.list.length+'</span></h2><div class="card">';
+  let h = '<button class="btn y" data-act="meJoin" style="margin-bottom:6px">🏸 나도 운동하기 (관리자도 게임에 들어가요)</button>';
+  h += '<h2>오늘 참가 <span class="cnt">'+D.list.length+'</span></h2><div class="card">';
   if (!D.list.length) h += '<div class="hint" style="padding:8px 0">아직 아무도 없어요</div>';
   E.fairSort(D.list).sort((a,b)=>(a.off?1:0)-(b.off?1:0)).forEach(p => {
     const st = D.busy[p.id] ? (D.busy[p.id].t==='c' ? '게임 중' : '다음 게임') : (p.off ? '쉼' : '대기');
@@ -784,6 +791,18 @@ const ACT = {
     if (!A.pendCourt || !freeCourts(A.day).includes(A.pendCourt)) A.pendCourt = freeCourt(A.day);
     if (!freeCourt(A.day)) { const g = A.pending; A.pending = null; A.pendFour = null; placeGame(g); return; }
     showPending();
+  },
+  /* 관리자도 같은 사람으로 오늘 명단에 등록 → 「내 게임」 화면(알림)을 열 수 있게 함 */
+  meJoin(){
+    const mine = localStorage.getItem('wc_me_'+A.dayId), p = mine && (A.day.people||{})[mine];
+    if (p) { sheet('<h3>이미 등록돼 있어요</h3><p class="hint" style="margin-top:0">'+esc(p.n)+' 님으로 오늘 명단에 있어요. 게임이 잡히면 알림을 받으려면 「내 게임」 화면을 열어 두세요.</p><a class="btn y" style="display:grid;place-items:center;text-decoration:none" href="'+esc(link('d='+A.dayId+'&p='+mine))+'">내 게임 화면 열기</a><div style="height:8px"></div><button class="btn sub" data-act="closeSheetSel">닫기</button>'); return; }
+    sheet('<h3>나도 운동하기</h3><p class="hint" style="margin-top:0">관리자도 대기 명단에 들어가 순서대로 게임을 쳐요.</p><input id="meName" class="field" placeholder="이름" maxlength="12"><div class="lab">급수</div>'+lvGrid('meLv',0)+'<div class="lab">성별</div>'+sxGrid('meSx','')+'<div style="height:14px"></div><button class="btn y" data-act="meJoinGo">등록하고 내 게임 열기</button>');
+  },
+  meJoinGo(){
+    const n = ($('#meName').value||'').trim(), lv = +($('#meLv').dataset.v||0), sx = ($('#meSx').dataset.v||'');
+    if (!n) { toast('이름을 써 주세요'); return; } if (!lv) { toast('급수를 골라 주세요'); return; } if (!sx) { toast('성별을 골라 주세요'); return; }
+    const r = planJoin(dpath('people/'), A.day.people, A.members, A.club, n, lv, clubName(), A.guests, sx); if (r.err) { toast(r.err); return; }
+    Store.update(r.u).then(() => { localStorage.setItem('wc_me_'+A.dayId, r.pid); closeSheet(); location.href = link('d='+A.dayId+'&p='+r.pid); });
   },
   wv(d){ WV = d.v; localStorage.setItem('wc_wv', d.v); RER(); },
   gx(d){ A.gx = d.v; localStorage.setItem('wc_gx', d.v); renderAdmin(); syncAuto(); toast(d.v==='mix' ? '혼복 우선: 한 팀에 남·여가 한 명씩 되게 짜요 (성별을 모르는 사람은 신경 안 써요)' : d.v==='same' ? '동성 우선: 남복·여복이 되게 짜요 (안 되면 섞여요)' : '남녀 상관없이 짜요'); },
@@ -1331,6 +1350,7 @@ function myBoot(d, pid){
     const busy = !!b;
     h += '<div class="two" style="margin-top:12px"><button class="btn sub" data-act="myRest"'+(busy?' disabled':'')+'>'+(me.off?'다시 치기':'잠깐 쉬기')+'</button><button class="btn red" data-act="myLeave"'+(busy?' disabled':'')+'>퇴실하기</button></div>';
     if (busy) h += '<p class="hint" style="text-align:center">게임 중이거나 다음 게임에 잡혀 있을 땐 쉬기·퇴실을 못 눌러요.</p>';
+    if (localStorage.getItem(ADM_KEY) && localStorage.getItem(ADM_KEY) === ((club && club.pin) || (IS_HOME ? CONFIG.DEFAULT_PIN : ''))) h += '<a class="btn sub" style="display:grid;place-items:center;text-decoration:none;margin-top:10px" href="'+esc(link(''))+'">⚙ 관리자 화면으로 돌아가기</a>';
     h += '<p class="hint" style="text-align:center">이 화면은 오늘만 쓰는 내 전용 주소예요. 창을 닫았다면 QR을 다시 찍으면 돌아와요.</p><div class="foot">'+COPY+'</div></main>';
     $('#app').innerHTML = h;
   };
