@@ -61,6 +61,12 @@ h2 .r{margin-left:auto}
 .sx.m{background:#d9e8ff;color:#1c5fb0}.sx.f{background:#ffdbe9;color:#c0306b}
 .sxgrid button.on[data-v=m]{background:#d9e8ff;color:#1c5fb0}.sxgrid button.on[data-v=f]{background:#ffdbe9;color:#c0306b}
 .sxsel{width:46px;padding:0 2px}
+.wvbar{margin:0 0 8px}.wvbar button{height:30px;font-size:13px}
+.wg{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:8px}
+.wg.wm{border-color:#bcd6ff;background:#f6faff}.wg.wf{border-color:#ffc9de;background:#fff7fa}
+.wgh{display:flex;align-items:center;gap:6px;font-weight:900;margin-bottom:6px}.wgh .gc{margin-left:auto;font-size:12px;font-weight:700;color:var(--sub)}
+.wgs{font-size:12px;font-weight:800;color:var(--sub);margin:6px 0 4px;display:flex;align-items:center;gap:6px}
+.gbtn{height:28px;font-size:12px;background:var(--accs);color:var(--acc);margin:0 0 6px}.wgs .gbtn{margin:0 0 0 auto}
 .seg.gxrow{margin-bottom:6px}.seg.gxrow button{height:30px;font-size:13px}
 .court.empty.off{background:#f1f0f4}.court.empty.off .msg{font-weight:700}
 .court .mk.sm2{background:#fff;border:1.5px solid var(--line);color:var(--sub);height:36px;padding:0 10px;font-size:13px}
@@ -243,6 +249,31 @@ function sxBadge(x){ return x==='m' ? '<i class="sx m">남</i>' : x==='f' ? '<i 
 function sxGrid(id, v){ return '<div class="seg sxgrid" id="'+id+'" data-v="'+(v||'')+'"><button class="'+(v==='m'?'on':'')+'" data-v="m" data-act="sxPick">남</button><button class="'+(v==='f'?'on':'')+'" data-v="f" data-act="sxPick">여</button></div>'; }
 function sxSel(kind, id, v){ return '<select class="lvsel sxsel" data-chg="'+kind+'" data-id="'+id+'"><option value="">성별</option><option value="m"'+(v==='m'?' selected':'')+'>남</option><option value="f"'+(v==='f'?' selected':'')+'>여</option></select>'; }
 function withSx(o, x){ if (x) o.sx = x; return o; }
+/* 대기 명단 보기: order(치는 순서) | lv(급수별, 안에서 남·여) | sx(남·여별, 안에서 급수 순). 이 폰에만 저장 */
+let WV = localStorage.getItem('wc_wv') || 'order';
+let RER = () => {};
+function wvBar(){ return '<div class="seg wvbar">'+[['order','순서대로'],['lv','급수별'],['sx','성별로']].map(([k,t]) => '<button class="'+(WV===k?'on':'')+'" data-act="wv" data-v="'+k+'">'+t+'</button>').join('')+'</div>'; }
+function waitGroups(list, chip, admin){
+  /* list: 치는 순서대로 정렬된 대기 명단, chip(p, i): 사람 한 칸 HTML (i = 치는 순서 0부터) */
+  const items = list.map((p, i) => ({ p, i }));
+  if (WV === 'order') return '<div class="wait">'+items.map(x => chip(x.p, x.i)).join('')+'</div>';
+  const cnt = a => { const m = a.filter(x => x.p.sx==='m').length, f = a.filter(x => x.p.sx==='f').length; return '<span class="gc">'+a.length+'명'+(m||f ? ' · 남 '+m+' 여 '+f : '')+'</span>'; };
+  const gb = (lv, sx, n) => admin && n >= 1 ? '<button class="sm gbtn" data-act="grp" data-lv="'+lv+'" data-sx="'+sx+'">이 그룹으로 게임'+(n<4?' ('+n+'명, 부족분은 가까운 사람)':'')+'</button>' : '';
+  const box = (title, arr, cls, sxk) => arr.length ? '<div class="wg'+(cls||'')+'"><div class="wgh">'+title+cnt(arr)+'</div>'+gb(0, sxk, arr.length)+'<div class="wait">'+arr.map(x => chip(x.p, x.i)).join('')+'</div></div>' : '';
+  const sxs = [['m','남자'],['f','여자'],['','성별 미입력']];
+  let h = '';
+  if (WV === 'lv') {
+    [1,2,3,4,5,6].forEach(v => {
+      const a = items.filter(x => (+x.p.lv||4) === v); if (!a.length) return;
+      const subs = sxs.map(([k,t]) => ({ k, t, a: a.filter(x => (x.p.sx||'') === k) })).filter(z => z.a.length);
+      h += '<div class="wg"><div class="wgh">'+lvBadge(v)+(v===1?' 자강':v===6?'':' 급')+cnt(a)+'</div>'
+        + subs.map(z => '<div class="wgs">'+(subs.length>1 || admin ? z.t+' '+z.a.length : '')+(admin ? gb(v, z.k, z.a.length) : '')+'</div><div class="wait">'+z.a.map(x => chip(x.p, x.i)).join('')+'</div>').join('')+'</div>';
+    });
+  } else {
+    sxs.forEach(([k,t]) => { const a = items.filter(x => (x.p.sx||'') === k).sort((x,y) => (+x.p.lv||4)-(+y.p.lv||4) || x.i-y.i); h += box(t, a, k==='m'?' wm':k==='f'?' wf':'', k); });
+  }
+  return h;
+}
 /* 쉬는 코트: 오늘 모임 meta/off/c1=true 이면 새 게임을 넣지 않아요 (치고 있는 게임은 끝까지 해요) */
 function isOff(day, k){ return !!(day && day.meta && day.meta.off && day.meta.off[k]); }
 function offCount(day){ const n = (day && day.meta && day.meta.courts) || CONFIG.DEFAULT_COURTS; return Object.keys((day && day.meta && day.meta.off) || {}).filter(k => day.meta.off[k] && +k.slice(1) <= n).length; }
@@ -414,6 +445,7 @@ function courtKeys(day){
 const A = { club:null, members:{}, guests:{}, cur:null, dayId:null, day:null, offDay:null, tab:'play', mode:localStorage.getItem('wc_mode')||'level', gx:localStorage.getItem('wc_gx')||'any', auto:localStorage.getItem('wc_auto')!=='0', call:localStorage.getItem('wc_call')!=='0', sel:[], conn:null, swap:0 };
 
 function adminBoot(){
+  RER = () => renderAdmin();
   Store.on('club', v => { A.club = v || {}; renderAdmin(); });
   Store.on('members', v => { A.members = v || {}; renderAdmin(); });
   Store.on('guests', v => { A.guests = v || {}; renderAdmin(); });
@@ -547,15 +579,13 @@ function viewPlay(D){
     h += '<h2>다음 게임 <span class="cnt">'+D.qList.length+'</span><span class="r" style="font-weight:500">꾹 눌러 빈 코트로 끌어도 돼요</span></h2>';
     D.qList.forEach((g,i) => { h += '<div class="card q"><span class="n">'+(i+1)+'</span><div class="teams" data-act="gameMenu" data-k="'+g.k+'" data-t="q">'+g.a.map(id=>plTag(D,id,0,'a')).join('')+'<span class="vs" style="font-size:10px;color:var(--sub);font-weight:900">VS</span>'+g.b.map(id=>plTag(D,id,0,'b')).join('')+'</div><button class="x" data-act="cancelQ" data-k="'+g.k+'">✕</button></div>'; });
   }
-  h += '<h2>대기 명단 <span class="cnt">'+D.avail.length+'</span><span class="r" style="font-weight:500">치는 순서대로</span></h2>';
+  h += '<h2>대기 명단 <span class="cnt">'+D.avail.length+'</span><span class="r" style="font-weight:500">'+(WV==='order'?'치는 순서대로':'작은 숫자가 먼저 칠 사람')+'</span></h2>';
   if (!D.avail.length) h += '<div class="empty-note">'+(D.list.length ? '모두 게임 중이에요' : 'QR을 띄워 참가 등록을 받거나, 「👥 명단」에서 회원 출석을 눌러 주세요')+'</div>';
   else {
-    h += '<div class="wait">';
-    D.avail.forEach(p => {
+    h += wvBar() + waitGroups(D.avail, (p, i) => {
       const s = A.sel.indexOf(p.id);
-      h += '<button class="wc'+(s>=0?' sel':'')+(p.games===D.gmin?' low':'')+'" data-act="pick" data-id="'+p.id+'">'+(s>=0?'<b style="color:var(--acc)">'+(s+1)+'</b>':'')+esc(p.n)+lvBadge(p.lv)+sxBadge(p.sx)+(p.g?'<i class="gt">게</i>':'')+'<span class="g">'+p.games+'게임</span></button>';
-    });
-    h += '</div>';
+      return '<button class="wc'+(s>=0?' sel':'')+(p.games===D.gmin?' low':'')+'" data-act="pick" data-id="'+p.id+'">'+(s>=0?'<b style="color:var(--acc)">'+(s+1)+'</b>':(WV!=='order'?'<span class="o">'+(i+1)+'</span>':''))+esc(p.n)+lvBadge(p.lv)+sxBadge(p.sx)+(p.g?'<i class="gt">게</i>':'')+'<span class="g">'+p.games+'게임</span></button>';
+    }, true);
     if (A.mode==='manual') h += '<p class="hint">수동: 대기 명단에서 4명을 누르면 급수 합이 비슷하게 팀이 나뉘어요. 다시 누르면 빠집니다.</p>';
   }
   return h;
@@ -694,6 +724,28 @@ const ACT = {
   unlock(){ const v = ($('#pinIn')||{}).value||''; if (v === pinOf()) { localStorage.setItem(ADM_KEY, v); renderAdmin(); } else toast('번호가 달라요'); },
   tab(d){ A.tab = d.v; renderAdmin(); window.scrollTo(0,0); },
   mode(d){ A.mode = d.v; A.sel = []; localStorage.setItem('wc_mode', d.v); renderAdmin(); syncAuto(); },
+  /* 대기 명단의 한 그룹(급수·성별)으로 게임 짜기. 4명이 안 되면 같은 성별·가까운 급수 순으로 채움 */
+  grp(d){
+    const D = derive(A.day), lv = +d.lv || 0, sx = d.sx || '';
+    const mk = p => ({ id:p.id, lv:p.lv, sx:p.sx||'', games:p.games, base:p.base||0, since:p.since||0 });
+    const inG = p => (!lv || p.lv === lv) && (p.sx||'') === sx;
+    const grp = D.avail.filter(inG).map(mk);
+    let four;
+    if (grp.length >= 4) { const g0 = E.makeGame(grp, A.mode === 'random' ? 'random' : 'level', D.logList, null, 'any'); if (!g0) { toast('게임을 짤 수 없어요'); return; } four = g0.a.concat(g0.b).map(id => grp.find(p => p.id === id)); }
+    else {
+      const ctr = grp.reduce((a,p) => a + p.lv, 0) / Math.max(1, grp.length) || 3;
+      const rest = D.avail.filter(p => !inG(p)).map(mk).sort((a,b) => (((a.sx===sx)?0:1) - ((b.sx===sx)?0:1)) || (Math.abs(a.lv-ctr) - Math.abs(b.lv-ctr)));
+      four = grp.concat(rest).slice(0, 4);
+      if (four.length < 4) { toast('대기 명단이 4명 이상 있어야 해요'); return; }
+    }
+    const ids = four.map(p => p.id);
+    A.pendFour = ids.map(id => Object.assign({ id }, D.people[id], { lv:+D.people[id].lv||4 }));
+    A.swap = 0; A.pending = E.bestSplit(A.pendFour, E.buildHist(D.logList), 0, A.gx);
+    if (!A.pendCourt || !freeCourts(A.day).includes(A.pendCourt)) A.pendCourt = freeCourt(A.day);
+    if (!freeCourt(A.day)) { const g = A.pending; A.pending = null; A.pendFour = null; placeGame(g); return; }
+    showPending();
+  },
+  wv(d){ WV = d.v; localStorage.setItem('wc_wv', d.v); RER(); },
   gx(d){ A.gx = d.v; localStorage.setItem('wc_gx', d.v); renderAdmin(); syncAuto(); toast(d.v==='mix' ? '혼복 우선: 한 팀에 남·여가 한 명씩 되게 짜요 (성별을 모르는 사람은 신경 안 써요)' : d.v==='same' ? '동성 우선: 남복·여복이 되게 짜요 (안 되면 섞여요)' : '남녀 상관없이 짜요'); },
   courtOff(d){
     closeSheet(); const k = d.k, busy = !!(A.day.courts||{})[k]; const u = {}; u[dpath('meta/off/'+k)] = true;
@@ -1259,6 +1311,7 @@ function myBoot(d, pid){
   G.myRest = () => { const p = day.people[pid]; if (!p) return; const D = derive(day); if (D.busy[pid]) return; const u = {}; if (p.off) reJoin(dp, day.people, pid, u, !!p.mid); else u[dp+pid+'/off'] = true; Store.update(u); };
   G.myLeave = () => { const D = derive(day); if (D.busy[pid]) { toast('게임이 끝난 뒤 퇴실할 수 있어요'); return; } if (!confirm('오늘 모임에서 퇴실할까요?')) return; const u = {}; u[dp+pid+'/off'] = true; u[dp+pid+'/left'] = now(); Store.update(u); };
   G.myBack = () => { const u = {}; reJoin(dp, day.people, pid, u, !!day.people[pid].mid); Store.update(u); };
+  RER = render;
   Store.on('days/'+d, v => { day = v; render(); });
   Store.on('club', v => { club = v || {}; render(); });
   setInterval(render, 30000);
@@ -1279,7 +1332,7 @@ function boardHTML(day, D, meId){
   });
   if (D.qList.length) { h += '<h2>다음 게임 <span class="cnt">'+D.qList.length+'</span></h2>'; D.qList.forEach((g,i) => h += '<div class="card q'+(meId && g.a.concat(g.b).includes(meId)?' mine':'')+'"><span class="n">'+(i+1)+'</span><div class="teams">'+g.a.map(id=>plTag(D,id,meId,'a')).join('')+'<b style="color:var(--sub);margin:0 4px;font-size:11px">VS</b>'+g.b.map(id=>plTag(D,id,meId,'b')).join('')+'</div></div>'); }
   h += '<h2>대기 순서 <span class="cnt">'+D.avail.length+'</span><span class="r" style="font-weight:500">앞사람부터 들어가요</span></h2>';
-  h += D.avail.length ? '<div class="wait">'+D.avail.map((p,i) => '<span class="wc'+(p.id===meId?' sel':'')+'"><span class="o">'+(i+1)+'</span>'+esc(p.n)+lvBadge(p.lv)+sxBadge(p.sx)+'<span class="g">'+p.games+'게임</span></span>').join('')+'</div>' : '<div class="empty-note">대기 중인 사람이 없어요</div>';
+  h += D.avail.length ? wvBar() + waitGroups(D.avail, (p,i) => '<span class="wc'+(p.id===meId?' sel':'')+'"><span class="o">'+(i+1)+'</span>'+esc(p.n)+lvBadge(p.lv)+sxBadge(p.sx)+'<span class="g">'+p.games+'게임</span></span>') : '<div class="empty-note">대기 중인 사람이 없어요</div>';
   return h;
 }
 /* 대기 예상: 끝난 게임 평균 시간과 코트 수로 대충 계산 */
@@ -1307,6 +1360,7 @@ function tvBoot(d){
     h += '<div style="height:14px"></div><a class="btn y" style="display:grid;place-items:center;text-decoration:none" href="'+esc(link('d='+d))+'">나도 참가 등록하기</a><div class="foot">'+COPY+'</div></main>';
     $('#app').innerHTML = h;
   };
+  RER = render;
   Store.on('days/'+d, v => { day = v; render(); });
   Store.on('cur', c => { if (c && c !== d) location.replace(link('d='+c+'&tv=1')); });
   Store.on('club', v => { club = v || {}; render(); });
