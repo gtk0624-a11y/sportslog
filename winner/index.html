@@ -51,16 +51,29 @@ h2 .r{margin-left:auto}
 .court.drop{outline:3px dashed var(--acc);outline-offset:2px;background:#f3f0ff}
 .court.drop.no-drop{outline-color:#e58a9a;background:#fff2f4}
 [data-act=gameMenu]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.pl.ta{background:#ffdbe6;color:#9c2448}.pl.tb{background:#d6ecff;color:#1c5590}
+.pl.ta{background:#e3f6ec;color:#17623f}.pl.tb{background:#ece9ff;color:#4a3fb0}
 .pl.ta.me,.pl.tb.me{box-shadow:0 0 0 2.5px #ffc83d}
-.pl.ta .pg{color:#b8577a}.pl.tb .pg{color:#4f7fb0}
-.lv{font-style:normal;font-size:11px;font-weight:900;border-radius:6px;padding:0 5px;line-height:17px}
+.pl.ta .pg{color:#5d9a7b}.pl.tb .pg{color:#8379c9}
+.lv{font-style:normal;font-size:11px;font-weight:800;border-radius:6px;padding:0 5px;line-height:17px;background:#eceaf4;color:#6a6890}
 .l1{background:#ebe0ff;color:#6a3fc9}.l2{background:#ffe0e5;color:#c23a50}.l3{background:#ffe8d4;color:#b95a14}.l4{background:#d9f4e7;color:#1d8a60}.l5{background:#dce8ff;color:#3560c4}.l6{background:#eceef3;color:#646b80}
 .gt{font-style:normal;font-size:10px;font-weight:900;color:var(--warn);border:1px solid var(--warn);border-radius:5px;padding:0 3px;line-height:14px;white-space:nowrap}
-.sx{font-style:normal;font-size:10px;font-weight:900;border-radius:50%;width:15px;height:15px;line-height:15px;text-align:center;display:inline-block;flex:none}
-.sx.m{background:#d9e8ff;color:#1c5fb0}.sx.f{background:#ffdbe9;color:#c0306b}
+.sx{font-style:normal;font-size:12px;font-weight:700;color:var(--sub);display:inline-block;flex:none}
 .sxgrid button.on[data-v=m]{background:#d9e8ff;color:#1c5fb0}.sxgrid button.on[data-v=f]{background:#ffdbe9;color:#c0306b}
 .sxsel{width:46px;padding:0 2px}
+.court.cc{display:block;padding:10px 12px}
+.cch{display:flex;align-items:center;gap:8px;margin-bottom:8px}.cch b{font-size:19px;font-weight:900}
+.cch .kind{font-size:12px;font-weight:700;color:var(--sub);border-left:1.5px solid var(--line);padding-left:8px}
+.cch .el2{margin-left:auto;font-size:12px;color:var(--sub);font-weight:700}
+.cch .x{margin-left:auto;color:var(--sub);font-size:20px;width:30px;height:30px}
+.mt2{display:flex;align-items:stretch;gap:8px}
+.mt2 .side{flex:1;min-width:0;border-radius:12px;padding:4px 10px;border-left:4px solid}
+.mt2 .side.a{background:#e3f6ec;border-color:#3cb878}.mt2 .side.b{background:#ece9ff;border-color:#7a6ce0}
+.mt2 .vs2{align-self:center;font-size:12px;font-weight:900;color:var(--sub)}
+.pr{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 0;font-size:16px}
+.pr+.pr{border-top:1px solid rgba(0,0,0,.08)}.pr b{font-weight:800;min-width:0;overflow-wrap:anywhere}
+.pr .bd{display:flex;align-items:center;gap:5px;flex:none}.pr.me b{background:#fff1bd;border-radius:6px;padding:0 4px;box-shadow:0 0 0 2px #ffc83d}
+.end2{width:100%;height:40px;margin-top:8px;border-radius:12px;background:var(--acc);color:#fff;font-weight:900;font-size:14px}
+.card.q2{padding:10px 12px;margin-bottom:8px}.card.q2 .cch{margin-bottom:6px}
 .wvbar{margin:0 0 8px}.wvbar button{height:30px;font-size:13px}
 .wg{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:8px}
 .wg.wm{border-color:#bcd6ff;background:#f6faff}.wg.wf{border-color:#ffc9de;background:#fff7fa}
@@ -142,7 +155,7 @@ textarea.field{height:120px;padding:10px 14px;font-size:15px}
 .big.rest{background:#eeeff4;color:#5d6478}
 .mt{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:10px}
 .mt .pl{font-size:16px;background:rgba(255,255,255,.85);color:var(--ink)}
-.mt .pl.ta{background:#ffdbe6;color:#9c2448}.mt .pl.tb{background:#d6ecff;color:#1c5590}
+.mt .pl.ta{background:#e3f6ec;color:#17623f}.mt .pl.tb{background:#ece9ff;color:#4a3fb0}
 .myend{display:block;width:100%;margin-top:14px;height:50px;border-radius:14px;background:#fff;color:#125c3f;font-weight:900;font-size:16px;box-shadow:0 2px 0 rgba(18,92,63,.15)}
 .mlab{font-size:12px;font-weight:700;opacity:.85;margin-top:10px}
 .pin{max-width:320px;margin:40px auto;text-align:center}
@@ -243,9 +256,9 @@ $('#sheetBg').onclick = closeSheet;
 let CHAR_OK = false;
 function charImg(alt){ return CHAR_OK ? '<img src="'+(alt?CONFIG.LOGO2:CONFIG.LOGO)+'" alt="위너 캐릭터" style="width:100%;height:100%;object-fit:contain">' : SHUTTLE; }
 const SHUTTLE = '<svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="48" r="10" fill="#ffd96e"/><path d="M22 44 L14 8 L50 8 L42 44 Z" fill="#fff" stroke="#6276d6" stroke-width="3" stroke-linejoin="round"/><path d="M26 44 L24 8 M32 44 L32 8 M38 44 L40 8 M18 26 H46" stroke="#6276d6" stroke-width="2"/></svg>';
-function lvBadge(v){ v=+v||4; return '<i class="lv l'+v+'">'+LVN[v]+'</i>'; }
+function lvBadge(v){ v=+v||4; return '<i class="lv">'+LVN[v]+'</i>'; }
 /* 성별: sx 'm'(남) · 'f'(여) · 없으면 모름 */
-function sxBadge(x){ return x==='m' ? '<i class="sx m">남</i>' : x==='f' ? '<i class="sx f">여</i>' : ''; }
+function sxBadge(x){ return x==='m' ? '<i class="sx">남</i>' : x==='f' ? '<i class="sx">여</i>' : ''; }
 function sxGrid(id, v){ return '<div class="seg sxgrid" id="'+id+'" data-v="'+(v||'')+'"><button class="'+(v==='m'?'on':'')+'" data-v="m" data-act="sxPick">남</button><button class="'+(v==='f'?'on':'')+'" data-v="f" data-act="sxPick">여</button></div>'; }
 function sxSel(kind, id, v){ return '<select class="lvsel sxsel" data-chg="'+kind+'" data-id="'+id+'"><option value="">성별</option><option value="m"'+(v==='m'?' selected':'')+'>남</option><option value="f"'+(v==='f'?' selected':'')+'>여</option></select>'; }
 function withSx(o, x){ if (x) o.sx = x; return o; }
@@ -432,6 +445,33 @@ function plTag(D, id, meId, team){
   const p = D.people[id]; if (!p) return '<span class="pl'+tc+'">(나감)</span>';
   return '<span class="pl'+tc+(id===meId?' me':'')+'">'+esc(p.n)+lvBadge(p.lv)+sxBadge(p.sx)+(p.g?'<i class="gt">게</i>':'')+'<span class="pg">'+(p.games||0)+'</span></span>';
 }
+/* 코트·다음 게임 카드: 왼쪽 팀 vs 오른쪽 팀, 색은 팀 2가지만. 급수는 회색 글자, 성별은 글자 */
+function matchKind(D, g){
+  const sx = g.a.concat(g.b).map(id => (D.people[id]||{}).sx || '');
+  if (sx.some(x => !x)) return '복식';
+  const m = sx.filter(x => x==='m').length;
+  if (m === 4) return '남자복식'; if (m === 0) return '여자복식';
+  const mixed = [g.a, g.b].every(t => (D.people[t[0]]||{}).sx !== (D.people[t[1]]||{}).sx);
+  return m === 2 && mixed ? '혼합복식' : '일반복식';
+}
+function prow(D, id, meId){
+  const p = D.people[id]; if (!p) return '<div class="pr"><b>(나감)</b></div>';
+  return '<div class="pr'+(id===meId?' me':'')+'"><b>'+esc(p.n)+'</b><span class="bd">'+lvBadge(p.lv)+sxBadge(p.sx)+(p.g?'<i class="gt">게</i>':'')+'</span></div>';
+}
+function matchHTML(D, g, meId, attrs){
+  return '<div class="mt2"'+(attrs||'')+'><div class="side a">'+g.a.map(id => prow(D,id,meId)).join('')+'</div><div class="vs2">VS</div><div class="side b">'+g.b.map(id => prow(D,id,meId)).join('')+'</div></div>';
+}
+function courtCard(day, D, k, meId, admin){
+  const g = (day.courts||{})[k], mine = g && meId && g.a.concat(g.b).includes(meId);
+  return '<div class="card court cc'+(mine?' mine':'')+'"'+(admin?' data-ck="'+k+'"':'')+'><div class="cch"><b>'+k.slice(1)+'코트</b><span class="kind">'+matchKind(D,g)+'</span><span class="el2">⏱ '+mins(g.at)+'분'+(isOff(day,k)?' · 끝나면 쉼':'')+'</span></div>'
+    + matchHTML(D, g, meId, admin ? ' data-act="gameMenu" data-k="'+k+'" data-t="c"' : '')
+    + (admin ? '<button class="end2" data-act="endAsk" data-k="'+k+'">게임 종료</button>' : '') + '</div>';
+}
+function queueCard(D, g, i, meId, admin){
+  const mine = meId && g.a.concat(g.b).includes(meId);
+  return '<div class="card q2'+(mine?' q mine':'')+'"><div class="cch"><b>'+(i+1)+'번째</b><span class="kind">'+matchKind(D,g)+'</span>'+(admin ? '<button class="x" data-act="cancelQ" data-k="'+g.k+'">✕</button>' : '')+'</div>'
+    + matchHTML(D, g, meId, admin ? ' data-act="gameMenu" data-k="'+g.k+'" data-t="q"' : '') + '</div>';
+}
 function courtKeys(day){
   const n = (day && day.meta && day.meta.courts) || CONFIG.DEFAULT_COURTS;
   const ks = []; for (let i=1;i<=n;i++) ks.push('c'+i);
@@ -571,13 +611,13 @@ function viewPlay(D){
   h += '<h2>코트<span class="r" style="font-weight:500">게임을 꾹 눌러 끌면 코트 이동</span></h2>';
   courtKeys(day).forEach(k => {
     const g = (day.courts||{})[k];
-    if (g) h += '<div class="card court" data-ck="'+k+'"><div class="no"><b>'+k.slice(1)+'</b><span>코트</span><div class="el">'+mins(g.at)+'분</div>'+(isOff(day,k)?'<div class="el" style="color:var(--bad);font-weight:800">끝나면<br>쉼</div>':'')+'</div><div class="teams" data-act="gameMenu" data-k="'+k+'" data-t="c"><div class="tm">'+g.a.map(id=>plTag(D,id,0,'a')).join('')+'</div><div class="vs">VS</div><div class="tm">'+g.b.map(id=>plTag(D,id,0,'b')).join('')+'</div></div><button class="end" data-act="endAsk" data-k="'+k+'">게임<br>종료</button></div>';
+    if (g) h += courtCard(day, D, k, 0, true);
     else if (isOff(day,k)) h += '<div class="card court empty off" data-ck="'+k+'"><div class="no"><b>'+k.slice(1)+'</b><span>코트</span></div><div class="msg">쉬는 코트 (게임 안 넣어요)</div><button class="mk" data-act="courtOn" data-k="'+k+'">다시 열기</button></div>';
     else h += '<div class="card court empty" data-ck="'+k+'"><div class="no"><b>'+k.slice(1)+'</b><span>코트</span></div><div class="msg">비어 있음</div>'+(D.qList.length?'<button class="mk" data-act="promote" data-k="'+k+'">다음 게임 넣기</button>':'')+'<button class="mk sm2" data-act="courtOff" data-k="'+k+'">쉬기</button></div>';
   });
   if (D.qList.length) {
     h += '<h2>다음 게임 <span class="cnt">'+D.qList.length+'</span><span class="r" style="font-weight:500">꾹 눌러 빈 코트로 끌어도 돼요</span></h2>';
-    D.qList.forEach((g,i) => { h += '<div class="card q"><span class="n">'+(i+1)+'</span><div class="teams" data-act="gameMenu" data-k="'+g.k+'" data-t="q">'+g.a.map(id=>plTag(D,id,0,'a')).join('')+'<span class="vs" style="font-size:10px;color:var(--sub);font-weight:900">VS</span>'+g.b.map(id=>plTag(D,id,0,'b')).join('')+'</div><button class="x" data-act="cancelQ" data-k="'+g.k+'">✕</button></div>'; });
+    D.qList.forEach((g,i) => { h += queueCard(D, g, i, 0, true); });
   }
   h += '<h2>대기 명단 <span class="cnt">'+D.avail.length+'</span><span class="r" style="font-weight:500">'+(WV==='order'?'치는 순서대로':'작은 숫자가 먼저 칠 사람')+'</span></h2>';
   if (!D.avail.length) h += '<div class="empty-note">'+(D.list.length ? '모두 게임 중이에요' : 'QR을 띄워 참가 등록을 받거나, 「👥 명단」에서 회원 출석을 눌러 주세요')+'</div>';
@@ -1334,11 +1374,11 @@ function boardHTML(day, D, meId){
   courtKeys(day).forEach(k => {
     const g = (day.courts||{})[k];
     const mine = g && meId && g.a.concat(g.b).includes(meId);
-    h += g ? '<div class="card court'+(mine?' mine':'')+'"><div class="no"><b>'+k.slice(1)+'</b><span>코트</span></div><div class="teams"><div class="tm">'+g.a.map(id=>plTag(D,id,meId,'a')).join('')+'</div><div class="vs">VS</div><div class="tm">'+g.b.map(id=>plTag(D,id,meId,'b')).join('')+'</div></div><div class="el">'+mins(g.at)+'분'+(isOff(day,k)?'<br><b style="color:var(--bad)">끝나면 쉼</b>':'')+'</div></div>'
+    h += g ? courtCard(day, D, k, meId, false)
            : isOff(day,k) ? '<div class="card court empty off"><div class="no"><b>'+k.slice(1)+'</b><span>코트</span></div><div class="msg">쉬는 코트</div></div>'
            : '<div class="card court empty"><div class="no"><b>'+k.slice(1)+'</b><span>코트</span></div><div class="msg">비어 있음</div></div>';
   });
-  if (D.qList.length) { h += '<h2>다음 게임 <span class="cnt">'+D.qList.length+'</span></h2>'; D.qList.forEach((g,i) => h += '<div class="card q'+(meId && g.a.concat(g.b).includes(meId)?' mine':'')+'"><span class="n">'+(i+1)+'</span><div class="teams">'+g.a.map(id=>plTag(D,id,meId,'a')).join('')+'<b style="color:var(--sub);margin:0 4px;font-size:11px">VS</b>'+g.b.map(id=>plTag(D,id,meId,'b')).join('')+'</div></div>'); }
+  if (D.qList.length) { h += '<h2>다음 게임 <span class="cnt">'+D.qList.length+'</span></h2>'; D.qList.forEach((g,i) => h += queueCard(D, g, i, meId, false)); }
   h += '<h2>대기 순서 <span class="cnt">'+D.avail.length+'</span><span class="r" style="font-weight:500">앞사람부터 들어가요</span></h2>';
   h += D.avail.length ? wvBar() + waitGroups(D.avail, (p,i) => '<span class="wc'+(p.id===meId?' sel':'')+'"><span class="o">'+(i+1)+'</span>'+esc(p.n)+lvBadge(p.lv)+sxBadge(p.sx)+'<span class="g">'+p.games+'게임</span></span>') : '<div class="empty-note">대기 중인 사람이 없어요</div>';
   return h;
