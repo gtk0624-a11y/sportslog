@@ -1127,6 +1127,10 @@ function checkinBoot(d){
     if (r.err) { toast(r.err); return; }
     Store.update(r.u).then(() => go(r.pid));
   };
+  /* 이름만 눌러 등록하는데 저장된 성별이 없으면 한 번만 물어보고 회원·게스트 명단에도 저장 */
+  G.sxOv = {};
+  const askSx = (kind, id, name) => sheet('<h3>'+esc(name)+' 님, 성별을 골라 주세요</h3><p class="hint" style="margin-top:0">남녀 균형 게임 편성에 써요. 한 번만 고르면 다음부터는 묻지 않아요.</p><div class="two"><button class="btn" style="background:#d9e8ff;color:#1c5fb0" data-act="ciPickSx" data-k="'+kind+'" data-id="'+id+'" data-v="m">남</button><button class="btn" style="background:#ffdbe9;color:#c0306b" data-act="ciPickSx" data-k="'+kind+'" data-id="'+id+'" data-v="f">여</button></div><div style="height:8px"></div><button class="btn sub" data-act="closeSheetSel">취소</button>');
+  G.ciPickSx = x => { closeSheet(); G.sxOv[x.id] = x.v; const u = {}; u[(x.k==='mem' ? 'members/' : 'guests/')+x.id+'/sx'] = x.v; Store.update(u); (x.k==='mem' ? G.ciMem : G.ciGs)({ id:x.id }); };
   G.ciGs = x => {
     const g = st.guests[x.id]; if (!g) return;
     if (!needOk()) return;
@@ -1135,8 +1139,10 @@ function checkinBoot(d){
     const ex = Object.keys(st.people).find(k => st.people[k].gs === x.id || (st.people[k].g && st.people[k].n === g.n && normClub(st.people[k].cl) === normClub(g.cl)));
     if (ex) { const u = {}; reJoin(dp, st.people, ex, u, false); Store.update(u).then(() => go(ex)); return; }
     if (Object.values(st.people).some(p => p.n === g.n && !p.off)) { toast('같은 이름이 이미 있어요'); return; }
-    if (!confirm(g.n+' 님으로 등록할까요?')) return;
-    const pid = Store.key(); const u = {}; u[dp+pid] = withSx({ n:g.n, lv:+g.lv||4, g:1, cl:g.cl||'', gs:x.id, games:0, base:startBase(st.people), since:now(), at:now() }, g.sx);
+    const sxv = g.sx || G.sxOv[x.id];
+    if (!sxv) { askSx('gs', x.id, g.n); return; }
+    if (!G.sxOv[x.id] && !confirm(g.n+' 님으로 등록할까요?')) return;
+    const pid = Store.key(); const u = {}; u[dp+pid] = withSx({ n:g.n, lv:+g.lv||4, g:1, cl:g.cl||'', gs:x.id, games:0, base:startBase(st.people), since:now(), at:now() }, sxv);
     Store.update(u).then(() => go(pid));
   };
   G.ciMem = x => {
@@ -1146,8 +1152,10 @@ function checkinBoot(d){
     const dp = 'days/'+d+'/people/';
     const ex = Object.keys(st.people).find(k => st.people[k].mid === x.id);
     if (ex) { const u = {}; reJoin(dp, st.people, ex, u, true); Store.update(u).then(() => go(ex)); return; }
-    if (!confirm(m.n+' 님으로 등록할까요?')) return;
-    const pid = Store.key(); const u = {}; u[dp+pid] = withSx({ n:m.n, lv:+m.lv||4, mid:x.id, games:0, base:startBase(st.people), since:now(), at:now() }, m.sx);
+    const sxv = m.sx || G.sxOv[x.id];
+    if (!sxv) { askSx('mem', x.id, m.n); return; }
+    if (!G.sxOv[x.id] && !confirm(m.n+' 님으로 등록할까요?')) return;
+    const pid = Store.key(); const u = {}; u[dp+pid] = withSx({ n:m.n, lv:+m.lv||4, mid:x.id, games:0, base:startBase(st.people), since:now(), at:now() }, sxv);
     Store.update(u).then(() => go(pid));
   };
 }
