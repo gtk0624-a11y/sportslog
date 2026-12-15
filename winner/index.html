@@ -463,7 +463,7 @@ function matchHTML(D, g, meId, attrs){
 }
 function courtCard(day, D, k, meId, admin){
   const g = (day.courts||{})[k], mine = g && meId && g.a.concat(g.b).includes(meId);
-  return '<div class="card court cc'+(mine?' mine':'')+'"'+(admin?' data-ck="'+k+'"':'')+'><div class="cch"><b>'+k.slice(1)+'코트</b><span class="kind">'+matchKind(D,g)+'</span><span class="el2">⏱ '+mins(g.at)+'분'+(isOff(day,k)?' · 끝나면 쉼':'')+'</span></div>'
+  return '<div class="card court cc'+(mine?' mine':'')+'"'+(admin?' data-ck="'+k+'"':'')+'><div class="cch"><b>'+k.slice(1)+'코트</b><span class="kind">'+matchKind(D,g)+'</span><span class="el2">⏱ '+mins(g.at)+'분 경과'+(isOff(day,k)?' · 끝나면 쉼':'')+'</span></div>'
     + matchHTML(D, g, meId, admin ? ' data-act="gameMenu" data-k="'+k+'" data-t="c"' : '')
     + (admin ? '<button class="end2" data-act="endAsk" data-k="'+k+'">게임 종료</button>' : '') + '</div>';
 }
