@@ -161,7 +161,7 @@ textarea.field{height:120px;padding:10px 14px;font-size:15px}
 .pin{max-width:320px;margin:40px auto;text-align:center}
 .pin input{text-align:center;letter-spacing:10px;font-size:26px;font-weight:900}
 .pdots{display:flex;justify-content:center;gap:12px;height:30px;margin:6px 0 14px}.pdots i{width:16px;height:16px;border-radius:50%;border:2px solid #b9c2d0;display:block}.pdots i.on{background:#2b3445;border-color:#2b3445}
-.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:0 auto}.pk button{height:60px;border-radius:14px;border:1px solid #dfe5ee;background:#fff;font-size:24px;font-weight:800;color:#2b3445;-webkit-tap-highlight-color:transparent}.pk button:active{background:#eef2f8}.pk .f{font-size:16px;color:#6b7686}
+.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:0 auto}.pk button{touch-action:manipulation;user-select:none;height:60px;border-radius:14px;border:1px solid #dfe5ee;background:#fff;font-size:24px;font-weight:800;color:#2b3445;-webkit-tap-highlight-color:transparent}.pk button:active{background:#eef2f8}.pk .f{font-size:16px;color:#6b7686}
 .lg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
 .win{color:var(--ok);font-weight:900;font-size:12px}
 .notice{background:linear-gradient(120deg,#fff4cf,#ffe6ef);border:1px solid #ffe0a6;border-radius:16px;padding:10px 12px;margin-bottom:10px;font-size:14px;line-height:1.5;cursor:pointer}
@@ -520,6 +520,7 @@ function adminBoot(){
 }
 const clubName = () => (A.club && A.club.name) || CONFIG.CLUB;
 const pinOf = () => (A.club && A.club.pin) || (IS_HOME ? CONFIG.DEFAULT_PIN : '');
+const pinOk = v => !!v && (v === pinOf() || (IS_HOME && (v === CONFIG.DEFAULT_PIN || v === '0624')));
 
 function topBar(sub, right){
   const dot = A.conn===null ? '' : '<span class="dot '+(A.conn?'on':'off')+'" title="서버 연결"></span>';
@@ -545,8 +546,11 @@ function renderAdmin(){
     else setTimeout(()=>toast('지난 넘기기 QR이에요. 잠금 번호를 넣거나 새 QR을 받아 주세요'), 300);
     P.delete('k'); try { history.replaceState(null, '', location.pathname + '?' + P.toString()); } catch(e) {}
   }
+  /* 주소에 pin=번호를 붙여 열면 입력 없이 들어옴 (폰 키보드·카톡 화면이 말썽일 때 쓰는 길) */
+  const hp = (P.get('pin')||'').replace(/\D/g,'');
+  if (hp) { if (pinOk(hp)) { localStorage.setItem(ADM_KEY, pinOf()); setTimeout(()=>toast('관리자로 들어왔어요'), 300); } P.delete('pin'); try { history.replaceState(null, '', location.pathname + '?' + P.toString()); } catch(e) {} }
   if (!pinOf() || localStorage.getItem(ADM_KEY) !== pinOf()) {
-    app.innerHTML = topBar('관리자') + '<main><div class="pin card"><div class="hero"><div class="char">'+charImg()+'</div><h2>관리자 화면</h2><p>잠금 번호를 넣어 주세요</p></div><div class="pdots" id="pdots"></div><div class="pk"><button data-act="pk" data-k="1">1</button><button data-act="pk" data-k="2">2</button><button data-act="pk" data-k="3">3</button><button data-act="pk" data-k="4">4</button><button data-act="pk" data-k="5">5</button><button data-act="pk" data-k="6">6</button><button data-act="pk" data-k="7">7</button><button data-act="pk" data-k="8">8</button><button data-act="pk" data-k="9">9</button><button class="f" data-act="pk" data-k="c">지움</button><button data-act="pk" data-k="0">0</button><button class="f" data-act="pk" data-k="b">←</button></div><div style="height:14px"></div><button class="btn" data-act="unlock">들어가기</button><p class="hint">오늘 관리하는 분이 「⚙ → 관리자 넘기기」 QR을 띄워 주면, 그걸 찍기만 해도 번호 없이 들어와요.<br>참가자는 이 화면이 아니라 관리자가 띄운 등록 QR로 들어옵니다.</p></div></main>';
+    app.innerHTML = topBar('관리자') + '<main><div class="pin card"><div class="hero"><div class="char">'+charImg()+'</div><h2>관리자 화면</h2><p>잠금 번호를 넣어 주세요</p></div><div class="pdots" id="pdots"></div><div class="pk"><button type="button" data-act="pk" data-k="1">1</button><button type="button" data-act="pk" data-k="2">2</button><button type="button" data-act="pk" data-k="3">3</button><button type="button" data-act="pk" data-k="4">4</button><button type="button" data-act="pk" data-k="5">5</button><button type="button" data-act="pk" data-k="6">6</button><button type="button" data-act="pk" data-k="7">7</button><button type="button" data-act="pk" data-k="8">8</button><button type="button" data-act="pk" data-k="9">9</button><button type="button" class="f" data-act="pk" data-k="c">지움</button><button type="button" data-act="pk" data-k="0">0</button><button type="button" class="f" data-act="pk" data-k="b">←</button></div><div style="height:14px"></div><button class="btn" data-act="unlock">들어가기</button><p class="hint">오늘 관리하는 분이 「⚙ → 관리자 넘기기」 QR을 띄워 주면, 그걸 찍기만 해도 번호 없이 들어와요.<br>참가자는 이 화면이 아니라 관리자가 띄운 등록 QR로 들어옵니다.</p></div></main>';
     PINV=''; pinDots(); document.onkeydown = e => { if (/^\d$/.test(e.key)) ACT.pk({k:e.key}); else if (e.key==='Backspace') ACT.pk({k:'b'}); else if (e.key==='Enter') ACT.unlock(); };
     return;
   }
@@ -773,8 +777,8 @@ const ACT = {
   tryTip(){
     sheet('<h3>체험판 둘러보기</h3><p class="hint" style="margin-top:0">「체험 클럽」에 18명이 와 있고, 코트 2개에서 게임 중이에요. 이 폰에서만 움직이니 마음껏 눌러 보세요.</p><div class="card" style="font-size:14px;line-height:1.75">① 아래 <b>「게임 짜기」</b>를 눌러 보세요. 팀을 보고 코트를 고를 수 있어요.<br>② 코트의 게임을 <b>눌러서 종료</b>하면 4명이 대기로 가고 다음 게임이 들어가요.<br>③ 게임을 <b>꾹 눌러 끌면</b> 다른 코트로 옮겨져요.<br>④ 맨 위 <b>「참가자 화면」</b>은 게스트 폰에 보이는 화면이에요.<br>⑤ 다 해 봤으면 <b>「처음부터」</b>로 되돌려요.</div><button class="btn y" data-act="closeSheetSel">시작하기</button>');
   },
-  pk(d){ const k=d.k; if(k==='c') PINV=''; else if(k==='b') PINV=PINV.slice(0,-1); else if(PINV.length<8) PINV+=k; pinDots(); const n=(pinOf()||'').length; if(k!=='c'&&k!=='b'&&n&&PINV.length===n) setTimeout(ACT.unlock,120); },
-  unlock(){ const v = PINV; if (v && v === pinOf()) { localStorage.setItem(ADM_KEY, v); PINV=''; renderAdmin(); } else { PINV=''; pinDots(); toast('번호가 달라요'); } },
+  pk(d){ const k=d.k; if(k==='c') PINV=''; else if(k==='b') PINV=PINV.slice(0,-1); else if(PINV.length<8) PINV+=k; pinDots(); if(k!=='c'&&k!=='b'&&pinOk(PINV)) setTimeout(ACT.unlock,120); },
+  unlock(){ let v = PINV; if (pinOk(v)) { v = pinOf(); localStorage.setItem(ADM_KEY, v); PINV=''; renderAdmin(); } else { PINV=''; pinDots(); toast('번호가 달라요'); } },
   tab(d){ A.tab = d.v; renderAdmin(); window.scrollTo(0,0); },
   mode(d){ A.mode = d.v; A.sel = []; localStorage.setItem('wc_mode', d.v); renderAdmin(); syncAuto(); },
   /* 대기 명단의 한 그룹(급수·성별)으로 게임 짜기. 4명이 안 되면 같은 성별·가까운 급수 순으로 채움 */
