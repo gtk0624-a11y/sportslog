@@ -18,7 +18,11 @@ input,select,textarea{font:inherit}
 .top .logo{width:62px;height:36px;display:grid;place-items:center;overflow:hidden;flex:none}
 .top .logo img{width:100%;height:100%;object-fit:contain}
 .top h1{font-size:17px;margin:0;font-weight:900;letter-spacing:-.3px;line-height:1.1}
-.top small{display:block;font-size:12px;color:var(--sub);font-weight:500;white-space:nowrap}
+.top small{display:block;font-size:12px;color:var(--sub);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top>div:not(.logo):not(.sp){min-width:72px;flex:1 1 auto}.top .ib{flex:none}.top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top .sp{display:none}
+@media (max-width:400px){.top{gap:6px;padding:8px 10px}.top .logo{width:44px}.top .ib{width:38px;height:38px;padding:0}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.seg button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.top .ib{justify-content:center}
 .top .sp{flex:1}
 .ib{height:36px;min-width:36px;padding:0 10px;border-radius:10px;background:rgba(255,255,255,.75);color:var(--acc);font-weight:700;font-size:13px;box-shadow:0 1px 2px rgba(98,118,214,.12);display:inline-flex;align-items:center;gap:4px}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#9aa3b2}
@@ -80,7 +84,7 @@ h2 .r{margin-left:auto}
 .wgh{display:flex;align-items:center;gap:6px;font-weight:900;margin-bottom:6px}.wgh .gc{margin-left:auto;font-size:12px;font-weight:700;color:var(--sub)}
 .wgs{font-size:12px;font-weight:800;color:var(--sub);margin:6px 0 4px;display:flex;align-items:center;gap:6px}
 .gbtn{height:28px;font-size:12px;background:var(--accs);color:var(--acc);margin:0 0 6px}.wgs .gbtn{margin:0 0 0 auto}
-.seg.gxrow{margin-bottom:6px}.seg.gxrow button{height:30px;font-size:13px}
+.seg.gxrow{margin-bottom:6px}.seg.gxrow button{height:30px;font-size:13px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
 .court.empty.off{background:#f1f0f4}.court.empty.off .msg{font-weight:700}
 .court .mk.sm2{background:#fff;border:1.5px solid var(--line);color:var(--sub);height:36px;padding:0 10px;font-size:13px}
 .q{display:flex;align-items:center;gap:8px;margin-bottom:6px;padding:8px 10px}
@@ -578,7 +582,7 @@ function renderAdmin(){
     const manual = A.mode==='manual';
     const label = manual ? (A.sel.length===4 ? '선택한 4명으로 게임 만들기' : '대기 명단에서 4명 고르기 ('+A.sel.length+'/4)') : (n>=4 ? (freeCourt(A.day) ? '게임 짜기 → '+freeCourt(A.day).slice(1)+'코트' : '게임 짜기 → 다음 게임 대기') : '대기 4명 이상 필요 (지금 '+n+'명)');
     const dis = manual ? A.sel.length!==4 : n<4;
-    dock = '<div class="seg gxrow">'+[['any','남녀 상관없이'],['mix','혼복 우선'],['same','남복·여복 우선']].map(([k,t]) => '<button class="'+(A.gx===k?'on':'')+'" data-act="gx" data-v="'+k+'">'+t+'</button>').join('')+'</div>'
+    dock = '<div class="seg gxrow">'+[['any','상관없이'],['mix','혼복'],['same','남복·여복']].map(([k,t]) => '<button class="'+(A.gx===k?'on':'')+'" data-act="gx" data-v="'+k+'">'+t+'</button>').join('')+'</div>'
       + '<div style="display:flex;gap:6px"><div class="seg" style="flex:1">'+[['level','수준별'],['random','랜덤'],['manual','수동']].map(([k,t]) => '<button class="'+(A.mode===k?'on':'')+'" data-act="mode" data-v="'+k+'">'+t+'</button>').join('')+'</div><button class="autob'+(A.auto?' on':'')+'" data-act="auto">자동 '+(A.auto?'ON':'OFF')+'</button><button class="autob'+(A.call?' on':'')+'" data-act="callT" title="호출 방송" style="width:48px">📣'+(A.call?'':'<br>끔')+'</button></div>'
       + '<button class="go" data-act="make" '+(dis?'disabled':'')+'>'+label+'</button>';
   }
@@ -618,7 +622,7 @@ function viewPlay(D){
   if (A.lastEnd && now() - A.lastEnd.t < 5*60*1000) h += '<div class="card" style="background:#eafaf2;border-color:#bfe9d3;margin-bottom:10px;padding:10px 12px;font-weight:700;color:#125c3f">🏁 '+esc(A.lastEnd.n)+' 님이 '+A.lastEnd.c+'코트 게임 종료를 눌렀어요 <span class="meta" style="font-weight:500">'+mins(A.lastEnd.t)+'분 전</span></div>';
   /* 관리자도 운동하러 온 사람: 내 상태를 맨 위에 보여 주고, 아직 등록 전이면 바로 등록 버튼 */
   { const me = localStorage.getItem('wc_me_'+A.dayId), mp = me && D.people[me];
-    if (!mp) h += '<button class="btn y" data-act="meJoin" style="margin-bottom:10px">🏸 나도 운동하기 (이름만 등록하면 같이 게임에 들어가요)</button>';
+    if (!mp) h += '<button class="btn y" data-act="meJoin" style="margin-bottom:10px">🏸 나도 운동하기</button>';
     else { const b = D.busy[me]; const rank = D.avail.findIndex(p => p.id === me) + 1;
       const txt = b ? (b.t==='c' ? '<b style="color:var(--acc)">'+b.k.slice(1)+'코트</b>에서 게임 중' : '<b style="color:var(--acc)">다음 게임</b>에 잡혔어요 ('+(b.i+1)+'번째)') : mp.off ? '쉬는 중' : '대기 <b style="color:var(--acc)">'+rank+'번째</b>';
       h += '<div class="card" style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:8px 12px"><div style="flex:1;min-width:0"><b>'+esc(mp.n)+'</b> '+lvBadge(mp.lv)+sxBadge(mp.sx)+' <span class="meta" style="font-size:13px">내 상태: '+txt+' · '+(mp.games||0)+'게임</span></div><a class="sm" style="display:grid;place-items:center;text-decoration:none;color:var(--acc)" href="'+esc(link('d='+A.dayId+'&p='+me))+'">내 게임 화면</a></div>'; } }
@@ -627,7 +631,7 @@ function viewPlay(D){
   courtKeys(day).forEach(k => {
     const g = (day.courts||{})[k];
     if (g) h += courtCard(day, D, k, 0, true);
-    else if (isOff(day,k)) h += '<div class="card court empty off" data-ck="'+k+'"><div class="no"><b>'+k.slice(1)+'</b><span>코트</span></div><div class="msg">쉬는 코트 (게임 안 넣어요)</div><button class="mk" data-act="courtOn" data-k="'+k+'">다시 열기</button></div>';
+    else if (isOff(day,k)) h += '<div class="card court empty off" data-ck="'+k+'"><div class="no"><b>'+k.slice(1)+'</b><span>코트</span></div><div class="msg">쉬는 코트</div><button class="mk" data-act="courtOn" data-k="'+k+'">다시 열기</button></div>';
     else h += '<div class="card court empty" data-ck="'+k+'"><div class="no"><b>'+k.slice(1)+'</b><span>코트</span></div><div class="msg">비어 있음</div>'+(D.qList.length?'<button class="mk" data-act="promote" data-k="'+k+'">다음 게임 넣기</button>':'')+'<button class="mk sm2" data-act="courtOff" data-k="'+k+'">쉬기</button></div>';
   });
   if (D.qList.length) {
