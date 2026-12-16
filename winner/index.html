@@ -777,7 +777,7 @@ const ACT = {
   tryTip(){
     sheet('<h3>체험판 둘러보기</h3><p class="hint" style="margin-top:0">「체험 클럽」에 18명이 와 있고, 코트 2개에서 게임 중이에요. 이 폰에서만 움직이니 마음껏 눌러 보세요.</p><div class="card" style="font-size:14px;line-height:1.75">① 아래 <b>「게임 짜기」</b>를 눌러 보세요. 팀을 보고 코트를 고를 수 있어요.<br>② 코트의 게임을 <b>눌러서 종료</b>하면 4명이 대기로 가고 다음 게임이 들어가요.<br>③ 게임을 <b>꾹 눌러 끌면</b> 다른 코트로 옮겨져요.<br>④ 맨 위 <b>「참가자 화면」</b>은 게스트 폰에 보이는 화면이에요.<br>⑤ 다 해 봤으면 <b>「처음부터」</b>로 되돌려요.</div><button class="btn y" data-act="closeSheetSel">시작하기</button>');
   },
-  pk(d){ const k=d.k; if(k==='c') PINV=''; else if(k==='b') PINV=PINV.slice(0,-1); else if(PINV.length<8) PINV+=k; pinDots(); if(k!=='c'&&k!=='b'&&pinOk(PINV)) setTimeout(ACT.unlock,120); },
+  pk(d){ const k=d.k; if(k==='c') PINV=''; else if(k==='b') PINV=PINV.slice(0,-1); else if(PINV.length<8) PINV+=k; pinDots(); if(k!=='c'&&k!=='b'&&(pinOk(PINV)||PINV.length>=Math.max(4,(pinOf()||'').length))) setTimeout(ACT.unlock,120); },
   unlock(){ let v = PINV; if (pinOk(v)) { v = pinOf(); localStorage.setItem(ADM_KEY, v); PINV=''; renderAdmin(); } else { PINV=''; pinDots(); toast('번호가 달라요'); } },
   tab(d){ A.tab = d.v; renderAdmin(); window.scrollTo(0,0); },
   mode(d){ A.mode = d.v; A.sel = []; localStorage.setItem('wc_mode', d.v); renderAdmin(); syncAuto(); },
