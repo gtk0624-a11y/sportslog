@@ -96,10 +96,13 @@
     tiers.forEach(function (g) { seq = seq.concat(shuffle(byG[g], rng)); });
     var minE = eff(seq[0]);
     var cand = seq.filter(function (p) { return eff(p) <= minE + 1; }).slice(0, 10);
-    if (cand.length < 4) cand = seq.slice(0, 10);
+    var must = cand.length < 4 ? cand.slice() : [];
+    for (var up = 2; cand.length < 4; up++) cand = seq.filter(function (p) { return eff(p) <= minE + up; }).slice(0, 10);
     var best = null;
-    for (var a = 0; a < cand.length; a++) for (var b = a + 1; b < cand.length; b++) for (var c = b + 1; c < cand.length; c++) for (var d = c + 1; d < cand.length; d++) {
+    /* 게임 수가 가장 적은 사람(cand[0])은 성별이 안 맞아도 꼭 넣음 → 소수 성별이 계속 밀리지 않게 */
+    for (var a = 0; a < 1; a++) for (var b = a + 1; b < cand.length; b++) for (var c = b + 1; c < cand.length; c++) for (var d = c + 1; d < cand.length; d++) {
       var four = [cand[a], cand[b], cand[c], cand[d]];
+      if (must.some(function (p) { return four.indexOf(p) < 0; })) continue;
       var cost = compCost(four, gx) + (a + b + c + d) * 0.6 + rng() * 0.5;
       if (!best || cost < best.cost) best = { cost: cost, four: four };
     }
@@ -112,7 +115,9 @@
     var anchor = order[0];
     var minG = eff(anchor);
     var pool = order.filter(function (p) { return p.id !== anchor.id && eff(p) <= minG + 1; });
-    if (pool.length < 3) pool = order.slice(1);
+    var must = pool.length < 3 ? pool.slice() : [];   // 모자랄 때는 덜 친 사람부터 모두 넣고 나머지만 채움
+    /* 3명이 안 되면 게임 수가 적은 층부터 한 층씩만 넓힘 (이미 많이 친 사람이 또 들어가지 않게) */
+    for (var up = 2; pool.length < 3 && pool.length < order.length - 1; up++) pool = order.filter(function (p) { return p.id !== anchor.id && eff(p) <= minG + up; });
     if (pool.length > 24) pool = pool.slice(0, 24); // 계산량 제한 (공정 순서 앞쪽 24명)
     var rank = {};
     order.forEach(function (p, i) { rank[p.id] = i; });
@@ -121,6 +126,7 @@
       for (var j = i + 1; j < pool.length; j++)
         for (var k = j + 1; k < pool.length; k++) {
           var four = [anchor, pool[i], pool[j], pool[k]];
+          if (must.some(function (p) { return four.indexOf(p) < 0; })) continue;
           var lvs = four.map(function (p) { return p.lv; });
           var range = Math.max.apply(null, lvs) - Math.min.apply(null, lvs);
           var c = range * range * 5;

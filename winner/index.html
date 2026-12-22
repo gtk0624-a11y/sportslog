@@ -208,7 +208,7 @@ body.tv #app{max-width:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="engine.js"></script>
+<script src="engine.js?v=20261223"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -221,7 +221,7 @@ body.tv #app{max-width:none}
    ===================================================================== */
 const CONFIG = {
   CLUB: '위너클럽',                 // 처음 이름 (관리자 ⚙ 설정에서 바꿀 수 있음)
-  DEFAULT_PIN: '1234',             // 위너클럽 관리자 잠금 번호 처음값 (⚙ 설정에서 바꿀 수 있음)
+  DEFAULT_PIN: '0624',             // 위너클럽 관리자 잠금 번호 처음값 (⚙ 설정에서 바꿀 수 있음)
   DEFAULT_COURTS: 3,               // 처음 코트 수
   HOME_ROOM: '7979',               // 위너클럽 코드(숫자 4자리). 다른 클럽은 첫 화면에서 「클럽 만들기」로 새 코드를 받음
   HOME_ALIAS: '위너,winner',        // 위너클럽으로 볼 다른 이름 (⚙ 설정에서 바꿀 수 있음)
@@ -229,6 +229,7 @@ const CONFIG = {
   LOGO2: 'logo2.png',              // 위너 캐릭터 로고 (안경 쓴 그림, 참가자 화면용)
   FB: {apiKey:"AIzaSyDY9Qzg2ltj8MZ-KSP51sHy0Rs1EksM1aU",authDomain:"saenggak-dogu.firebaseapp.com",databaseURL:"https://saenggak-dogu-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"saenggak-dogu",storageBucket:"saenggak-dogu.firebasestorage.app",messagingSenderId:"498172351104",appId:"1:498172351104:web:d2b2c66a81ea9d2f610c65"}
 };
+const VER = '20261223';                    // 새로 올릴 때 이 값과 ver.txt, 위 engine.js?v= 를 같이 바꾸면 폰이 옛 화면을 스스로 새로 고침
 const COPY = '제작 김정환 @ M.A.D.T';
 const E = window.WCEngine;
 const LVN = E.LV;                          // ['', 'S','A','B','C','D','초심']
@@ -248,7 +249,8 @@ const ADM_KEY = 'wc_admin_'+ROOM;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2, '0');
-const now = () => Date.now();
+let SKEW = 0;                              // 폰 시계가 틀려도 대기 순서가 안 꼬이게 서버 시각에 맞춤
+const now = () => Date.now() + SKEW;
 function todayStr(){ const d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
 function dateLabel(s){ if(!s) return ''; const d = new Date(s+'T00:00:00'); return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+'일월화수목금토'[d.getDay()]+')'; }
 function rid(n){ const c='abcdefghijkmnpqrstuvwxyz23456789'; const a=crypto.getRandomValues(new Uint8Array(n)); let s=''; a.forEach(x=>s+=c[x%c.length]); return s; }
@@ -331,7 +333,7 @@ if (TRY) {
 const Store = (function(){
   let mode = 'local', base = null;
   if (!DEMO && window.firebase) {
-    try { firebase.initializeApp(CONFIG.FB); if (ROOM) base = firebase.database().ref('rooms/'+ROOM+'/wc'); mode = 'fb'; } catch(e) { console.warn(e); }
+    try { firebase.initializeApp(CONFIG.FB); if (ROOM) base = firebase.database().ref('rooms/'+ROOM+'/wc'); mode = 'fb'; firebase.database().ref('.info/serverTimeOffset').on('value', x => { SKEW = +x.val() || 0; }); } catch(e) { console.warn(e); }
   }
   const LK = 'wc_demo_'+(ROOM||'none');
   let tree = {}; try { tree = JSON.parse(localStorage.getItem(LK) || '{}'); } catch(e) {}
@@ -358,7 +360,7 @@ const Store = (function(){
     },
     /* 한 번에 한 사람만: 값을 보고 바꾸는 사이에 다른 폰이 먼저 바꿨으면 취소(false) */
     txn(path, fn){
-      if (mode==='fb') return base.child(path).transaction(fn).then(r => r.committed).catch(err => { console.warn(err); return 'err'; });
+      if (mode==='fb') { const go = left => base.child(path).transaction(fn, undefined, false).then(r => r.committed).catch(err => { console.warn(err); return left && !/permission/i.test(String(err && (err.code||err.message)||err)) ? go(left-1) : 'err'; }); return go(2); }
       const v = fn(getAt(path)); if (v === undefined) return Promise.resolve(false);
       setAt(path, v); localStorage.setItem(LK, JSON.stringify(tree)); notify(); return Promise.resolve(true);
     },
@@ -375,6 +377,15 @@ const Store = (function(){
   };
 })();
 Store.setErr(err => { const m = String(err && (err.message||err.code) || err); toast(/permission/i.test(m) ? '서버 권한 문제로 저장이 안 됐어요' : '저장 오류: '+m.slice(0,60)); });
+
+/* 버튼을 누르는 순간 다른 폰의 변경으로 화면이 다시 그려지면 누른 게 사라져요. 손을 뗄 때까지(고르기 칸은 고를 때까지) 다시 그리기를 미룸 */
+const HOLD = { down:false, sel:0, q:null, t:null };
+function holding(){ return HOLD.down || Date.now() < HOLD.sel; }
+function flushDraw(){ clearTimeout(HOLD.t); if (!HOLD.q) return; if (holding()) { HOLD.t = setTimeout(flushDraw, 250); return; } const f = HOLD.q; HOLD.q = null; f(); }
+function draw(f){ if (!holding()) { HOLD.q = null; f(); return; } HOLD.q = f; clearTimeout(HOLD.t); HOLD.t = setTimeout(flushDraw, 250); }
+document.addEventListener('pointerdown', e => { HOLD.down = true; HOLD.sel = e.target.closest && e.target.closest('#app select') ? Date.now() + 10000 : 0; clearTimeout(HOLD.dt); HOLD.dt = setTimeout(() => { HOLD.down = false; }, 5000); }, true);
+['pointerup','pointercancel'].forEach(t => document.addEventListener(t, () => setTimeout(() => { HOLD.down = false; flushDraw(); }, 60), true));
+document.addEventListener('change', () => { HOLD.sel = 0; }, true);
 
 /* ---------- 오늘 데이터 계산 ---------- */
 function derive(day){
@@ -491,10 +502,11 @@ function courtKeys(day){
 const A = { club:null, members:{}, guests:{}, cur:null, dayId:null, day:null, offDay:null, tab:'play', mode:localStorage.getItem('wc_mode')||'level', gx:localStorage.getItem('wc_gx')||'any', auto:localStorage.getItem('wc_auto')!=='0', call:localStorage.getItem('wc_call')!=='0', sel:[], conn:null, swap:0 };
 
 function adminBoot(){
-  RER = () => renderAdmin();
-  Store.on('club', v => { A.club = v || {}; renderAdmin(); });
-  Store.on('members', v => { A.members = v || {}; renderAdmin(); });
-  Store.on('guests', v => { A.guests = v || {}; renderAdmin(); });
+  RER = () => renderAdmin(); const paint = () => draw(renderAdmin);
+  keepOn();
+  Store.on('club', v => { A.club = v || {}; paint(); });
+  Store.on('members', v => { A.members = v || {}; paint(); });
+  Store.on('guests', v => { A.guests = v || {}; paint(); });
   Store.on('cur', v => {
     A.cur = v || null;
     if (A.dayId !== A.cur) {
@@ -514,17 +526,19 @@ function adminBoot(){
         const vc = voiceCfg(A.club); Alarm.rate = VOICE_RATE[vc.rate] || 0.95;
         if (A.seenCourt && A.call && vc.on && calls.length) Alarm.say(calls.join(' '), vc.rep);
         A.seenCourt = sc;
-        renderAdmin(); syncAuto();
+        adoptAuto(); paint();
       });
     }
-    renderAdmin();
+    paint();
   });
-  Store.conn(c => { A.conn = c; renderAdmin(); });
-  setInterval(() => { if (A.tab==='play' && A.day) renderAdmin(); }, 30000);
+  Store.conn(c => { A.conn = c; paint(); });
+  setInterval(() => { if (A.tab==='play' && A.day) paint(); }, 30000);
 }
 const clubName = () => (A.club && A.club.name) || CONFIG.CLUB;
 const pinOf = () => (A.club && A.club.pin) || (IS_HOME ? CONFIG.DEFAULT_PIN : '');
-const pinOk = v => !!v && (v === pinOf() || (IS_HOME && (v === CONFIG.DEFAULT_PIN || v === '0624')));
+/* ⚙ 설정에서 정한 번호만 됨. 서버에 옛 번호 1234가 저장돼 있던 경우에만 0624도 받아 줌 */
+const OLD_PIN = '1234';
+const pinOk = v => !!v && (v === pinOf() || (IS_HOME && v === CONFIG.DEFAULT_PIN && pinOf() === OLD_PIN));
 
 function topBar(sub, right){
   const dot = A.conn===null ? '' : '<span class="dot '+(A.conn?'on':'off')+'" title="서버 연결"></span>';
@@ -532,6 +546,7 @@ function topBar(sub, right){
 }
 
 let PINV='';
+function pinKey(e){ if (/^\d$/.test(e.key)) ACT.pk({k:e.key}); else if (e.key==='Backspace') ACT.pk({k:'b'}); else if (e.key==='Enter') ACT.unlock(); }
 function pinDots(){ const el=$('#pdots'); if(!el) return; const n=Math.max(4,(pinOf()||'').length); el.innerHTML=Array.from({length:n},(_,i)=>'<i class="'+(i<PINV.length?'on':'')+'"></i>').join(''); }
 function renderAdmin(){
   document.onkeydown = null;
@@ -547,15 +562,16 @@ function renderAdmin(){
   if (hk) {
     const h = A.club.hand || {};
     if (h.k && h.k === hk && now() - (h.at||0) < 12*3600*1000) { localStorage.setItem(ADM_KEY, pinOf()); setTimeout(()=>toast('관리자로 들어왔어요. 오늘 진행 부탁드려요!'), 300); }
-    else setTimeout(()=>toast('지난 넘기기 QR이에요. 잠금 번호를 넣거나 새 QR을 받아 주세요'), 300);
+    else if (!pinOk(localStorage.getItem(ADM_KEY))) setTimeout(()=>toast('지난 넘기기 QR이에요. 잠금 번호를 넣거나 새 QR을 받아 주세요'), 300);
     P.delete('k'); try { history.replaceState(null, '', location.pathname + '?' + P.toString()); } catch(e) {}
   }
   /* 주소에 pin=번호를 붙여 열면 입력 없이 들어옴 (폰 키보드·카톡 화면이 말썽일 때 쓰는 길) */
   const hp = (P.get('pin')||'').replace(/\D/g,'');
-  if (hp) { if (pinOk(hp)) { localStorage.setItem(ADM_KEY, pinOf()); setTimeout(()=>toast('관리자로 들어왔어요'), 300); } P.delete('pin'); try { history.replaceState(null, '', location.pathname + '?' + P.toString()); } catch(e) {} }
-  if (!pinOf() || localStorage.getItem(ADM_KEY) !== pinOf()) {
-    app.innerHTML = topBar('관리자') + '<main><div class="pin card"><div class="hero"><div class="char">'+charImg()+'</div><h2>관리자 화면</h2><p>잠금 번호를 넣어 주세요</p></div><div class="pdots" id="pdots"></div><div class="pk"><button type="button" data-act="pk" data-k="1">1</button><button type="button" data-act="pk" data-k="2">2</button><button type="button" data-act="pk" data-k="3">3</button><button type="button" data-act="pk" data-k="4">4</button><button type="button" data-act="pk" data-k="5">5</button><button type="button" data-act="pk" data-k="6">6</button><button type="button" data-act="pk" data-k="7">7</button><button type="button" data-act="pk" data-k="8">8</button><button type="button" data-act="pk" data-k="9">9</button><button type="button" class="f" data-act="pk" data-k="c">지움</button><button type="button" data-act="pk" data-k="0">0</button><button type="button" class="f" data-act="pk" data-k="b">←</button></div><div style="height:14px"></div><button class="btn" data-act="unlock">들어가기</button><p class="hint">오늘 관리하는 분이 「⚙ → 관리자 넘기기」 QR을 띄워 주면, 그걸 찍기만 해도 번호 없이 들어와요.<br>참가자는 이 화면이 아니라 관리자가 띄운 등록 QR로 들어옵니다.</p></div></main>';
-    PINV=''; pinDots(); document.onkeydown = e => { if (/^\d$/.test(e.key)) ACT.pk({k:e.key}); else if (e.key==='Backspace') ACT.pk({k:'b'}); else if (e.key==='Enter') ACT.unlock(); };
+  if (hp) { if (pinOk(hp)) { localStorage.setItem(ADM_KEY, pinOf()); setTimeout(()=>toast('관리자로 들어왔어요'), 300); } else setTimeout(()=>toast('링크의 번호가 지금 번호와 달라요'), 300); P.delete('pin'); try { history.replaceState(null, '', location.pathname + '?' + P.toString()); } catch(e) {} }
+  if (!pinOf() || !pinOk(localStorage.getItem(ADM_KEY))) {
+    if ($('#pdots')) { pinDots(); document.onkeydown = pinKey; return; }   // 번호를 누르는 중이면 그대로 둠 (다시 그리면 누른 번호가 지워짐)
+    app.innerHTML = topBar('관리자') + '<main><div class="pin card"><div class="hero"><div class="char">'+charImg()+'</div><h2>관리자 화면</h2><p>잠금 번호를 넣어 주세요</p></div><div class="pdots" id="pdots"></div><div class="pk"><button type="button" data-act="pk" data-k="1">1</button><button type="button" data-act="pk" data-k="2">2</button><button type="button" data-act="pk" data-k="3">3</button><button type="button" data-act="pk" data-k="4">4</button><button type="button" data-act="pk" data-k="5">5</button><button type="button" data-act="pk" data-k="6">6</button><button type="button" data-act="pk" data-k="7">7</button><button type="button" data-act="pk" data-k="8">8</button><button type="button" data-act="pk" data-k="9">9</button><button type="button" class="f" data-act="pk" data-k="c">지움</button><button type="button" data-act="pk" data-k="0">0</button><button type="button" class="f" data-act="pk" data-k="b">←</button></div><div style="height:14px"></div><button class="btn" data-act="unlock">들어가기</button><p class="hint">오늘 관리하는 분이 「⚙ → 관리자 넘기기」 QR을 띄워 주면, 그걸 찍기만 해도 번호 없이 들어와요.<br>관리자가 아니면 아래를 눌러 주세요.</p><a class="btn sub" style="display:grid;place-items:center;text-decoration:none" href="'+esc(link('in=1'))+'">🏸 참가 등록하러 가기</a></div></main>';
+    PINV=''; pinDots(); document.onkeydown = pinKey;
     return;
   }
   if (A.dayId && !A.dayLoaded) { app.innerHTML = topBar('불러오는 중…') + '<main><div class="empty-note">서버에서 오늘 명단을 불러오고 있어요</div></main>'; return; }
@@ -689,7 +705,7 @@ function viewLog(D){
   if (!D.logList.length) h += '<div class="hint" style="padding:8px 0">아직 끝난 게임이 없어요</div>';
   D.logList.slice().reverse().forEach(g => {
     const t = new Date(g.e); const team = (k) => g[k].map(id=>esc(nm(D,id))).join('·') + (g.w===k?' <span class="win">승</span>':'');
-    h += '<div class="row"><div class="nm lg" style="white-space:normal"><span class="meta">'+pad(t.getHours())+':'+pad(t.getMinutes())+' '+String(g.court||'').slice(1)+'코트</span> '+team('a')+' <span class="meta">vs</span> '+team('b')+(g.by && g.by!=='admin' ? ' <span class="meta">· '+esc(nm(D,g.by))+' 종료</span>' : '')+'</div><button class="sm red" data-act="delLog" data-id="'+g.id+'">지우기</button></div>';
+    h += '<div class="row"><div class="nm lg" style="white-space:normal"><span class="meta">'+pad(t.getHours())+':'+pad(t.getMinutes())+' '+esc(String(g.court||'').slice(1))+'코트</span> '+team('a')+' <span class="meta">vs</span> '+team('b')+(g.by && g.by!=='admin' ? ' <span class="meta">· '+esc(nm(D,g.by))+' 종료</span>' : '')+'</div><button class="sm red" data-act="delLog" data-id="'+g.id+'">지우기</button></div>';
   });
   h += '</div><div style="height:14px"></div><button class="btn red" data-act="closeAsk">🏁 오늘 모임 마감 (초기화)</button><p class="hint">「지우기」는 잘못 누른 게임 종료를 되돌려요(그 4명의 게임 수가 1씩 줄어듭니다).</p>';
   return h;
@@ -704,7 +720,7 @@ function endUpdate(dayId, day, k, w, autoOn, mode, by){
   const D = derive(day); const t = now(); const u = {};
   u[P_('log/'+(g.gid||Store.key()))] = { a:g.a, b:g.b, w:w||'', court:k, s:g.at, e:t, by:by||'' };
   g.a.concat(g.b).forEach(p => { if (D.people[p]) { u[P_('people/'+p+'/games')] = Store.INC(1); u[P_('people/'+p+'/since')] = t; } });
-  const closed = isOff(day, k);   // 쉬는 코트로 바꾼 코트는 끝나면 비워 둠
+  const closed = isOff(day, k) || +k.slice(1) > ((day.meta && day.meta.courts) || CONFIG.DEFAULT_COURTS);   // 쉬는 코트로 바꾼 코트는 끝나면 비워 둠
   const next = closed ? null : D.qList[0]; let auto = false;
   if (next) { u[P_('courts/'+k)] = { a:next.a, b:next.b, at:t, gid:next.k }; u[P_('queue/'+next.k)] = null; }
   else if (!closed && autoOn && mode !== 'manual' && +k.slice(1) <= ((day.meta && day.meta.courts) || CONFIG.DEFAULT_COURTS)) {
@@ -716,7 +732,7 @@ function endUpdate(dayId, day, k, w, autoOn, mode, by){
   }
   else u[P_('courts/'+k)] = null;
   const c = k.slice(1);
-  return { u, msg: next ? '종료! 다음 게임이 '+c+'코트로 들어갔어요' : closed ? '종료! '+c+'코트는 쉬는 코트라 비워 뒀어요' : auto ? '종료! 4명은 대기로, '+c+'코트에 기다리던 사람으로 다음 게임을 짰어요' : '종료! 4명이 대기 명단으로 돌아갔어요' };
+  return { u, msg: next ? '종료! 다음 게임이 '+c+'코트로 들어갔어요' : closed ? '종료! '+c+'코트는 안 쓰는 코트라 비워 뒀어요' : auto ? '종료! 4명은 대기로, '+c+'코트에 기다리던 사람으로 다음 게임을 짰어요' : '종료! 4명이 대기 명단으로 돌아갔어요' };
 }
 /* 여러 관리자·참가자가 동시에 눌러도 섞이지 않게: 오늘 모임 전체를 한 번에 확인하고 바꿈.
    그사이 다른 폰이 먼저 바꿨으면 최신 상태로 다시 확인하고, 안 맞으면 취소하고 이유를 알려 줌 */
@@ -735,7 +751,7 @@ function applyU(day, u, pre){
   return d;
 }
 function dayTxn(dayId, build, local){
-  let res = null, err = '';
+  let res = null, err = ''; const slow = setTimeout(() => toast('연결이 느려요. 잠시만 기다려 주세요'), 3000);
   return Store.txn('days/'+dayId, day => {
     res = null; err = '';
     if (!day || !day.meta) { err = '잠시 연결이 늦어요. 다시 눌러 주세요'; return undefined; }
@@ -743,13 +759,26 @@ function dayTxn(dayId, build, local){
     if (!r || typeof r === 'string') { err = r || ''; return undefined; }
     res = r; return applyU(day, r.u, 'days/'+dayId+'/');
   }).then(ok => {
+    clearTimeout(slow);
     /* 서버가 한 번에 바꾸기를 거절하면(권한 설정 등) 이 폰이 본 화면 기준으로 바로 적용 */
     if (ok === 'err') { const l = local && local(); const r = l && l.meta ? build(l) : null; if (!r || typeof r === 'string') { toast(r || '저장이 안 됐어요. 다시 눌러 주세요'); return null; } return Store.update(r.u).then(() => { if (r.msg) toast(r.msg); return r; }); }
     if (ok && res) { if (res.msg) toast(res.msg); return res; } if (err) toast(err); return null;
   });
 }
-/* 관리자 폰의 자동/방식 설정을 오늘 모임에 적어 두면 참가자가 게임 종료를 눌러도 같은 규칙으로 돌아감 */
-function syncAuto(){ if (!A.dayId || !A.day || !A.day.meta) return; const m = A.day.meta; if (m.auto === A.auto && m.mode === A.mode && (m.gx||'any') === A.gx) return; const u = {}; u[dpath('meta/auto')] = A.auto; u[dpath('meta/mode')] = A.mode; u[dpath('meta/gx')] = A.gx; Store.update(u); }
+/* 자동·방식·남녀 설정은 오늘 모임(meta)에 적힌 값이 기준. 관리자 폰이 여러 대여도 모두 같은 설정을 보고,
+   누가 버튼을 누를 때만 바뀜 (폰마다 자기 설정으로 덮어쓰면 서로 끝없이 바꾸게 됨) */
+function adoptAuto(){
+  if (!A.day || !A.day.meta) return; const m = A.day.meta;
+  if (m.auto === undefined || !m.mode) { if (pinOk(localStorage.getItem(ADM_KEY)) && A.synced !== A.dayId) { A.synced = A.dayId; syncAuto(); } return; }
+  A.auto = m.auto !== false; if (A.mode !== m.mode) { A.mode = m.mode; A.sel = []; } A.gx = m.gx || 'any';
+}
+function syncAuto(){ if (!A.dayId || !A.day || !A.day.meta) return; const u = {}; u[dpath('meta/auto')] = A.auto; u[dpath('meta/mode')] = A.mode; u[dpath('meta/gx')] = A.gx; Store.update(u); }
+/* 관리자 폰: 호출 방송(📣)을 켜 두면 화면이 꺼지지 않게 함 (꺼지면 방송이 멈춤) */
+function keepOn(){ const k = () => { if (A.call && A.day && document.visibilityState === 'visible') Alarm.keepAwake(); }; document.addEventListener('click', k); document.addEventListener('visibilitychange', k); }
+/* 오늘 명단의 한 사람을 바꿀 때: 그사이 게임에 들어갔으면 취소 */
+function personTxn(dayId, pid, fn, local){
+  return dayTxn(dayId, day => { const p = (day.people||{})[pid]; if (!p) return '명단에 없는 사람이에요'; if (derive(day).busy[pid]) return '게임 중이거나 다음 게임에 있어요'; const u = {}; fn(u, p, day.people, 'days/'+dayId+'/people/'); return { u, msg:'' }; }, local);
+}
 function placeGame(g, want){
   const id = A.dayId;
   return dayTxn(id, day => {
@@ -834,8 +863,12 @@ const ACT = {
   openDay(d){
     const id = rid(10); const u = {};
     u['days/'+id+'/meta'] = { date: todayStr(), open: true, at: now(), courts: +d.v || CONFIG.DEFAULT_COURTS };
-    u['cur'] = id;
-    Store.update(u).then(() => { A.tab='play'; setTimeout(ACT.qr, 400); });
+    Object.assign(u['days/'+id+'/meta'], { auto:A.auto, mode:A.mode, gx:A.gx });
+    if (A.opening) return; A.opening = true; setTimeout(() => { A.opening = false; }, 4000);
+    Store.update(u).then(() => Store.txn('cur', c => c ? undefined : id)).then(ok => {
+      if (ok === 'err') return Store.update({ cur:id }).then(() => true);
+      if (!ok) { Store.update({ ['days/'+id]: null }); toast('다른 관리자가 방금 모임을 열었어요'); } return ok;
+    }).then(ok => { if (ok) { A.tab='play'; setTimeout(ACT.qr, 400); } });
   },
   qr(){
     const url = link('in=1');
@@ -922,31 +955,43 @@ const ACT = {
       return { u, msg: '' };
     }, () => A.day);
   },
-  cancelQ(d){ const u = {}; u[dpath('queue/'+d.k)] = null; Store.update(u).then(()=>toast('취소했어요. 4명이 대기로 돌아갔어요')); },
+  cancelQ(d){ const id = A.dayId; dayTxn(id, day => { if (!(day.queue||{})[d.k]) return '이미 코트에 들어갔거나 취소된 게임이에요'; const u = {}; u['days/'+id+'/queue/'+d.k] = null; return { u, msg:'취소했어요. 4명이 대기로 돌아갔어요' }; }, () => A.day); },
   gameMenu(d){
     const D = derive(A.day); const g = d.t==='c' ? (A.day.courts||{})[d.k] : (A.day.queue||{})[d.k]; if (!g) return;
     sheet('<h3>'+(d.t==='c'? d.k.slice(1)+'코트 게임' : '다음 게임')+'</h3>'+teamPreview(D,g)+(freeCourts(A.day).length ? courtPick('moveTo',' data-k="'+d.k+'" data-t="'+d.t+'"','').replace('코트 고르기 <span style="font-weight:500;color:var(--sub)">(기본은 순서대로)</span>', d.t==='c'?'다른 코트로 옮기기':'바로 코트에 넣기') : '')+'<div style="height:10px"></div><div class="stack">'+(d.t==='c'?'<button class="btn" data-act="endAsk" data-k="'+d.k+'">게임 종료</button>'+(isOff(A.day,d.k)?'<button class="btn sub" data-act="courtOn" data-k="'+d.k+'">이 코트 다시 열기 (끝나도 다음 게임 넣어요)</button>':'<button class="btn sub" data-act="courtOff" data-k="'+d.k+'">이 코트 쉬는 코트로 (게임이 끝나면 비워요)</button>'):'')+'<button class="btn red" data-act="cancelGame" data-k="'+d.k+'" data-t="'+d.t+'">이 게임 취소 (게임 수 안 셈)</button><button class="btn sub" data-act="closeSheetSel">닫기</button></div>');
   },
   cancelGame(d){
-    const u = {}; u[dpath((d.t==='c'?'courts/':'queue/')+d.k)] = null;
-    if (d.t==='c') { const D = derive(A.day); const next = D.qList[0]; if (next) { u[dpath('courts/'+d.k)] = { a:next.a, b:next.b, at:now(), gid:next.k }; u[dpath('queue/'+next.k)] = null; } }
-    closeSheet(); Store.update(u).then(()=>toast('취소했어요'));
+    closeSheet(); if (d.t !== 'c') { ACT.cancelQ(d); return; }
+    const id = A.dayId, g0 = (A.day.courts||{})[d.k]; if (!g0) return;
+    dayTxn(id, day => {
+      const g = (day.courts||{})[d.k]; if (!g || String(g.at) !== String(g0.at)) return '이미 끝난 게임이에요';
+      const u = {}, P_ = x => 'days/'+id+'/'+x, next = isOff(day, d.k) || +d.k.slice(1) > ((day.meta && day.meta.courts) || CONFIG.DEFAULT_COURTS) ? null : derive(day).qList[0];
+      u[P_('courts/'+d.k)] = next ? { a:next.a, b:next.b, at:now(), gid:next.k } : null; if (next) u[P_('queue/'+next.k)] = null;
+      return { u, msg:'취소했어요'+(next ? '. 다음 게임이 들어갔어요' : '') };
+    }, () => A.day);
   },
-  off(d){ const p = (A.day.people||{})[d.id]; if (!p) return; const D = derive(A.day); if (!p.off && D.busy[d.id]) { toast('게임 중이거나 다음 게임에 있어요'); return; } const u = {}; if (p.off) reJoin(dpath('people/'), A.day.people, d.id, u, !!p.mid); else u[dpath('people/'+d.id+'/off')] = true; Store.update(u); },
+  off(d){ personTxn(A.dayId, d.id, (u, p, people, dp) => { if (p.off) reJoin(dp, people, d.id, u, !!p.mid); else u[dp+d.id+'/off'] = true; }, () => A.day); },
+  /* 명단에서 빼기: 친 게임이 있으면 기록이 남게 쉼으로, 없으면 지움 */
+  outU(u, p, dp, pid){ if ((p.games||0) > 0) u[dp+pid+'/off'] = true; else u[dp+pid] = null; },
   kick(d){
-    const p = (A.day.people||{})[d.id]; if (!p) return; const D = derive(A.day);
-    if (D.busy[d.id]) { toast('게임 중이거나 다음 게임에 있어서 뺄 수 없어요'); return; }
+    const p = (A.day.people||{})[d.id]; if (!p) return;
+    if (derive(A.day).busy[d.id]) { toast('게임 중이거나 다음 게임에 있어서 뺄 수 없어요'); return; }
     if (!confirm(p.n+' 님을 오늘 명단에서 뺄까요?')) return;
-    const u = {}; if ((p.games||0) > 0) u[dpath('people/'+d.id+'/off')] = true; else u[dpath('people/'+d.id)] = null; Store.update(u);
+    personTxn(A.dayId, d.id, (u, p, people, dp) => ACT.outU(u, p, dp, d.id), () => A.day);
   },
-  memTog(d){
-    const m = A.members[d.id]; if (!m) return; const D = derive(A.day);
-    const p = D.list.find(x => x.mid === d.id); const u = {};
-    if (!p) { u[dpath('people/'+Store.key())] = withSx({ n:m.n, lv:+m.lv||4, mid:d.id, games:0, base:startBase(A.day.people), since:now(), at:now() }, m.sx); }
-    else if (p.off) reJoin(dpath('people/'), A.day.people, p.id, u, true);
-    else { if (D.busy[p.id]) { toast('게임 중이라 뺄 수 없어요'); return; } if (p.games>0) u[dpath('people/'+p.id+'/off')] = true; else u[dpath('people/'+p.id)] = null; }
-    Store.update(u);
+  /* 이름 칩으로 출석 넣고 빼기 (회원·저장한 게스트 공통) */
+  tog(find, fresh, name){
+    const id = A.dayId, dp = 'days/'+id+'/people/', key = Store.key(), was = Object.keys(A.day.people||{}).find(k => find(A.day.people[k])), on = was && !A.day.people[was].off;
+    dayTxn(id, day => {
+      const people = day.people || {}, pid = Object.keys(people).find(k => find(people[k])), p = pid && people[pid], u = {};
+      if (!!(p && !p.off) !== !!on) return '방금 다른 폰에서 바꿨어요';
+      if (!p) { if (Object.keys(people).some(k => people[k].n === name && !people[k].off)) return '같은 이름이 이미 있어요'; u[dp+key] = Object.assign(fresh, { games:0, base:startBase(people), since:now(), at:now() }); }
+      else if (p.off) reJoin(dp, people, pid, u);
+      else { if (derive(day).busy[pid]) return '게임 중이거나 다음 게임에 있어서 뺄 수 없어요'; ACT.outU(u, p, dp, pid); }
+      return { u, msg:'' };
+    }, () => A.day);
   },
+  memTog(d){ const m = A.members[d.id]; if (!m) return; ACT.tog(p => p.mid === d.id, withSx({ n:m.n, lv:+m.lv||4, mid:d.id }, m.sx), m.n); },
   gSave(d){
     const p = (A.day.people||{})[d.id]; if (!p || !p.g) return;
     const k = (p.gs && A.guests[p.gs]) ? p.gs : savedGuestOf(A.guests, p.n, p.cl); const u = {};
@@ -954,14 +999,7 @@ const ACT = {
     const nk = Store.key(); u['guests/'+nk] = withSx({ n:p.n, lv:+p.lv||4, cl:p.cl||'' }, p.sx); u[dpath('people/'+d.id+'/gs')] = nk;
     Store.update(u).then(()=>toast(p.n+' 님을 저장했어요. 다음엔 이름만 누르면 돼요'));
   },
-  gTog(d){
-    const g = A.guests[d.id]; if (!g) return; const D = derive(A.day);
-    const p = D.list.find(x => x.g && (x.gs === d.id || (x.n === g.n && normClub(x.cl) === normClub(g.cl)))); const u = {};
-    if (!p) { if (D.list.find(x => x.n === g.n && !x.off)) { toast('같은 이름이 이미 있어요'); return; } u[dpath('people/'+Store.key())] = withSx({ n:g.n, lv:+g.lv||4, g:1, cl:g.cl||'', gs:d.id, games:0, base:startBase(A.day.people), since:now(), at:now() }, g.sx); }
-    else if (p.off) reJoin(dpath('people/'), A.day.people, p.id, u, false);
-    else { if (D.busy[p.id]) { toast('게임 중이라 뺄 수 없어요'); return; } if (p.games>0) u[dpath('people/'+p.id+'/off')] = true; else u[dpath('people/'+p.id)] = null; }
-    Store.update(u);
-  },
+  gTog(d){ const g = A.guests[d.id]; if (!g) return; ACT.tog(p => p.g && (p.gs === d.id || (p.n === g.n && normClub(p.cl) === normClub(g.cl))), withSx({ n:g.n, lv:+g.lv||4, g:1, cl:g.cl||'', gs:d.id }, g.sx), g.n); },
   guests(){
     const gl = guestList(A.guests);
     sheet('<h3>저장한 게스트 ('+gl.length+'명)</h3><div class="card" style="margin-top:0">'
@@ -1001,7 +1039,8 @@ const ACT = {
   memDel(d){ const m = A.members[d.id]; if (!m || !confirm(m.n+' 님을 회원 명단에서 지울까요?')) return; Store.update({ ['members/'+d.id]: null }).then(ACT.members); },
   delLog(d){
     const g = (A.day.log||{})[d.id]; if (!g || !confirm('이 게임 기록을 지울까요? 4명의 게임 수가 1씩 줄어요')) return;
-    const u = {}; u[dpath('log/'+d.id)] = null; g.a.concat(g.b).forEach(p => { if ((A.day.people||{})[p]) u[dpath('people/'+p+'/games')] = Store.INC(-1); }); Store.update(u);
+    const id = A.dayId;
+    dayTxn(id, day => { const x = (day.log||{})[d.id]; if (!x) return '이미 지운 기록이에요'; const u = {}; u['days/'+id+'/log/'+d.id] = null; x.a.concat(x.b).forEach(p => { const q = (day.people||{})[p]; if (q) u['days/'+id+'/people/'+p+'/games'] = Math.max(0, (q.games||0) - 1); }); return { u, msg:'기록을 지웠어요' }; }, () => A.day);
   },
   closeAsk(){ sheet('<h3>오늘 모임을 마감할까요?</h3><p class="hint">마감하면 참가자 폰의 「내 게임」 화면이 닫히고 QR도 더 이상 안 열려요. 다음에 시작하면 빈 명단으로 새로 열려요. 회원 명단·저장한 게스트·오늘 기록은 그대로 남아요.<br>마감을 안 해도 연 지 14시간이 지나면 저절로 마감돼요.</p><div style="height:8px"></div><button class="btn red" data-act="closeDay">마감하기</button><div style="height:8px"></div><button class="btn sub" data-act="closeSheetSel">취소</button>'); },
   closeDay(){ const u = {}; u[dpath('meta/open')] = false; u['cur'] = null; closeSheet(); Store.update(u).then(()=>toast('마감했어요. 수고하셨습니다!')); },
@@ -1041,7 +1080,7 @@ const ACT = {
       + (A.dayId ? '<div style="height:8px"></div><button class="btn sub" data-act="copy" data-v="'+esc(link('board=1'))+'">현황판 링크 복사 (단톡방 공유용)</button>' : ''));
   },
   setCourts(d){ const u = {}; u[dpath('meta/courts')] = +d.v; u['club/courts'] = +d.v; Store.update(u).then(()=>{ ACT.settings(); toast('코트 '+d.v+'면'); }); },
-  saveSet(){ const name = ($('#sName').value||'').trim() || clubName(); const pin = ($('#sPin').value||'').trim(); const alias = ($('#sAlias').value||'').trim(); if (!/^\d{4,8}$/.test(pin)) { toast('잠금 번호는 숫자 4~8자리로 써 주세요'); return; } Store.update({ 'club/name': name, 'club/pin': pin, 'club/alias': alias }).then(()=>{ localStorage.setItem(ADM_KEY, pin); closeSheet(); toast('저장했어요'); }); },
+  saveSet(){ const name = ($('#sName').value||'').trim() || clubName(); const pin = ($('#sPin').value||'').trim(); const alias = ($('#sAlias').value||'').trim(); if (!/^\d{4,8}$/.test(pin)) { toast('잠금 번호는 숫자 4~8자리로 써 주세요'); return; } localStorage.setItem(ADM_KEY, pin); Store.update({ 'club/name': name, 'club/pin': pin, 'club/alias': alias }).then(()=>{ closeSheet(); toast('저장했어요'); }); },
   lock(){ localStorage.removeItem(ADM_KEY); closeSheet(); renderAdmin(); },
   switchClub(){ localStorage.removeItem('wc_club'); location.href = location.pathname + (DEMO ? '?demo=1' : ''); }
 };
@@ -1171,23 +1210,27 @@ function checkinBoot(d){
     const ok = $('#ciOk'); if (ok) ok.onchange = () => G.ok = ok.checked;
   };
   let first = true; const offs = [];
-  offs.push(Store.on('days/'+d+'/meta', v => { st.meta = v; render(); }));
+  offs.push(Store.on('days/'+d+'/meta', v => { const o = st.meta; st.meta = v; if (o && v && !!o.open === !!v.open && o.date === v.date) return; render(); }));
   // 지난 날의 링크로 들어와도, 지금 열린 모임이 있으면 그쪽으로 옮겨 가요.
   offs.push(Store.on('cur', c => { if (c && c !== d) location.replace(link('d='+c)); }));
-  offs.push(Store.on('days/'+d+'/people', v => { st.people = v || {}; if (first || (mine && st.people[mine])) render(); first = false; }));
-  offs.push(Store.on('members', v => { st.members = v || {}; if (!typing()) render(); }));
-  offs.push(Store.on('guests', v => { st.guests = v || {}; if (!typing()) render(); }));
-  offs.push(Store.on('club', v => { st.club = v || {}; if (!typing()) render(); }));
+  offs.push(Store.on('days/'+d+'/people', v => { st.people = v || {}; st.pOk = true; if (first || (mine && st.people[mine])) render(); first = false; }));
+  offs.push(Store.on('members', v => { st.members = v || {}; st.mOk = true; if (!typing()) draw(render); }));
+  offs.push(Store.on('guests', v => { st.guests = v || {}; if (!typing()) draw(render); }));
+  offs.push(Store.on('club', v => { st.club = v || {}; if (!typing()) draw(render); }));
   G.lvPick = (x, el) => { G.lvDraft = +x.v; ACT.lvPick(x, el); };
   G.sxPick = (x, el) => { ACT.sxPick(x, el); G.sxDraft = el.closest('.sxgrid').dataset.v; };
   G.ciClubSet = x => { G.clubDraft = x.v; const c = $('#ciClub'); if (c) c.value = x.v; };
   G.ciWho = x => { const ni = $('#ciName'); if (ni) G.nameDraft = ni.value; const ci = $('#ciClub'); if (ci) G.clubDraft = ci.value; G.who = x.v; render(); };
   // 등록 버튼을 누른 순간 알림(소리·진동·화면 켜짐)을 같이 켜고, 페이지를 새로 열지 않고 내 게임 화면으로 바꿔요.
   // (새로 열면 앱 안 브라우저에서 소리가 다시 잠겨요)
-  const go = pid => { localStorage.setItem('wc_me_'+d, pid); offs.forEach(f => { try { f && f(); } catch(e) {} }); try { history.replaceState(null, '', link('d='+d+'&p='+pid)); myBoot(d, pid); window.scrollTo(0, 0); } catch(e) { location.replace(link('d='+d+'&p='+pid)); } };
+  const go = pid => { if (st.gone) return; st.gone = true; localStorage.setItem('wc_me_'+d, pid); offs.forEach(f => { try { f && f(); } catch(e) {} }); try { history.replaceState(null, '', link('d='+d+'&p='+pid)); myBoot(d, pid); window.scrollTo(0, 0); } catch(e) { location.replace(link('d='+d+'&p='+pid)); } };
   const alarmOn = () => { try { Alarm.enable(); } catch(e) {} };
   const needOk = () => { if ($('#ciOk') && $('#ciOk').checked) return true; toast('매너 게임 약속에 체크해 주세요'); const m = $('.manner'); if (m) { m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake'); m.scrollIntoView({ behavior:'smooth', block:'center' }); } return false; };
+  /* 명단을 다 받기 전이거나 저장 중이면 두 번 등록되지 않게 막음 */
+  const ready = () => { if (st.busy) return false; if (!st.pOk || !st.mOk) { toast('명단을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요'); return false; } return true; };
+  const save = (u, pid) => { st.busy = true; const t = setTimeout(() => toast('연결이 느려요. 저장되면 저절로 넘어가요'), 3000); Store.update(u).then(() => { clearTimeout(t); go(pid); }).catch(() => { clearTimeout(t); st.busy = false; }); };
   G.ciJoin = () => {
+    if (!ready()) return;
     const club = (st.club && st.club.name) || CONFIG.CLUB;
     const n = ($('#ciName').value||'').trim(); const cl = G.who === 'guest' ? (($('#ciClub')||{}).value||'').trim() : club; const lv = +($('#ciLv').dataset.v||0); const sx = ($('#ciSx').dataset.v||'');
     if (!n) { toast('이름을 써 주세요'); return; }
@@ -1198,38 +1241,38 @@ function checkinBoot(d){
     alarmOn();
     const r = planJoin('days/'+d+'/people/', st.people, st.members, st.club, n, lv, cl, st.guests, sx);
     if (r.err) { toast(r.err); return; }
-    Store.update(r.u).then(() => go(r.pid));
+    save(r.u, r.pid);
   };
   /* 이름만 눌러 등록하는데 저장된 성별이 없으면 한 번만 물어보고 회원·게스트 명단에도 저장 */
   G.sxOv = {};
   const askSx = (kind, id, name) => sheet('<h3>'+esc(name)+' 님, 성별을 골라 주세요</h3><p class="hint" style="margin-top:0">남녀 균형 게임 편성에 써요. 한 번만 고르면 다음부터는 묻지 않아요.</p><div class="two"><button class="btn" style="background:#d9e8ff;color:#1c5fb0" data-act="ciPickSx" data-k="'+kind+'" data-id="'+id+'" data-v="m">남</button><button class="btn" style="background:#ffdbe9;color:#c0306b" data-act="ciPickSx" data-k="'+kind+'" data-id="'+id+'" data-v="f">여</button></div><div style="height:8px"></div><button class="btn sub" data-act="closeSheetSel">취소</button>');
   G.ciPickSx = x => { closeSheet(); G.sxOv[x.id] = x.v; const u = {}; u[(x.k==='mem' ? 'members/' : 'guests/')+x.id+'/sx'] = x.v; Store.update(u); (x.k==='mem' ? G.ciMem : G.ciGs)({ id:x.id }); };
   G.ciGs = x => {
-    const g = st.guests[x.id]; if (!g) return;
+    const g = st.guests[x.id]; if (!g || !ready()) return;
     if (!needOk()) return;
     alarmOn();
     const dp = 'days/'+d+'/people/';
     const ex = Object.keys(st.people).find(k => st.people[k].gs === x.id || (st.people[k].g && st.people[k].n === g.n && normClub(st.people[k].cl) === normClub(g.cl)));
-    if (ex) { const u = {}; reJoin(dp, st.people, ex, u, false); Store.update(u).then(() => go(ex)); return; }
+    if (ex) { const u = {}; reJoin(dp, st.people, ex, u, false); save(u, ex); return; }
     if (Object.values(st.people).some(p => p.n === g.n && !p.off)) { toast('같은 이름이 이미 있어요'); return; }
     const sxv = g.sx || G.sxOv[x.id];
     if (!sxv) { askSx('gs', x.id, g.n); return; }
     if (!G.sxOv[x.id] && !confirm(g.n+' 님으로 등록할까요?')) return;
     const pid = Store.key(); const u = {}; u[dp+pid] = withSx({ n:g.n, lv:+g.lv||4, g:1, cl:g.cl||'', gs:x.id, games:0, base:startBase(st.people), since:now(), at:now() }, sxv);
-    Store.update(u).then(() => go(pid));
+    save(u, pid);
   };
   G.ciMem = x => {
-    const m = st.members[x.id]; if (!m) return;
+    const m = st.members[x.id]; if (!m || !ready()) return;
     if (!needOk()) return;
     alarmOn();
     const dp = 'days/'+d+'/people/';
     const ex = Object.keys(st.people).find(k => st.people[k].mid === x.id);
-    if (ex) { const u = {}; reJoin(dp, st.people, ex, u, true); Store.update(u).then(() => go(ex)); return; }
+    if (ex) { const u = {}; reJoin(dp, st.people, ex, u, true); save(u, ex); return; }
     const sxv = m.sx || G.sxOv[x.id];
     if (!sxv) { askSx('mem', x.id, m.n); return; }
     if (!G.sxOv[x.id] && !confirm(m.n+' 님으로 등록할까요?')) return;
     const pid = Store.key(); const u = {}; u[dp+pid] = withSx({ n:m.n, lv:+m.lv||4, mid:x.id, games:0, base:startBase(st.people), since:now(), at:now() }, sxv);
-    Store.update(u).then(() => go(pid));
+    save(u, pid);
   };
 }
 
@@ -1364,7 +1407,7 @@ function myBoot(d, pid){
     const busy = !!b;
     h += '<div class="two" style="margin-top:12px"><button class="btn sub" data-act="myRest"'+(busy?' disabled':'')+'>'+(me.off?'다시 치기':'잠깐 쉬기')+'</button><button class="btn red" data-act="myLeave"'+(busy?' disabled':'')+'>퇴실하기</button></div>';
     if (busy) h += '<p class="hint" style="text-align:center">게임 중이거나 다음 게임에 잡혀 있을 땐 쉬기·퇴실을 못 눌러요.</p>';
-    if (localStorage.getItem(ADM_KEY) && localStorage.getItem(ADM_KEY) === ((club && club.pin) || (IS_HOME ? CONFIG.DEFAULT_PIN : ''))) h += '<a class="btn sub" style="display:grid;place-items:center;text-decoration:none;margin-top:10px" href="'+esc(link(''))+'">⚙ 관리자 화면으로 돌아가기</a>';
+    A.club = club; if (pinOk(localStorage.getItem(ADM_KEY))) h += '<a class="btn sub" style="display:grid;place-items:center;text-decoration:none;margin-top:10px" href="'+esc(link(''))+'">⚙ 관리자 화면으로 돌아가기</a>';
     h += '<p class="hint" style="text-align:center">이 화면은 오늘만 쓰는 내 전용 주소예요. 창을 닫았다면 QR을 다시 찍으면 돌아와요.</p><div class="foot">'+COPY+'</div></main>';
     $('#app').innerHTML = h;
   };
@@ -1390,13 +1433,14 @@ function myBoot(d, pid){
       if (r) r.msg = '수고하셨어요! 대기 명단으로 돌아갔어요'; return r;
     }, () => day);
   };
-  G.myRest = () => { const p = day.people[pid]; if (!p) return; const D = derive(day); if (D.busy[pid]) return; const u = {}; if (p.off) reJoin(dp, day.people, pid, u, !!p.mid); else u[dp+pid+'/off'] = true; Store.update(u); };
-  G.myLeave = () => { const D = derive(day); if (D.busy[pid]) { toast('게임이 끝난 뒤 퇴실할 수 있어요'); return; } if (!confirm('오늘 모임에서 퇴실할까요?')) return; const u = {}; u[dp+pid+'/off'] = true; u[dp+pid+'/left'] = now(); Store.update(u); };
+  G.myRest = () => personTxn(d, pid, (u, p, people, dp) => { if (p.off) reJoin(dp, people, pid, u, !!p.mid); else u[dp+pid+'/off'] = true; }, () => day);
+  G.myLeave = () => { if (derive(day).busy[pid]) { toast('게임이 끝난 뒤 퇴실할 수 있어요'); return; } if (!confirm('오늘 모임에서 퇴실할까요?')) return; personTxn(d, pid, (u, p, people, dp) => { u[dp+pid+'/off'] = true; u[dp+pid+'/left'] = now(); }, () => day); };
   G.myBack = () => { const u = {}; reJoin(dp, day.people, pid, u, !!day.people[pid].mid); Store.update(u); };
   RER = render;
-  Store.on('days/'+d, v => { day = v; render(); });
-  Store.on('club', v => { club = v || {}; render(); });
-  setInterval(render, 30000);
+  const paint = () => draw(render);
+  Store.on('days/'+d, v => { day = v; paint(); });
+  Store.on('club', v => { club = v || {}; paint(); });
+  setInterval(paint, 30000);
 }
 
 /* =====================================================================
@@ -1503,6 +1547,18 @@ function fixedBoot(board){
   Store.on('cur', v => { cur = v || null; render(); });
 }
 
+/* ---------- 폰이 옛 화면을 붙잡고 있으면 처음 열 때 한 번 새로 불러옴 ---------- */
+function freshCheck(){   // 새로 불러오는 중이면 true (그동안 화면을 열지 않음). 1.2초 안에 확인이 안 되면 그냥 엶
+  let late = false;
+  const chk = fetch('ver.txt?t='+Date.now(), { cache:'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
+    v = v.trim(); if (late || !/^\d{8,12}$/.test(v) || v <= VER || new URLSearchParams(location.search).get('v') === v) return false;
+    try { localStorage.removeItem('firebase:previous_websocket_failure'); } catch(e) {}   // 연결 도중 새로 불러오면 '연결 실패'로 기억돼 느려지는 것 방지
+    const q = new URLSearchParams(location.search); q.set('v', v); location.replace(location.pathname + '?' + q.toString()); return true;
+  }).catch(() => false);
+  return Promise.race([chk, new Promise(r => setTimeout(() => { late = true; r(false); }, 1200))]);
+}
+const FRESH = freshCheck();
+
 /* ---------- 어느 화면을 열지 ---------- */
 function route(){
   const d = (P.get('d')||'').replace(/[^a-z0-9]/gi,'').slice(0,20);
@@ -1514,7 +1570,7 @@ function route(){
   else if (!ROOM) landingBoot();
   else adminBoot();
 }
-(function(){ const im = new Image(); let done = false; const go = ok => { if (done) return; done = true; CHAR_OK = ok; route(); }; im.onload = () => go(true); im.onerror = () => go(false); setTimeout(() => go(false), 2500); im.src = CONFIG.LOGO; const im2 = new Image(); im2.src = CONFIG.LOGO2; })();
+(function(){ const im = new Image(); let done = false; const go = ok => { if (done) return; done = true; CHAR_OK = ok; FRESH.then(re => { if (!re) route(); }); }; im.onload = () => go(true); im.onerror = () => go(false); setTimeout(() => go(false), 2500); im.src = CONFIG.LOGO; const im2 = new Image(); im2.src = CONFIG.LOGO2; })();
 </script>
 </body>
 </html>
