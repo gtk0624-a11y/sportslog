@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>지도 공방</title>
+<meta name="claude:search" content="색연필로 우리나라와 세계 지도를 색칠하고, 나라 모양을 그려 점수를 받는 지도 놀이입니다. 백지도 색칠, 이름 찾기, 안 보고 그리기를 할 수 있습니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Gowun Dodum',sans-serif;background:#f6f1e4;color:#2f3a34;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;border:1.5px solid #cfc5ac;background:#fffdf7;border-radius:10px;padding:7px 11px;cursor:pointer;white-space:nowrap}
+button.on{background:#2f6b57;border-color:#2f6b57;color:#fff}
+header{display:flex;gap:6px;align-items:center;padding:8px 10px}
+h1{font-family:Jua,sans-serif;font-weight:400;font-size:19px;margin-right:auto}
+.row{display:flex;gap:6px;overflow-x:auto;padding:0 10px 6px;flex:none;align-items:center;scrollbar-width:none}
+#colors{gap:4px;padding:2px 8px 6px;justify-content:center}#colors:empty{display:none}#maps{flex-wrap:wrap}
+#msg{padding:2px 12px 6px;font-size:15px;min-height:28px}
+#msg b{font-family:Jua,sans-serif;font-weight:400;font-size:19px;color:#b4532a}
+#stage{flex:1;min-height:0;position:relative;margin:0 8px;background:#cfe6ee;border:1.5px solid #b9ad8f;border-radius:14px;overflow:hidden}
+#stage.paper{background:#fffdf5}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+#zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+#zoom button{width:38px;height:38px;padding:0;font-size:19px}
+footer{padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+.c{width:32px;height:32px;border-radius:50%;flex:none;padding:0;border:2px solid #0002}
+.c.on{box-shadow:0 0 0 3px #2f3a34;border-color:#fff}
+[hidden]{display:none!important}
+</style></head><body>
+<header><h1>지도 공방</h1><button id="tColor" class="on">색칠하기</button><button id="tDraw">그려보기</button></header>
+<div class="row" id="maps"></div>
+<div class="row" id="opts"></div>
+<div id="msg"></div>
+<div id="stage"><canvas id="cv"></canvas><div id="zoom"><button id="zi">+</button><button id="zo">−</button><button id="zr">⤢</button></div></div>
+<footer><div style="text-align:center;font-size:11px;color:#8a826b;padding-bottom:4px">© 김정환 · M.A.D.T (Moral And Digital Teacher)</div><div class="row" id="colors"></div><div class="row" id="tools"></div></footer>
+<script>
+const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d');
+const COLORS=['#f28b82','#fbb267','#fde27a','#b5d99c','#63b68b','#8ecfe0','#7fa7e0','#b79ce0','#f4a9c4','#c49a6c'];
+let store={fill:{},pen:{},best:{}};try{Object.assign(store,JSON.parse(localStorage.getItem('yunmap')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('yunmap',JSON.stringify(store))}catch(e){}};
+let D,tab='color',map='우리나라',color=COLORS[0],tool='fill',names=false,quiz=null,score=0,tries=0;
+let V={s:1,x:0,y:0},W=0,H=0,paths=[];
+let cur=0,strokes=[],trace=false,result=null,peek=0;
+function btn(p,t,fn,on,cls){const b=document.createElement('button');b.textContent=t;if(cls)b.className=cls;if(on)b.classList.add('on');b.onclick=fn;$(p).appendChild(b);return b}
+const say=h=>$('msg').innerHTML=h;
+function ui(){
+ ['maps','opts','tools','colors'].forEach(i=>$(i).innerHTML='');
+ $('tColor').className=tab=='color'?'on':'';$('tDraw').className=tab=='draw'?'on':'';
+ $('zoom').hidden=tab!='color';$('stage').className=tab=='draw'?'paper':'';
+ if(tab=='color'){
+  Object.keys(D.M).forEach(k=>btn('maps',k,()=>{map=k;quiz=null;fit();ui()},k==map));
+  btn('opts','이름 보기',()=>{names=!names;ui()},names);
+  btn('opts','이름 찾기 놀이',()=>{if(quiz){quiz=null}else{score=tries=0;names=false;tool='fill';ask()}ui()},!!quiz);
+  btn('opts','전부 지우기',e=>{const b=e.target;if(b.dataset.s){delete store.fill[map];delete store.pen[map];save();ui()}else{b.dataset.s=1;b.textContent='한 번 더 누르면 지움'}});
+  COLORS.forEach(c=>{const b=btn('colors','',()=>{color=c;if(tool=='erase'||tool=='move')tool='fill';ui()},c==color&&(tool=='fill'||tool=='pen'),'c');b.style.background=c;b.setAttribute('aria-label','색')});
+  [['fill','칠하기'],['pen','색연필'],['erase','지우개'],['move','옮기기']].forEach(([k,t])=>btn('tools',t,()=>{tool=k;ui()},tool==k));
+  if(!quiz)say('색을 고르고 지도를 눌러 보세요. 두 손가락으로 확대됩니다.');else askMsg();
+ }else{
+  const sel=document.createElement('select');sel.style.cssText='font:inherit;padding:7px;border-radius:10px';
+  D.S.forEach((s,i)=>{const b=store.best[s[0]];sel.add(new Option(s[0]+(b!=null?' · 최고 '+b+'점':''),i))});
+  sel.value=cur;sel.onchange=()=>{cur=+sel.value;reset();ui()};$('maps').appendChild(sel);
+  btn('maps','아무거나',()=>{cur=(cur+1+Math.random()*(D.S.length-1)|0)%D.S.length;reset();ui()});
+  btn('opts','안 보고 그리기',()=>{trace=false;reset();ui()},!trace);
+  btn('opts','따라 그리기',()=>{trace=true;reset();ui()},trace);
+  btn('opts','3초 엿보기',()=>{peek=1;draw();setTimeout(()=>{peek=0;draw()},3000)});
+  btn('tools','한 획 취소',()=>{strokes.pop();result=null;draw()});
+  btn('tools','다시 그리기',()=>{reset();ui()});
+  btn('tools','다 그렸어요',grade,true);
+  say(`<b>${D.S[cur][0]}</b> 모양을 ${trace?'따라':'기억해서'} 그려 보세요.`);
+ }
+ size();
+}
+function reset(){strokes=[];result=null;peek=0}
+function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);draw()}
+function build(){paths=D.M[map].f.map(f=>{const p=new Path2D;f.r.forEach(r=>{r.forEach((a,i)=>i?p.lineTo(a[0],a[1]):p.moveTo(a[0],a[1]));p.closePath()});return p})}
+function fit(){build();const m=D.M[map],r=cv.getBoundingClientRect();V.s=Math.min(r.width/m.w,r.height/m.h)*.97;V.x=(r.width-m.w*V.s)/2;V.y=(r.height-m.h*V.s)/2;draw()}
+function line(pts,c,w){g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));if(pts.length==1)g.lineTo(pts[0][0]+.1,pts[0][1]);g.stroke()}
+function draw(){
+ if(!D)return;g.clearRect(0,0,W,H);
+ if(tab=='color'){
+  const m=D.M[map],fl=store.fill[map]||{};
+  g.save();g.translate(V.x,V.y);g.scale(V.s,V.s);g.lineJoin='round';
+  m.f.forEach((f,i)=>{g.fillStyle=f.on?(fl[f.n]||'#fffdf5'):'#ddd8c8';g.fill(paths[i]);g.strokeStyle='#6b6450';g.lineWidth=.9/V.s;g.stroke(paths[i])});
+  (store.pen[map]||[]).forEach(s=>line(s.p,s.c,s.w));
+  if(names){g.font=`${12/V.s}px 'Gowun Dodum'`;g.textAlign='center';g.fillStyle='#222';g.strokeStyle='#fff';g.lineWidth=3/V.s;
+   const used=[];m.f.forEach(f=>{if(!f.on)return;const x=f.c[0]*V.s,y=f.c[1]*V.s,w=f.n.length*12;if(used.some(u=>Math.abs(u[0]-x)<(u[2]+w)/2&&Math.abs(u[1]-y)<13))return;used.push([x,y,w]);g.strokeText(f.n,f.c[0],f.c[1]);g.fillText(f.n,f.c[0],f.c[1])})}
+  g.restore();
+ }else{
+  if(trace||peek){const t=place(D.S[cur][1],[[[0,0],[W,H]]],.78);g.setLineDash([6,6]);t.forEach(r=>line(r,'#9a927a',1.5));g.setLineDash([])}
+  strokes.forEach(s=>line(s,'#2f3a34',3.5));
+  if(result)result.forEach(r=>{line(r,'#d9542b',2.5)});
+ }
+}
+/* 모양 맞추기 */
+function bbox(ls){let a=1e9,b=1e9,c=-1e9,d=-1e9;ls.forEach(l=>l.forEach(([x,y])=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}));return[a,b,c,d]}
+function place(ls,to,k=1){const[a,b,c,d]=bbox(ls),[e,f,h,i]=bbox(to),s=Math.min((h-e)/(c-a||1),(i-f)/(d-b||1))*k;return ls.map(l=>l.map(([x,y])=>[(e+h)/2+(x-(a+c)/2)*s,(f+i)/2+(y-(b+d)/2)*s]))}
+function sample(ls,step){const o=[];ls.forEach(l=>{for(let i=1;i<l.length;i++){const[a,b]=l[i-1],[c,d]=l[i],n=Math.max(1,Math.ceil(Math.hypot(c-a,d-b)/step));for(let j=0;j<n;j++)o.push([a+(c-a)*j/n,b+(d-b)*j/n])}});return o}
+const near=(A,B)=>A.reduce((s,[x,y])=>{let m=1e18;for(const[u,v]of B){const q=(x-u)**2+(y-v)**2;if(q<m)m=q}return s+Math.sqrt(m)},0)/A.length;
+function grade(){
+ if(sample(strokes,4).length<20){say('조금 더 그려 주세요!');return}
+ const real=trace?place(D.S[cur][1],[[[0,0],[W,H]]],.78):place(D.S[cur][1],strokes);
+ const[a,b,c,d]=bbox(real),diag=Math.hypot(c-a,d-b),A=sample(strokes,diag/150),B=sample(real,diag/150);
+ const err=(near(A,B)+near(B,A))/2/diag;
+ const sc=Math.max(0,Math.min(100,Math.round(100-(err-.008)*1300)));
+ const n=D.S[cur][0]+(trace?' (따라)':''),old=store.best[n];if(old==null||sc>old){store.best[n]=sc;save()}
+ result=real;ui_msg(sc,old);draw();
+}
+function ui_msg(sc,old){say(`<b>${sc}점</b> ${sc>=85?'지도 장인이에요!':sc>=65?'모양이 살아 있어요.':sc>=40?'튀어나온 곳을 더 살펴봐요.':'주황색 선과 비교해 보고 다시!'}${old!=null&&sc>old?' 새 기록!':''}`)}
+/* 이름 찾기 */
+function ask(){const c=D.M[map].f.filter(f=>f.on&&f.r[0].length>6&&!(store.fill[map]||{})[f.n]);quiz=c.length?c[Math.random()*c.length|0]:null}
+function askMsg(){say(`<b>${quiz.n}</b>을(를) 찾아 색칠해요 · ${score}/${tries}`)}
+function hit(x,y){const m=D.M[map],px=(x-V.x)/V.s,py=(y-V.y)/V.s;const d=devicePixelRatio||1;g.save();g.setTransform(1,0,0,1,0,0);let r=null;for(let i=m.f.length-1;i>=0;i--)if(m.f[i].on&&g.isPointInPath(paths[i],px,py)){r=m.f[i];break}g.restore();return r}
+function tap(x,y){
+ const f=hit(x,y);if(!f)return;const fl=store.fill[map]||(store.fill[map]={});
+ if(tool=='erase'){delete fl[f.n];save();draw();return}
+ if(quiz){tries++;if(f.n==quiz.n){score++;fl[f.n]=color;save();ask();draw();if(quiz){askMsg()}else{say(`<b>다 찾았어요!</b> ${score}/${tries}`);}}else say(`거긴 ${f.n}. <b>${quiz.n}</b>을(를) 다시 찾아봐요 · ${score}/${tries}`);return}
+ fl[f.n]=color;save();draw();say(`<b>${f.n}</b>`);
+}
+/* 손가락 */
+const P=new Map;let start=null,stroke=null,moved=false,multi=false,pd=0;
+const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const world=([x,y])=>[+((x-V.x)/V.s).toFixed(1),+((y-V.y)/V.s).toFixed(1)];
+function zoom(k,cx=W/2,cy=H/2){const s=Math.max(.2,Math.min(60,V.s*k));k=s/V.s;V.x=cx-(cx-V.x)*k;V.y=cy-(cy-V.y)*k;V.s=s;draw()}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const p=pos(e);P.set(e.pointerId,p);
+ if(P.size>1){multi=true;if(stroke){(tab=='draw'?strokes:store.pen[map]).pop();stroke=null}const[a,b]=[...P.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1]);return}
+ start=p;moved=multi=false;
+ if(tab=='draw'){if(result){reset();ui()}stroke=[p];strokes.push(stroke)}
+ else if(tool=='pen'){stroke={c:color,w:4/V.s,p:[world(p)]};(store.pen[map]||(store.pen[map]=[])).push(stroke)}
+ draw()};
+cv.onpointermove=e=>{if(!P.has(e.pointerId))return;const p=pos(e),o=P.get(e.pointerId);P.set(e.pointerId,p);
+ if(multi){if(tab=='color'&&P.size==2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);V.x+=(p[0]-o[0])/2;V.y+=(p[1]-o[1])/2;zoom(d/(pd||d),(a[0]+b[0])/2,(a[1]+b[1])/2);pd=d}return}
+ if(Math.hypot(p[0]-start[0],p[1]-start[1])>8)moved=true;
+ if(stroke){(tab=='draw'?stroke:stroke.p).push(tab=='draw'?p:world(p))}
+ else if(moved){V.x+=p[0]-o[0];V.y+=p[1]-o[1]}
+ draw()};
+cv.onpointerup=cv.onpointercancel=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size)return;
+ if(tab=='color'){if(stroke)save();else if(!moved&&!multi&&e.type=='pointerup'&&tool!='move')tap(...pos(e))}
+ if(tab=='color'&&tool=='erase'&&!multi&&store.pen[map]){const q=world(pos(e));store.pen[map]=store.pen[map].filter(s=>!s.p.some(a=>Math.hypot(a[0]-q[0],a[1]-q[1])<14/V.s));save();draw()}
+ stroke=null};
+cv.onwheel=e=>{e.preventDefault();if(tab=='color')zoom(e.deltaY<0?1.2:1/1.2,...pos(e))};
+$('zi').onclick=()=>zoom(1.5);$('zo').onclick=()=>zoom(1/1.5);$('zr').onclick=fit;
+$('tColor').onclick=()=>{tab='color';ui();fit()};$('tDraw').onclick=()=>{tab='draw';reset();ui()};
+addEventListener('resize',()=>{if(D){size();if(tab=='color')fit()}});
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;build();ui();fit();new ResizeObserver(()=>size()).observe($('stage'))}).catch(()=>say('지도를 불러오지 못했어요. 새로고침해 주세요.'));
+</script></body></html>
